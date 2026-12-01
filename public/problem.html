@@ -291,7 +291,7 @@
             <pre class="gutter" id="solutionGutter"></pre>
             <pre id="solutionCode"></pre>
           </div>
-          <button class="copy-btn" onclick="copyCode(this)">复制</button>
+          <button class="copy-btn" onclick="copyCode(this)" title="复制" aria-label="复制"><svg viewBox="0 0 448 512" aria-hidden="true"><path fill="currentColor" d="M320 448v40c0 13.255-10.745 24-24 24H24c-13.255 0-24-10.745-24-24V120c0-13.255 10.745-24 24-24h72v296c0 13.255 10.745 24 24 24h280c13.255 0 24 10.745 24 24zm128-368V224c0 13.255-10.745 24-24 24H296c-13.255 0-24-10.745-24-24V80c0-13.255 10.745-24 24-24h128c13.255 0 24 10.745 24 24z"/></svg></button>
         </div>
       </div>
     </section>
@@ -319,13 +319,25 @@
   }
 
   // 复制按钮：取同容器内 pre 的纯文本（高亮标签自动忽略）
+  // 图标按钮用一次性切换成勾图标反馈，避免文字撑大按钮
+  var COPY_ICON = '<svg viewBox="0 0 448 512" aria-hidden="true"><path fill="currentColor" d="M320 448v40c0 13.255-10.745 24-24 24H24c-13.255 0-24-10.745-24-24V120c0-13.255 10.745-24 24-24h72v296c0 13.255 10.745 24 24 24h280c13.255 0 24 10.745 24 24zm128-368V224c0 13.255-10.745 24-24 24H296c-13.255 0-24-10.745-24-24V80c0-13.255 10.745-24 24-24h128c13.255 0 24 10.745 24 24z"/></svg>';
+  var CHECK_ICON = '<svg viewBox="0 0 448 512" aria-hidden="true"><path fill="currentColor" d="M438.6 105.4c12.5 12.5 12.5 32.8 0 45.3l-256 256c-12.5 12.5-32.8 12.5-45.3 0l-128-128c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0L160 338.7 393.4 105.4c12.5-12.5 32.8-12.5 45.3 0z"/></svg>';
+
   function copyCode(btn) {
     var pre = btn.parentElement.querySelector("pre:not(.gutter)");
     var text = pre.innerText;
     var done = function () {
-      var old = btn.textContent;
-      btn.textContent = "已复制 ✓";
-      setTimeout(function () { btn.textContent = old; }, 1500);
+      if (btn.dataset.busy) return;
+      btn.dataset.busy = "1";
+      btn.innerHTML = CHECK_ICON;
+      btn.style.color = "#2da44e";
+      btn.title = "已复制";
+      setTimeout(function () {
+        btn.innerHTML = COPY_ICON;
+        btn.style.color = "";
+        btn.title = "复制";
+        btn.dataset.busy = "";
+      }, 1500);
     };
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(text).then(done);
@@ -514,10 +526,10 @@
           '<div class="sample-pair">'
           + '<div class="io"><h3>输入样例</h3>'
           + '<div class="code-row"><pre>' + s.input + '</pre>'
-          + '<button class="copy-btn" onclick="copyCode(this)">复制</button></div></div>'
+          + '<button class="copy-btn" onclick="copyCode(this)" title="复制" aria-label="复制">' + COPY_ICON + '</button></div></div>'
           + '<div class="io"><h3>输出样例</h3>'
           + '<div class="code-row"><pre>' + s.output + '</pre>'
-          + '<button class="copy-btn" onclick="copyCode(this)">复制</button></div></div>'
+          + '<button class="copy-btn" onclick="copyCode(this)" title="复制" aria-label="复制">' + COPY_ICON + '</button></div></div>'
           + '</div>');
       });
       document.getElementById("secSample").hidden = false;

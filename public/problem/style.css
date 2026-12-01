@@ -156,25 +156,51 @@
     overflow-x: auto;
   }
 
+  /* 复制按钮：默认隐藏，悬浮代码块才在右上角浮现的图标按钮 */
   .copy-btn {
-    flex-shrink: 0;
-    padding: 6px 14px;
-    border: 1px solid #fed7aa;
-    border-radius: 3px;
-    background: var(--white);
-    color: var(--primary-dark);
-    font-size: 13px;
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    z-index: 2;
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid transparent;
+    border-radius: 5px;
+    background: rgba(240, 243, 246, 0.9);
+    color: #57606a;
+    font-size: 15px;
+    line-height: 1;
     cursor: pointer;
-    transition: background 0.15s, border-color 0.15s;
+    opacity: 0;
+    transition: opacity 0.15s, background 0.15s, border-color 0.15s, color 0.15s;
   }
 
+  /* 悬浮代码块或按钮本身时显示 */
+  .code-row:hover .copy-btn,
   .copy-btn:hover {
-    background: var(--primary-light);
-    border-color: var(--primary);
+    opacity: 1;
   }
 
-  /* 代码块 + 右侧复制按钮（同一行） */
+  /* 悬浮复制按钮：加边框 + 微微加深 */
+  .copy-btn:hover {
+    background: #d8dee4;
+    border-color: #afb8c1;
+    color: #1f2328;
+  }
+
+  .copy-btn svg {
+    width: 14px;
+    height: 14px;
+    display: block;
+  }
+
+  /* 代码块 + 右上角悬浮复制按钮 */
   .code-row {
+    position: relative;
     display: flex;
     align-items: center;
     gap: 10px;
@@ -183,6 +209,7 @@
   .code-row pre {
     flex: 1;
     min-width: 0;
+    margin: 0;
   }
 
   /* 代码区在行内撑满剩余宽度 */
