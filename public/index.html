@@ -110,6 +110,18 @@
     transition: background 0.15s, border-color 0.15s;
   }
 
+  /* 换行占位：强制把后面的按钮挤到下一行（本身不占高度） */
+  .quick-links .quick-break {
+    flex-basis: 100%;
+    height: 0;
+    margin: 0;
+  }
+
+  /* 另起一行的按钮：宽度与上一行按钮一致（5 等分 - 4 个间隙） */
+  .quick-links a.quick-extra {
+    flex: 0 0 calc((100% - 4 * 14px) / 5);
+  }
+
   .quick-links a:hover {
     background: var(--primary-light);
     border-color: var(--primary);
@@ -147,13 +159,16 @@
     </div>
   </section>
 
-  <!-- 快捷跳转栏：对应导航栏「站内导航」的五个页面 -->
+  <!-- 快捷跳转栏：对应导航栏「站内导航」的页面；末两项另起一行、宽度与上面一致 -->
   <nav class="quick-links" aria-label="快捷跳转">
     <a href="/" class="current">首页</a>
     <a href="/lesson">课程</a>
     <a href="/problem">题目</a>
     <a href="/user/">查询励洋用户</a>
     <a href="/status/">查询提交记录</a>
+    <span class="quick-break" aria-hidden="true"></span>
+    <a class="quick-extra" href="https://github.com/FCFstudio/LiYangCodingPlus" target="_blank" rel="noopener">查看源代码</a>
+    <a class="quick-extra" href="https://github.com/FCFstudio/LiYangCodingPlus/issues" target="_blank" rel="noopener">提交Bug</a>
   </nav>
 
 </main>

@@ -36,6 +36,8 @@
     '        <a href="/problem">题目</a>',
     '        <a href="/user/">查询励洋用户</a>',
     '        <a href="/status/">查询提交记录</a>',
+    '        <a href="https://github.com/FCFstudio/LiYangCodingPlus" target="_blank" rel="noopener">查看源代码</a>',
+    '        <a href="https://github.com/FCFstudio/LiYangCodingPlus/issues" target="_blank" rel="noopener">提交Bug</a>',
     '      </div>',
     '    </div>',
     '',
