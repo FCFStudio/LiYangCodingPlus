@@ -192,10 +192,9 @@
     color: #1f2328;
   }
 
-  .copy-btn svg {
-    width: 14px;
-    height: 14px;
-    display: block;
+  .copy-btn i {
+    font-size: 14px;
+    line-height: 1;
   }
 
   /* 代码块 + 右上角悬浮复制按钮 */

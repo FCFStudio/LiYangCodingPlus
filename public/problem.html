@@ -7,6 +7,7 @@
 <link rel="icon" href="/favicon/favicon.ico">
 <link rel="stylesheet" href="/common.css">
 <link rel="stylesheet" href="/problem/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.7.2/css/all.min.css">
 <link rel="stylesheet" href="/vendor/katex/katex.min.css">
 <script src="/vendor/katex/katex.min.js"></script>
 <script src="/vendor/marked.min.js"></script>
@@ -291,7 +292,7 @@
             <pre class="gutter" id="solutionGutter"></pre>
             <pre id="solutionCode"></pre>
           </div>
-          <button class="copy-btn" onclick="copyCode(this)" title="复制" aria-label="复制"><svg viewBox="0 0 448 512" aria-hidden="true"><path fill="currentColor" d="M320 448v40c0 13.255-10.745 24-24 24H24c-13.255 0-24-10.745-24-24V120c0-13.255 10.745-24 24-24h72v296c0 13.255 10.745 24 24 24h280c13.255 0 24 10.745 24 24zm128-368V224c0 13.255-10.745 24-24 24H296c-13.255 0-24-10.745-24-24V80c0-13.255 10.745-24 24-24h128c13.255 0 24 10.745 24 24z"/></svg></button>
+          <button class="copy-btn" onclick="copyCode(this)" title="复制" aria-label="复制"><i class="fa-regular fa-copy" aria-hidden="true"></i></button>
         </div>
       </div>
     </section>
@@ -320,8 +321,9 @@
 
   // 复制按钮：取同容器内 pre 的纯文本（高亮标签自动忽略）
   // 图标按钮用一次性切换成勾图标反馈，避免文字撑大按钮
-  var COPY_ICON = '<svg viewBox="0 0 448 512" aria-hidden="true"><path fill="currentColor" d="M320 448v40c0 13.255-10.745 24-24 24H24c-13.255 0-24-10.745-24-24V120c0-13.255 10.745-24 24-24h72v296c0 13.255 10.745 24 24 24h280c13.255 0 24 10.745 24 24zm128-368V224c0 13.255-10.745 24-24 24H296c-13.255 0-24-10.745-24-24V80c0-13.255 10.745-24 24-24h128c13.255 0 24 10.745 24 24z"/></svg>';
-  var CHECK_ICON = '<svg viewBox="0 0 448 512" aria-hidden="true"><path fill="currentColor" d="M438.6 105.4c12.5 12.5 12.5 32.8 0 45.3l-256 256c-12.5 12.5-32.8 12.5-45.3 0l-128-128c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0L160 338.7 393.4 105.4c12.5-12.5 32.8-12.5 45.3 0z"/></svg>';
+  // FontAwesome 官方图标：fa-regular fa-copy（描边双文件）/ fa-solid fa-check
+  var COPY_ICON = '<i class="fa-regular fa-copy" aria-hidden="true"></i>';
+  var CHECK_ICON = '<i class="fa-solid fa-check" aria-hidden="true"></i>';
 
   function copyCode(btn) {
     var pre = btn.parentElement.querySelector("pre:not(.gutter)");
