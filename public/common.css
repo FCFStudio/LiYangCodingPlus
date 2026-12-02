@@ -220,10 +220,7 @@
   /* ===== 按钮防双击拉伸 =====
      MDN：flex 容器默认 align-items: stretch 会把交叉轴尺寸为 auto 的子项拉到同行最高项；
      user-select: none 可阻止双击产生文本选区。两者一起锁住按钮尺寸。 */
-  .quick-links,
-  .err-actions {
-    align-items: flex-start;
-  }
+  .quick-links { align-items: flex-start; }
 
   button,
   [role="button"],
@@ -246,6 +243,8 @@
     min-height: 50px;
     max-height: 50px;
     flex: 1 1 0;
+    white-space: nowrap;
+    overflow: hidden;
   }
 
   /* ===== 顶部提示（暂未开放等功能提示，由 nav.js 的 showSoonNotice 触发） ===== */
@@ -280,4 +279,363 @@
     max-width: 960px;
     margin: 0 auto;
     padding: 40px 24px;
+  }
+
+  /* ===== 通用居中容器（错误页 / 查询页） ===== */
+  .err-main,
+  .status-main,
+  .user-main {
+    min-height: calc(100vh - 60px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+
+  /* ===== 通用卡片底座 ===== */
+  .err-card,
+  .status-card,
+  .user-card {
+    width: 100%;
+    background: var(--white);
+    border: 1px solid #fed7aa;
+    border-radius: 8px;
+    box-shadow: 0 2px 10px rgba(249, 115, 22, 0.08);
+    text-align: center;
+  }
+
+  .notice-card,
+  .about-card,
+  .lesson-card,
+  .problem-card,
+  .lesson-list,
+  .problem-list {
+    background: var(--white);
+    border: 1px solid #fed7aa;
+    border-radius: 4px;
+    box-shadow: 0 1px 4px rgba(249, 115, 22, 0.05);
+  }
+
+  .err-code { font-size: 64px; font-weight: bold; color: var(--primary); line-height: 1; }
+
+  .err-card h1,
+  .status-card h1,
+  .user-card h1,
+  .about-card h1,
+  .lesson-card h1,
+  .problem-card h1 {
+    color: var(--primary-dark);
+  }
+
+  .about-card h1,
+  .lesson-card h1,
+  .problem-card h1 { font-size: 26px; }
+
+  .about-card h1 { margin-bottom: 8px; }
+  .err-card h1 { font-size: 20px; margin: 14px 0 8px; }
+  .status-card h1,
+  .user-card h1 { font-size: 22px; margin-bottom: 8px; }
+
+  .err-card p { color: var(--text-light); font-size: 14px; margin-bottom: 24px; }
+  .status-card .sub,
+  .user-card .sub { color: var(--text-light); font-size: 13px; margin-bottom: 24px; }
+
+  .err-actions {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .err-actions a {
+    display: inline-block;
+    padding: 10px 22px;
+    border-radius: 6px;
+    text-decoration: none;
+    font-size: 14px;
+    border: 1px solid #fdba74;
+    color: var(--primary-dark);
+    background: var(--white);
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .err-actions a:hover { background: var(--primary-light); border-color: var(--primary); }
+  .err-actions a.primary { background: var(--primary); border-color: var(--primary); color: var(--white); }
+  .err-actions a.primary:hover { background: var(--primary-dark); border-color: var(--primary-dark); }
+
+  /* ===== 查询页表单 / 按钮 ===== */
+  .form-row input,
+  .form-row select,
+  #userName {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid #fdba74;
+    border-radius: 6px;
+    font-size: 15px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .form-row input:focus,
+  .form-row select:focus,
+  #userName:focus { border-color: var(--primary); }
+
+  #goBtn {
+    width: 100%;
+    margin-top: 14px;
+    padding: 12px;
+    background: var(--primary);
+    color: var(--white);
+    border: none;
+    border-radius: 6px;
+    font-size: 15px;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  #goBtn:hover { background: var(--primary-dark); }
+
+  .err-tip {
+    display: none;
+    margin-top: 12px;
+    color: #dc2626;
+    font-size: 13px;
+  }
+
+  /* ===== 通用标题 / 正文排版 ===== */
+  .page-title {
+    font-size: 24px;
+    color: var(--primary-dark);
+    margin-bottom: 20px;
+  }
+
+  .about-card h2,
+  .lesson-card h2,
+  .problem-card h2 {
+    font-size: 18px;
+    color: var(--primary-dark);
+    margin-bottom: 10px;
+  }
+
+  .about-card p,
+  .about-card li,
+  .lesson-card p,
+  .problem-card p {
+    font-size: 15px;
+    line-height: 1.8;
+  }
+
+  .about-card section,
+  .lesson-card section,
+  .problem-card section { margin-bottom: 24px; }
+  .about-card section:last-child,
+  .lesson-card section:last-child,
+  .problem-card section:last-child { margin-bottom: 0; }
+
+  .about-card a,
+  .detail-error a,
+  .back,
+  .submit-notice a {
+    color: var(--primary-dark);
+    text-decoration: none;
+  }
+  .about-card a:hover,
+  .detail-error a:hover,
+  .back:hover,
+  .submit-notice a:hover { text-decoration: underline; }
+
+  /* ===== 列表页搜索框 / 多选下拉 ===== */
+  .search-box {
+    display: flex;
+    height: 38px !important;
+    zoom: 1 !important;
+    align-items: stretch;
+    margin-bottom: 16px;
+  }
+
+  .search-box input[type="text"] {
+    flex: 1;
+    height: 38px !important;
+    max-height: 38px !important;
+    box-sizing: border-box;
+    padding: 10px 14px;
+    border: 1px solid #fed7aa;
+    border-right: none;
+    border-radius: 4px 0 0 4px;
+    background: var(--white);
+    font-size: 14px;
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .search-box input[type="text"]:focus { border-color: var(--primary); }
+
+  .search-box .ms {
+    position: relative;
+    display: flex;
+    height: 38px;
+  }
+
+  .search-box .ms-btn {
+    display: flex;
+    align-items: center;
+    height: 38px !important;
+    max-height: 38px !important;
+    box-sizing: border-box;
+    gap: 6px;
+    padding: 0 14px;
+    border: 1px solid #fed7aa;
+    border-radius: 0 4px 4px 0;
+    background: var(--primary-light);
+    color: var(--primary-dark);
+    font-size: 13px;
+    font-family: inherit;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+
+  .search-box .ms-btn *,
+  .search-box .ms-btn *::before,
+  .search-box .ms-btn *::after {
+    user-select: none;
+    -webkit-user-select: none;
+    -moz-user-select: none;
+  }
+
+  .search-box .ms-btn:hover { background: #ffe8d3; }
+
+  .search-box .ms-btn .caret {
+    display: inline-flex;
+    width: 11px;
+    height: 11px;
+    transition: transform 0.2s;
+  }
+  .search-box .ms-btn .caret svg { display: block; width: 100%; height: 100%; }
+  .search-box .ms.open .ms-btn .caret { transform: rotate(180deg); }
+
+  .ms-panel {
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    z-index: 50;
+    min-width: 200px;
+    padding: 6px;
+    background: var(--white);
+    border: 1px solid #fed7aa;
+    border-radius: 6px;
+    box-shadow: 0 6px 20px rgba(249, 115, 22, 0.12);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-6px);
+    transition: opacity 0.2s, transform 0.2s, visibility 0.2s;
+  }
+  .ms.open .ms-panel {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+  }
+  .ms-panel::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: -8px;
+    height: 8px;
+  }
+
+  .ms-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 10px;
+    border-radius: 4px;
+    font-size: 13px;
+    color: var(--text);
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+  }
+  .ms-item:hover { background: var(--primary-light); }
+
+  .ms-item input[type="checkbox"] {
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    flex: 0 0 14px;
+    width: 14px;
+    height: 14px;
+    min-height: 14px;
+    max-height: 14px;
+    align-self: center;
+    margin: 0;
+    padding: 0;
+    border: 1px solid #d0d7de;
+    border-radius: 3px;
+    background: var(--white);
+    cursor: pointer;
+    position: relative;
+    box-sizing: border-box;
+    transform: scale(1);
+    zoom: 1;
+  }
+  .ms-item input[type="checkbox"]:checked {
+    background: var(--primary);
+    border-color: var(--primary-dark);
+  }
+  .ms-item input[type="checkbox"]:checked::after {
+    content: "";
+    position: absolute;
+    left: 3px;
+    top: 0px;
+    width: 4px;
+    height: 8px;
+    border: solid var(--white);
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+  }
+
+  .no-result {
+    display: none;
+    padding: 24px 20px;
+    text-align: center;
+    font-size: 14px;
+    color: var(--text-light);
+  }
+
+  /* ===== 列表通用底座 ===== */
+  .lesson-list,
+  .problem-list { overflow: hidden; }
+
+  .lesson-list a,
+  .problem-list a {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 16px 20px;
+    text-decoration: none;
+    color: var(--text);
+    border-bottom: 1px solid #ffedd5;
+    transition: background 0.15s;
+  }
+  .lesson-list a:last-child,
+  .problem-list a:last-child { border-bottom: none; }
+  .lesson-list a:hover,
+  .problem-list a:hover { background: var(--primary-light); }
+
+  .lesson-list .lid,
+  .problem-list .pid {
+    flex-shrink: 0;
+    font-weight: bold;
+    color: var(--primary-dark);
+    font-size: 15px;
+  }
+  .lesson-list .lname:hover,
+  .problem-list .pname:hover { color: var(--primary-dark); }
+
+  .detail-error {
+    background: var(--white);
+    border: 1px solid #fed7aa;
+    border-radius: 4px;
+    padding: 32px;
+    text-align: center;
+    color: var(--text-light);
+    font-size: 15px;
   }

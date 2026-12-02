@@ -102,20 +102,37 @@
     var el = e.target.closest("button, .quick-links a, .handout-btn, .err-actions a");
     if (!el) return;
 
+    var prevPosition = el.style.position;
+    var prevOverflow = el.style.overflow;
     var r = el.getBoundingClientRect();
     var size = Math.max(r.width, r.height) * 2;
     var ripple = document.createElement("span");
     ripple.className = "ripple";
+    // 关键样式内联：即使 common.css 被缓存成旧版，ripple 也不会变成 flex 子项撑开按钮
+    ripple.style.position = "absolute";
+    ripple.style.pointerEvents = "none";
+    ripple.style.borderRadius = "50%";
+    ripple.style.background = "rgba(0, 0, 0, 0.12)";
+    ripple.style.transform = "scale(0)";
+    ripple.style.opacity = "1";
     ripple.style.width = size + "px";
     ripple.style.height = size + "px";
     ripple.style.left = (e.clientX - r.left - size / 2) + "px";
     ripple.style.top = (e.clientY - r.top - size / 2) + "px";
 
+    el.style.position = "relative";
+    el.style.overflow = "hidden";
     el.classList.add("ripple-host");
     el.appendChild(ripple);
-    ripple.addEventListener("animationend", function () {
-      ripple.remove();
+
+    function cleanup() {
+      if (ripple.parentNode) ripple.parentNode.removeChild(ripple);
       el.classList.remove("ripple-host");
-    });
+      el.style.position = prevPosition;
+      el.style.overflow = prevOverflow;
+    }
+
+    ripple.addEventListener("animationend", cleanup);
+    setTimeout(cleanup, 600);
   });
 })();

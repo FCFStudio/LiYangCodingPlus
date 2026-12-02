@@ -1,18 +1,7 @@
 
-  /* 基础变量与导航栏样式已移至根目录 common.css */
+  /* 基础变量、卡片底座与正文排版已移至根目录 common.css */
 
-  .problem-card {
-    background: var(--white);
-    border: 1px solid #fed7aa;
-    border-radius: 4px;
-    box-shadow: 0 1px 4px rgba(249, 115, 22, 0.05);
-    padding: 32px;
-  }
-
-  .problem-card h1 {
-    font-size: 26px;
-    color: var(--primary-dark);
-  }
+  .problem-card { padding: 32px; }
 
   .problem-card h1 .pid {
     margin-right: 12px;
@@ -41,21 +30,6 @@
     background: #fffdf9;
     color: var(--primary-dark);
     font-size: 13px;
-  }
-
-  .problem-card section { margin-bottom: 24px; }
-
-  .problem-card section:last-child { margin-bottom: 0; }
-
-  .problem-card h2 {
-    font-size: 18px;
-    color: var(--primary-dark);
-    margin-bottom: 10px;
-  }
-
-  .problem-card p {
-    font-size: 15px;
-    line-height: 1.8;
   }
 
   /* 样例：每对输入输出一行，行间紧接成阶梯（下一行顶端 = 上一行最低处 + 小间隙） */
@@ -236,20 +210,10 @@
     color: var(--text);
   }
 
-  .submit-notice a {
-    color: var(--primary-dark);
-    font-weight: bold;
-    text-decoration: none;
-  }
-
-  .submit-notice a:hover { text-decoration: underline; }
+  .submit-notice a { font-weight: bold; }
 
   .back {
     display: inline-block;
     margin-top: 24px;
     font-size: 14px;
-    color: var(--primary-dark);
-    text-decoration: none;
   }
-
-  .back:hover { text-decoration: underline; }
