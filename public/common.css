@@ -217,6 +217,37 @@
     }
   }
 
+  /* ===== 按钮防双击拉伸 =====
+     MDN：flex 容器默认 align-items: stretch 会把交叉轴尺寸为 auto 的子项拉到同行最高项；
+     user-select: none 可阻止双击产生文本选区。两者一起锁住按钮尺寸。 */
+  .quick-links,
+  .err-actions {
+    align-items: flex-start;
+  }
+
+  button,
+  [role="button"],
+  .quick-links a,
+  .dropdown-btn,
+  .ms-btn,
+  .handout-btn,
+  .solution-btn,
+  .copy-btn,
+  .err-actions a {
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  .quick-links a {
+    height: 50px;
+    min-height: 50px;
+    max-height: 50px;
+    flex: 1 1 0;
+  }
+
   /* ===== 顶部提示（暂未开放等功能提示，由 nav.js 的 showSoonNotice 触发） ===== */
   .soon-notice {
     position: fixed;

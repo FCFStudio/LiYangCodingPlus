@@ -88,6 +88,13 @@
     window.showSoonNotice();
   });
 
+  // 双击按钮时阻止浏览器默认选词/放大行为（与 CSS 的 user-select:none 双重保险）
+  document.addEventListener("dblclick", function (e) {
+    var btn = e.target.closest("button, [role='button'], .quick-links a, .dropdown-btn, .ms-btn, .handout-btn, .solution-btn, .copy-btn, .err-actions a");
+    if (!btn) return;
+    e.preventDefault();
+  });
+
   // ===== 全站按钮扁平波纹 =====
   // 按下（mousedown）时在点击位置生成一个半透明圆，扩散淡出后移除。
   // 样式（.ripple-host / .ripple）在 common.css。列表行、下拉菜单项不是按钮，不触发。
