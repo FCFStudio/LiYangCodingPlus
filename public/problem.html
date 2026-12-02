@@ -61,6 +61,8 @@
     font-family: inherit;
     white-space: nowrap;
     cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
     transition: background 0.15s;
   }
 
@@ -421,7 +423,19 @@
     var btn = document.getElementById("msBtn");
     var panel = document.getElementById("msPanel");
 
+    // 以 checkbox 实际状态为准同步 OPT 与按钮文案。
+    // Firefox 刷新后会在页面加载完毕才恢复表单勾选，且不触发 change，
+    // 所以每次展开面板、pageshow 时都要重新同步一次。
+    function syncFromCheckboxes() {
+      panel.querySelectorAll("input[type=checkbox]").forEach(function (box) {
+        OPT[box.dataset.opt] = box.checked;
+      });
+      updateMsBtn();
+      filterProblems();
+    }
+
     function setOpen(open) {
+      if (open) syncFromCheckboxes();
       wrap.classList.toggle("open", open);
       btn.setAttribute("aria-expanded", open ? "true" : "false");
     }
@@ -430,10 +444,15 @@
     wrap.addEventListener("mouseenter", function () { setOpen(true); });
     wrap.addEventListener("mouseleave", function () { setOpen(false); });
 
-    // 点击切换：兼顾触屏设备（无 hover）
+    // 点击：鼠标设备只负责展开（收起交给移出），避免悬浮展开后点一下反而关闭；
+    // 触屏设备无 hover，才用点击切换
     btn.addEventListener("click", function (e) {
       e.stopPropagation();
-      setOpen(panel.hidden);
+      if (window.matchMedia && window.matchMedia("(hover: hover)").matches) {
+        setOpen(true);
+      } else {
+        setOpen(!wrap.classList.contains("open"));
+      }
     });
 
     // 点击面板外部关闭
@@ -449,6 +468,10 @@
       updateMsBtn();
       filterProblems();
     });
+
+    // 初始化 + pageshow（Firefox 从 bf-cache 恢复时重新同步）
+    syncFromCheckboxes();
+    window.addEventListener("pageshow", syncFromCheckboxes);
   })();
 
   // 每输入一个字符即时过滤：按已开启的项（题号 / 题名 / 标签）做归一化包含匹配
