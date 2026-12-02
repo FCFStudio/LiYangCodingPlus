@@ -24,11 +24,17 @@
   /* 搜索框 */
   .search-box {
     display: flex;
+    height: 38px !important;   /* 锁定高度，Firefox 双击 zoom 不会撑高容器 */
+    zoom: 1 !important;        /* Firefox 双击不会触发 zoom 放大 */
+    align-items: stretch;
     margin-bottom: 16px;
   }
 
   .search-box input {
     flex: 1;
+    height: 38px !important;
+    max-height: 38px !important;
+    box-sizing: border-box;
     padding: 10px 14px;
     border: 1px solid #fed7aa;
     border-right: none;
@@ -46,11 +52,15 @@
   .search-box .ms {
     position: relative;
     display: flex;
+    height: 38px;
   }
 
   .search-box .ms-btn {
     display: flex;
     align-items: center;
+    height: 38px !important;
+    max-height: 38px !important;
+    box-sizing: border-box;
     gap: 6px;
     padding: 0 14px;
     border: 1px solid #fed7aa;
@@ -240,10 +250,10 @@
   <div class="search-box">
     <input type="text" id="searchInput" placeholder="输入课时号 / 课程名搜索，Enter 直接跳转" oninput="filterLessons()" autocomplete="off">
     <div class="ms" id="ms">
-      <button type="button" class="ms-btn" id="msBtn" aria-haspopup="true" aria-expanded="false">
+      <div role="button" tabindex="0" class="ms-btn" id="msBtn" aria-haspopup="true" aria-expanded="false">
         <span id="msBtnText">搜索范围</span>
         <span class="caret"><svg viewBox="0 0 320 512" aria-hidden="true" focusable="false"><path fill="currentColor" d="M143 352.3L7 216.3c-9.4-9.4-9.4-24.6 0-33.9l22.6-22.6c9.4-9.4 24.6-9.4 33.9 0l96.4 96.4 96.4-96.4c9.4-9.4 24.6-9.4 33.9 0l22.6 22.6c9.4 9.4 9.4 24.6 0 33.9l-136 136c-9.4 9.4-24.6 9.4-33.9 0z"/></svg></span>
-      </button>
+      </div>
       <div class="ms-panel" id="msPanel">
         <label class="ms-item"><input type="checkbox" data-opt="lidLive" checked> 课时号自动过滤</label>
         <label class="ms-item"><input type="checkbox" data-opt="lidEnter" checked> 课时号回车完全匹配</label>
@@ -364,10 +374,18 @@
       }
     });
 
-    // 阻止双击默认行为（Firefox 双击会选中文字并放大）
+    // 阻止双击默认行为
     btn.addEventListener("dblclick", function (e) {
       e.preventDefault();
       window.getSelection().removeAllRanges();
+    });
+
+    // div 模拟按钮的键盘操作
+    btn.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        setOpen(true);
+      }
     });
 
     // 点击面板外部关闭
