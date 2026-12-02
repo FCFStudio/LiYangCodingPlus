@@ -30,7 +30,7 @@
     margin-bottom: 16px;
   }
 
-  .search-box input {
+  .search-box input[type="text"] {
     flex: 1;
     height: 38px !important;
     max-height: 38px !important;
@@ -46,7 +46,7 @@
     transition: border-color 0.15s;
   }
 
-  .search-box input:focus { border-color: var(--primary); }
+  .search-box input[type="text"]:focus { border-color: var(--primary); }
 
   /* 搜索范围多选下拉 */
   .search-box .ms {
@@ -149,12 +149,41 @@
 
   .ms-item:hover { background: var(--primary-light); }
 
+  /* 自定义复选框：不依赖浏览器原生渲染，Firefox 下 accent-color 会把原生复选框撑很大 */
   .ms-item input[type="checkbox"] {
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    flex: 0 0 14px;
     width: 14px;
     height: 14px;
+    min-height: 14px;
+    max-height: 14px;
+    align-self: center;
     margin: 0;
-    accent-color: var(--primary);
+    padding: 0;
+    border: 1px solid #d0d7de;
+    border-radius: 3px;
+    background: var(--white);
     cursor: pointer;
+    position: relative;
+  }
+
+  .ms-item input[type="checkbox"]:checked {
+    background: var(--primary);
+    border-color: var(--primary-dark);
+  }
+
+  .ms-item input[type="checkbox"]:checked::after {
+    content: "";
+    position: absolute;
+    left: 3px;
+    top: 0px;
+    width: 4px;
+    height: 8px;
+    border: solid var(--white);
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
   }
 
   /* 无匹配提示 */
