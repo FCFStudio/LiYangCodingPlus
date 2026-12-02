@@ -84,38 +84,40 @@
 
   var esc = L.escapeHTML;
 
-  function renderList(id, list, removable) {
+  function renderList(id, list, kind) {
     var box = document.getElementById(id);
+    var isFav = kind === "fav";
     if (!list.length) {
       box.innerHTML = '<div class="local-empty-block">'
-        + (removable ? '暂无收藏题目' : '暂无最近访问记录') + '</div>';
+        + (isFav ? '暂无收藏题目' : '暂无最近访问记录') + '</div>';
       return;
     }
     box.innerHTML = list.map(function (x) {
       var title = esc(x.title);
+      var action = isFav ? '取消收藏' : '删除历史记录';
       return '<div class="local-row">'
         + '<a href="/problem/' + encodeURIComponent(x.id) + '" title="' + title + '">'
         + '<span class="pid">P' + esc(x.id) + '</span>'
         + '<span class="pname">' + title + '</span>'
         + '</a>'
-        + (removable
-          ? '<button class="row-remove" type="button" data-id="' + esc(x.id) + '" title="取消收藏" aria-label="取消收藏 P' + esc(x.id) + '"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>'
-          : '')
+        + '<button class="row-remove" type="button" data-kind="' + kind + '" data-id="' + esc(x.id) + '" title="' + action + '" aria-label="' + action + ' P' + esc(x.id) + '"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>'
         + '</div>';
     }).join('');
   }
 
   function render() {
-    renderList("favList", L.getFavorites(), true);
-    renderList("recentList", L.getRecent(), false);
+    renderList("favList", L.getFavorites(), "fav");
+    renderList("recentList", L.getRecent(), "recent");
   }
 
   document.getElementById("clearFavBtn").addEventListener("click", function () { L.clearFavorites(); });
   document.getElementById("clearRecentBtn").addEventListener("click", function () { L.clearRecent(); });
-  document.getElementById("favList").addEventListener("click", function (e) {
+  document.addEventListener("click", function (e) {
     var btn = e.target.closest(".row-remove");
     if (!btn) return;
-    L.removeFavorite(btn.getAttribute("data-id"));
+    var id = btn.getAttribute("data-id");
+    if (btn.getAttribute("data-kind") === "fav") L.removeFavorite(id);
+    else L.removeRecent(id);
   });
 
   document.addEventListener(L.eventName, render);

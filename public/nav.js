@@ -60,6 +60,10 @@
       writeList(RECENT_KEY, list);
       return list;
     },
+    removeRecent: function (id) {
+      var sid = String(id);
+      writeList(RECENT_KEY, readList(RECENT_KEY).filter(function (x) { return x && x.id !== sid; }));
+    },
     clearRecent: function () { writeList(RECENT_KEY, []); },
     getFavorites: function () { return readList(FAV_KEY); },
     isFavorite: function (id) {

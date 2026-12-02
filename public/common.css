@@ -106,7 +106,7 @@
 
   body {
     font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif;
-    /* 全站背景：亮色模式用星星大图，暗色模式改为纯深色底 */
+    /* 全站背景：星星大图铺满视口，亮色和暗色模式都保留 */
     background-color: var(--bg-page);
     background-image: url("/background/background.png");
     background-repeat: no-repeat;
@@ -116,8 +116,6 @@
     color: var(--text);
     min-height: 100vh;
   }
-
-  :root[data-theme="dark"] body { background-image: none; }
 
   /* ===== 导航栏 ===== */
   .navbar {
