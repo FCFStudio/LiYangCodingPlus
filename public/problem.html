@@ -63,7 +63,17 @@
     cursor: pointer;
     user-select: none;
     -webkit-user-select: none;
+    -moz-user-select: none;
     transition: background 0.15s;
+  }
+
+  /* 按钮内所有内容禁止选中（Firefox 双击选中会触发放大） */
+  .search-box .ms-btn *,
+  .search-box .ms-btn *::before,
+  .search-box .ms-btn *::after {
+    user-select: none;
+    -webkit-user-select: none;
+    -moz-user-select: none;
   }
 
   .search-box .ms-btn:hover { background: #ffe8d3; }
@@ -453,6 +463,12 @@
       } else {
         setOpen(!wrap.classList.contains("open"));
       }
+    });
+
+    // 阻止双击默认行为（Firefox 双击会选中文字并放大）
+    btn.addEventListener("dblclick", function (e) {
+      e.preventDefault();
+      window.getSelection().removeAllRanges();
     });
 
     // 点击面板外部关闭
