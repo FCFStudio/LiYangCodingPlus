@@ -32,7 +32,7 @@
     '      <button class="dropdown-btn">站内导航 <span class="arrow">' + arrowSvg + '</span></button>',
     '      <div class="dropdown-menu">',
     '        <a href="/">首页</a>',
-    '        <a href="/lesson">课程</a>',
+    '        <a href="/lesson" data-soon>未开放</a>',
     '        <a href="/problem">题目</a>',
     '        <a href="/user/">查询励洋用户</a>',
     '        <a href="/status/">查询提交记录</a>',
@@ -55,12 +55,38 @@
     '</nav>'
   ].join("\n");
 
+  // ===== 全站顶部提示：暂未开放 =====
+  // 供导航栏 data-soon 项和首页灰色课程按钮调用；重复点击会重置计时。
+  var noticeTimer = null;
+  window.showSoonNotice = function () {
+    var notice = document.getElementById("soonNotice");
+    if (!notice) {
+      notice = document.createElement("div");
+      notice.id = "soonNotice";
+      notice.className = "soon-notice";
+      notice.setAttribute("role", "status");
+      notice.textContent = "该功能暂未开放，看看别的吧！";
+      document.body.appendChild(notice);
+    }
+    notice.classList.add("show");
+    clearTimeout(noticeTimer);
+    noticeTimer = setTimeout(function () { notice.classList.remove("show"); }, 2500);
+  };
+
   var holder = document.getElementById("siteNav");
   if (holder) {
     holder.outerHTML = html;
   } else {
     document.body.insertAdjacentHTML("afterbegin", html);
   }
+
+  // 暂未开放的入口：阻止跳转，弹出顶部提示
+  document.addEventListener("click", function (e) {
+    var soon = e.target.closest("[data-soon]");
+    if (!soon) return;
+    e.preventDefault();
+    window.showSoonNotice();
+  });
 
   // ===== 全站按钮扁平波纹 =====
   // 按下（mousedown）时在点击位置生成一个半透明圆，扩散淡出后移除。
