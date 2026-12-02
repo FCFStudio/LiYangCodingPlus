@@ -24,9 +24,9 @@
     display: inline-block;
     margin-left: 8px;
     padding: 2px 8px;
-    border: 1px solid #fed7aa;
+    border: 1px solid var(--border);
     border-radius: 3px;
-    background: #fffdf9;
+    background: var(--surface-soft);
     color: var(--primary-dark);
     font-size: 12px;
     font-weight: normal;
@@ -80,6 +80,12 @@
     <div class="problem-tags" id="dTagWrap" hidden>
       <span class="tags-label">标签：</span>
       <!-- 标签由接口填充 -->
+    </div>
+
+    <div class="detail-actions">
+      <button class="fav-btn" id="favBtn" type="button" aria-pressed="false" aria-label="收藏该题" title="收藏">
+        <i class="fa-regular fa-star" aria-hidden="true"></i><span>收藏</span>
+      </button>
     </div>
 
     <section id="secDesc">
@@ -156,7 +162,7 @@
       if (btn.dataset.busy) return;
       btn.dataset.busy = "1";
       btn.innerHTML = CHECK_ICON;
-      btn.style.color = "#2da44e";
+      btn.style.color = getComputedStyle(document.documentElement).getPropertyValue("--success").trim();
       btn.title = "已复制";
       setTimeout(function () {
         btn.innerHTML = COPY_ICON;
@@ -349,6 +355,28 @@
   var m = window.location.pathname.match(/\/problem\/([^\/?#]+)/);
   var PID = m ? decodeURIComponent(m[1]).replace(/\.html$/i, "")
               : new URLSearchParams(window.location.search).get("id");
+  var CURRENT_PROBLEM = null;
+
+  function updateFavButton() {
+    var btn = document.getElementById("favBtn");
+    if (!btn || !CURRENT_PROBLEM || !window.LiYangLocal) return;
+    var on = window.LiYangLocal.isFavorite(CURRENT_PROBLEM.id);
+    btn.classList.toggle("active", on);
+    btn.setAttribute("aria-pressed", on ? "true" : "false");
+    btn.setAttribute("aria-label", on ? "取消收藏该题" : "收藏该题");
+    btn.title = on ? "取消收藏" : "收藏";
+    btn.innerHTML = '<i class="' + (on ? "fa-solid" : "fa-regular") + ' fa-star" aria-hidden="true"></i><span>'
+      + (on ? "已收藏" : "收藏") + '</span>';
+  }
+
+  var favBtn = document.getElementById("favBtn");
+  if (favBtn) {
+    favBtn.addEventListener("click", function () {
+      if (!CURRENT_PROBLEM || !window.LiYangLocal) return;
+      window.LiYangLocal.toggleFavorite(CURRENT_PROBLEM.id, CURRENT_PROBLEM.name);
+      updateFavButton();
+    });
+  }
 
   function showError(msg) {
     document.getElementById("problemCard").hidden = true;
@@ -361,6 +389,12 @@
 
     document.getElementById("dPid").textContent = p.id;
     document.getElementById("dPname").textContent = p.name;
+
+    CURRENT_PROBLEM = { id: p.id, name: p.name };
+    if (window.LiYangLocal) {
+      window.LiYangLocal.addRecent(p.id, p.name);
+      updateFavButton();
+    }
 
     if (p.tags && p.tags.length) {
       var wrap = document.getElementById("dTagWrap");

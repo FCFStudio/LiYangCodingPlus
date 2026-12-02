@@ -18,7 +18,7 @@
     gap: 8px;
     padding: 14px 20px;
     background: var(--primary-light);
-    border-bottom: 1px solid #fed7aa;
+    border-bottom: 1px solid var(--border);
     font-size: 17px;
     font-weight: bold;
     color: var(--primary-dark);
@@ -37,7 +37,7 @@
     font-size: 15px;
     line-height: 1.6;
     color: var(--text);
-    border-bottom: 1px dashed #fed7aa;
+    border-bottom: 1px dashed var(--border);
   }
 
   .notice-card .notice-body p:last-child {
@@ -93,8 +93,8 @@
     align-items: center;
     justify-content: center;
     padding: 14px 10px;
-    background: var(--white);
-    border: 1px solid #fed7aa;
+    background: var(--surface);
+    border: 1px solid var(--border);
     border-radius: 4px;
     box-shadow: 0 1px 4px rgba(249, 115, 22, 0.05);
     color: var(--primary-dark);
@@ -131,9 +131,9 @@
 
   .quick-links a.disabled,
   .quick-links a.disabled:hover {
-    background: #f4f4f5;
-    border-color: #e4e4e7;
-    color: #a1a1aa;
+    background: var(--disabled-bg);
+    border-color: var(--disabled-border);
+    color: var(--disabled-text);
     cursor: not-allowed;
   }
 </style>

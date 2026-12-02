@@ -6,6 +6,91 @@
 // 导航栏样式在 common.css 中；修改导航栏内容只改本文件即可。
 
 (function () {
+  // FontAwesome 图标样式：题目页已引入，其他页面按需注入
+  if (!document.querySelector('link[href*="fontawesome"]')) {
+    var faLink = document.createElement("link");
+    faLink.rel = "stylesheet";
+    faLink.href = "https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.7.2/css/all.min.css";
+    document.head.appendChild(faLink);
+  }
+
+  // 主题初始化：本地选择优先，否则跟随系统偏好
+  var THEME_KEY = "liyang-theme";
+  var savedTheme = null;
+  try { savedTheme = localStorage.getItem(THEME_KEY); } catch (e) {}
+  var systemDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+  var initialTheme = savedTheme === "dark" || savedTheme === "light" ? savedTheme : (systemDark ? "dark" : "light");
+  document.documentElement.setAttribute("data-theme", initialTheme);
+
+  // ===== 本地数据：最近访问 / 题目收藏 =====
+  var RECENT_KEY = "liyang-recent-problems";
+  var FAV_KEY = "liyang-favorite-problems";
+  var LOCAL_EVENT = "liyang-local-change";
+
+  function readList(key) {
+    try {
+      var raw = localStorage.getItem(key);
+      var val = raw ? JSON.parse(raw) : null;
+      return Array.isArray(val) ? val : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function writeList(key, list) {
+    try { localStorage.setItem(key, JSON.stringify(list)); } catch (e) {}
+    document.dispatchEvent(new CustomEvent(LOCAL_EVENT, { detail: { key: key } }));
+  }
+
+  function escapeHTML(value) {
+    return String(value == null ? "" : value).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  window.LiYangLocal = {
+    eventName: LOCAL_EVENT,
+    escapeHTML: escapeHTML,
+    getRecent: function () { return readList(RECENT_KEY); },
+    addRecent: function (id, title) {
+      var sid = String(id);
+      var list = readList(RECENT_KEY).filter(function (x) { return x && x.id !== sid; });
+      list.unshift({ id: sid, title: String(title || ("P" + sid)), ts: Date.now() });
+      list = list.slice(0, 10);
+      writeList(RECENT_KEY, list);
+      return list;
+    },
+    clearRecent: function () { writeList(RECENT_KEY, []); },
+    getFavorites: function () { return readList(FAV_KEY); },
+    isFavorite: function (id) {
+      var sid = String(id);
+      return readList(FAV_KEY).some(function (x) { return x && x.id === sid; });
+    },
+    toggleFavorite: function (id, title) {
+      var sid = String(id);
+      var list = readList(FAV_KEY);
+      var index = -1;
+      for (var i = 0; i < list.length; i++) {
+        if (list[i] && list[i].id === sid) { index = i; break; }
+      }
+      var added;
+      if (index >= 0) {
+        list.splice(index, 1);
+        added = false;
+      } else {
+        list.unshift({ id: sid, title: String(title || ("P" + sid)), ts: Date.now() });
+        added = true;
+      }
+      writeList(FAV_KEY, list);
+      return added;
+    },
+    removeFavorite: function (id) {
+      var sid = String(id);
+      writeList(FAV_KEY, readList(FAV_KEY).filter(function (x) { return x && x.id !== sid; }));
+    },
+    clearFavorites: function () { writeList(FAV_KEY, []); }
+  };
+
   // FontAwesome fa-angle-down 图标（内联 SVG，无需引入 FontAwesome 样式文件）
   var arrowSvg = '<svg viewBox="0 0 320 512" aria-hidden="true" focusable="false"><path fill="currentColor" d="M143 352.3L7 216.3c-9.4-9.4-9.4-24.6 0-33.9l22.6-22.6c9.4-9.4 24.6-9.4 33.9 0l96.4 96.4 96.4-96.4c9.4-9.4 24.6-9.4 33.9 0l22.6 22.6c9.4 9.4 9.4 24.6 0 33.9l-136 136c-9.4 9.4-24.6 9.4-33.9 0z"/></svg>';
 
@@ -51,6 +136,23 @@
     '        <a href="https://www.luogu.com.cn/team/59785" target="_blank" rel="noopener">励洋编程洛谷</a>',
     '      </div>',
     '    </div>',
+    '',
+    '    <!-- 下拉框四：本地设置 -->',
+    '    <div class="dropdown">',
+    '      <button class="dropdown-btn">本地设置 <span class="arrow">' + arrowSvg + '</span></button>',
+    '      <div class="dropdown-menu local-menu">',
+    '        <div class="local-group-title">最近访问</div>',
+    '        <div id="navRecent"></div>',
+    '        <div class="local-group-title">我的收藏</div>',
+    '        <div id="navFavorites"></div>',
+    '        <a href="/local/">管理本地数据</a>',
+    '      </div>',
+    '    </div>',
+    '',
+    '    <!-- 亮色 / 暗色模式切换 -->',
+    '    <button type="button" class="theme-toggle" id="themeToggle" aria-label="当前亮色模式，点击切换到暗色模式" title="切换亮色/暗色模式">',
+    '      <i class="fa-solid fa-sun" aria-hidden="true"></i>',
+    '    </button>',
     '  </div>',
     '</nav>'
   ].join("\n");
@@ -78,6 +180,71 @@
     holder.outerHTML = html;
   } else {
     document.body.insertAdjacentHTML("afterbegin", html);
+  }
+
+  // ===== 本地设置下拉框：最近访问 / 收藏题目 =====
+  function renderLocalMenu() {
+    var recentBox = document.getElementById("navRecent");
+    var favBox = document.getElementById("navFavorites");
+    if (!recentBox || !favBox || !window.LiYangLocal) return;
+
+    var esc = window.LiYangLocal.escapeHTML;
+    function rows(list) {
+      if (!list.length) return '<span class="local-empty">暂无记录</span>';
+      return list.slice(0, 5).map(function (x) {
+        var title = esc(x.title);
+        return '<a href="/problem/' + encodeURIComponent(x.id) + '" title="' + title + '">P' + esc(x.id) + ' ' + title + '</a>';
+      }).join("");
+    }
+
+    recentBox.innerHTML = rows(window.LiYangLocal.getRecent());
+    favBox.innerHTML = rows(window.LiYangLocal.getFavorites());
+  }
+
+  renderLocalMenu();
+  document.addEventListener(LOCAL_EVENT, renderLocalMenu);
+  window.addEventListener("storage", function (e) {
+    if (e.key === RECENT_KEY || e.key === FAV_KEY) renderLocalMenu();
+  });
+
+  // ===== 亮色 / 暗色模式切换 =====
+  var themeBtn = document.getElementById("themeToggle");
+
+  function updateThemeButton(theme) {
+    if (!themeBtn) return;
+    var icon = themeBtn.querySelector("i");
+    if (icon) icon.className = theme === "dark" ? "fa-solid fa-moon" : "fa-solid fa-sun";
+    themeBtn.setAttribute("aria-label", theme === "dark" ? "当前暗色模式，点击切换到亮色模式" : "当前亮色模式，点击切换到暗色模式");
+    themeBtn.title = theme === "dark" ? "切换到亮色模式" : "切换到暗色模式";
+  }
+
+  function applyTheme(theme, persist) {
+    document.documentElement.classList.add("theme-transition");
+    document.documentElement.setAttribute("data-theme", theme);
+    updateThemeButton(theme);
+    if (persist) {
+      try { localStorage.setItem(THEME_KEY, theme); } catch (e) {}
+    }
+    setTimeout(function () { document.documentElement.classList.remove("theme-transition"); }, 300);
+  }
+
+  updateThemeButton(initialTheme);
+  if (themeBtn) {
+    themeBtn.addEventListener("click", function () {
+      var current = document.documentElement.getAttribute("data-theme");
+      applyTheme(current === "dark" ? "light" : "dark", true);
+    });
+  }
+
+  if (window.matchMedia) {
+    var mq = window.matchMedia("(prefers-color-scheme: dark)");
+    var onSystemChange = function (e) {
+      var stored = null;
+      try { stored = localStorage.getItem(THEME_KEY); } catch (err) {}
+      if (!stored) applyTheme(e.matches ? "dark" : "light", false);
+    };
+    if (mq.addEventListener) mq.addEventListener("change", onSystemChange);
+    else if (mq.addListener) mq.addListener(onSystemChange);
   }
 
   // 暂未开放的入口：阻止跳转，弹出顶部提示

@@ -3,6 +3,8 @@
 
   .problem-card { padding: 32px; }
 
+  .detail-actions { margin: 14px 0 4px; }
+
   .problem-card h1 .pid {
     margin-right: 12px;
     color: var(--primary);
@@ -25,9 +27,9 @@
   .problem-tags .tag-item {
     display: inline-block;
     padding: 3px 12px;
-    border: 1px solid #fed7aa;
+    border: 1px solid var(--border);
     border-radius: 3px;
-    background: #fffdf9;
+    background: var(--surface-soft);
     color: var(--primary-dark);
     font-size: 13px;
   }
@@ -200,7 +202,7 @@
 
   .submit-notice {
     background: var(--primary-light);
-    border: 1px solid #fed7aa;
+    border: 1px solid var(--border);
     border-left: 4px solid var(--primary);
     border-radius: 4px;
     padding: 14px 20px;
