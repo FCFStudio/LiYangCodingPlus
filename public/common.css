@@ -28,27 +28,28 @@
 
   :root[data-theme="dark"] {
     color-scheme: dark;
-    --primary: #fb923c;
-    --primary-dark: #fdba74;
-    --primary-light: #431407;
-    --text: #e4e4e7;
-    --text-light: #a1a1aa;
-    --bg: #18181b;
-    --bg-page: #18181b;
-    --surface: #27272a;
-    --surface-soft: #3f2a1d;
-    --border: #7c2d12;
-    --border-strong: #9a3412;
-    --checkbox-border: #52525b;
-    --danger: #f87171;
-    --success: #4ade80;
-    --disabled-bg: #3f3f46;
-    --disabled-border: #52525b;
-    --disabled-text: #a1a1aa;
-    --tag-info-bg: #1e3a5f;
-    --tag-info-text: #93c5fd;
-    --tag-success-bg: #14532d;
-    --tag-success-text: #86efac;
+    /* 夜间模式：接近 CodeBuddy IDE Dark 的中性深灰配色 */
+    --primary: #a85f2e;
+    --primary-dark: #d98a55;
+    --primary-light: #34251d;
+    --text: #d4d4d4;
+    --text-light: #9d9d9d;
+    --bg: #1f1f1f;
+    --bg-page: #1f1f1f;
+    --surface: #252526;
+    --surface-soft: #2d2d30;
+    --border: #3e3e42;
+    --border-strong: #565656;
+    --checkbox-border: #6e6e6e;
+    --danger: #f14c4c;
+    --success: #4ec9b0;
+    --disabled-bg: #2a2a2b;
+    --disabled-border: #3e3e42;
+    --disabled-text: #858585;
+    --tag-info-bg: #2a3d5a;
+    --tag-info-text: #9cdcfe;
+    --tag-success-bg: #233d32;
+    --tag-success-text: #85d995;
   }
 
   html.theme-transition,
@@ -106,7 +107,7 @@
 
   body {
     font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif;
-    /* 全站背景：星星大图铺满视口，亮色和暗色模式都保留 */
+    /* 全站背景：星星大图铺满视口，亮色和夜间模式都保留 */
     background-color: var(--bg-page);
     background-image: url("/background/background.png");
     background-repeat: no-repeat;
@@ -117,7 +118,7 @@
     min-height: 100vh;
   }
 
-  /* 深色模式：在星星背景上叠一层半透明黑，降低亮度但保留图案 */
+  /* 夜间模式：在星星背景上叠一层半透明黑，降低亮度但保留图案 */
   :root[data-theme="dark"] body {
     background-image: linear-gradient(rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0.55)), url("/background/background.png");
   }
@@ -336,6 +337,15 @@
     flex: 1 1 0;
     white-space: nowrap;
     overflow: hidden;
+  }
+
+  /* 夜间模式：跳转按钮改为深灰底 + 橙色描边/文字，避免亮橙色块 */
+  :root[data-theme="dark"] .quick-links a:hover { background: #2d2d30; }
+  :root[data-theme="dark"] .quick-links a.current,
+  :root[data-theme="dark"] .quick-links a.current:hover {
+    background: #2d2d30;
+    border-color: #a85f2e;
+    color: #d98a55;
   }
 
   .fav-btn {

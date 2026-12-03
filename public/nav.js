@@ -153,8 +153,8 @@
     '      </div>',
     '    </div>',
     '',
-    '    <!-- 亮色 / 暗色模式切换 -->',
-    '    <button type="button" class="theme-toggle" id="themeToggle" aria-label="当前亮色模式，点击切换到暗色模式" title="切换亮色/暗色模式">',
+    '    <!-- 亮色 / 夜间模式切换 -->',
+    '    <button type="button" class="theme-toggle" id="themeToggle" aria-label="当前亮色模式，点击切换到夜间模式" title="切换亮色/夜间模式">',
     '      <i class="fa-solid fa-sun" aria-hidden="true"></i>',
     '    </button>',
     '  </div>',
@@ -211,15 +211,15 @@
     if (e.key === RECENT_KEY || e.key === FAV_KEY) renderLocalMenu();
   });
 
-  // ===== 亮色 / 暗色模式切换 =====
+  // ===== 亮色 / 夜间模式切换 =====
   var themeBtn = document.getElementById("themeToggle");
 
   function updateThemeButton(theme) {
     if (!themeBtn) return;
     var icon = themeBtn.querySelector("i");
     if (icon) icon.className = theme === "dark" ? "fa-solid fa-moon" : "fa-solid fa-sun";
-    themeBtn.setAttribute("aria-label", theme === "dark" ? "当前暗色模式，点击切换到亮色模式" : "当前亮色模式，点击切换到暗色模式");
-    themeBtn.title = theme === "dark" ? "切换到亮色模式" : "切换到暗色模式";
+    themeBtn.setAttribute("aria-label", theme === "dark" ? "当前夜间模式，点击切换到亮色模式" : "当前亮色模式，点击切换到夜间模式");
+    themeBtn.title = theme === "dark" ? "切换到亮色模式" : "切换到夜间模式";
   }
 
   function applyTheme(theme, persist) {
