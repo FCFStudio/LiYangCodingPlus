@@ -18,7 +18,6 @@
   // 内部值：light=亮色，dark=夜间（旧版深色），deep=新增深色
   var THEME_KEY = "liyang-theme";
   var THEME_LABELS = { light: "亮色模式", dark: "夜间模式", deep: "深色模式" };
-  var THEME_NEXT = { light: "dark", dark: "deep", deep: "light" };
   var THEME_ICONS = { light: "fa-solid fa-sun", dark: "fa-solid fa-moon", deep: "fa-solid fa-cloud-moon" };
   var savedTheme = null;
   try { savedTheme = localStorage.getItem(THEME_KEY); } catch (e) {}
@@ -160,10 +159,17 @@
     '      </div>',
     '    </div>',
     '',
-    '    <!-- 亮色 / 夜间 / 深色模式切换 -->',
-    '    <button type="button" class="theme-toggle" id="themeToggle" aria-label="当前亮色模式，点击切换到夜间模式" title="切换亮色/夜间/深色模式">',
-    '      <i class="fa-solid fa-sun" aria-hidden="true"></i>',
-    '    </button>',
+    '    <!-- 主题模式选择：亮色 / 夜间 / 深色 -->',
+    '    <div class="dropdown theme-dropdown">',
+    '      <button type="button" class="theme-toggle" id="themeToggle" aria-label="选择主题模式" title="选择主题模式" aria-haspopup="true">',
+    '        <i class="fa-solid fa-sun" aria-hidden="true"></i>',
+    '      </button>',
+    '      <div class="dropdown-menu theme-menu">',
+    '        <button type="button" class="theme-option" data-theme-value="light"><i class="fa-solid fa-sun" aria-hidden="true"></i><span>亮色模式</span></button>',
+    '        <button type="button" class="theme-option" data-theme-value="dark"><i class="fa-solid fa-moon" aria-hidden="true"></i><span>夜间模式</span></button>',
+    '        <button type="button" class="theme-option" data-theme-value="deep"><i class="fa-solid fa-cloud-moon" aria-hidden="true"></i><span>深色模式</span></button>',
+    '      </div>',
+    '    </div>',
     '  </div>',
     '</nav>'
   ].join("\n");
@@ -218,18 +224,24 @@
     if (e.key === RECENT_KEY || e.key === FAV_KEY) renderLocalMenu();
   });
 
-  // ===== 亮色 / 夜间 / 深色模式循环切换 =====
+  // ===== 亮色 / 夜间 / 深色模式选择 =====
   var themeBtn = document.getElementById("themeToggle");
+  var themeMenu = document.querySelector(".theme-menu");
 
   function updateThemeButton(theme) {
     if (!themeBtn) return;
     var label = THEME_LABELS[theme] || THEME_LABELS.light;
-    var next = THEME_NEXT[theme] || "dark";
-    var nextLabel = THEME_LABELS[next] || THEME_LABELS.dark;
     var icon = themeBtn.querySelector("i");
     if (icon) icon.className = THEME_ICONS[theme] || THEME_ICONS.light;
-    themeBtn.setAttribute("aria-label", "当前" + label + "，点击切换到" + nextLabel);
-    themeBtn.title = "切换到" + nextLabel;
+    themeBtn.setAttribute("aria-label", "当前" + label + "，选择主题模式");
+    themeBtn.title = "当前" + label + "，点击选择主题模式";
+
+    Array.prototype.forEach.call(document.querySelectorAll(".theme-option"), function (opt) {
+      var on = opt.getAttribute("data-theme-value") === theme;
+      opt.classList.toggle("active", on);
+      if (on) opt.setAttribute("aria-current", "true");
+      else opt.removeAttribute("aria-current");
+    });
   }
 
   function applyTheme(theme, persist) {
@@ -243,10 +255,11 @@
   }
 
   updateThemeButton(initialTheme);
-  if (themeBtn) {
-    themeBtn.addEventListener("click", function () {
-      var current = document.documentElement.getAttribute("data-theme") || "light";
-      applyTheme(THEME_NEXT[current] || "dark", true);
+  if (themeMenu) {
+    themeMenu.addEventListener("click", function (e) {
+      var opt = e.target.closest(".theme-option");
+      if (!opt) return;
+      applyTheme(opt.getAttribute("data-theme-value"), true);
     });
   }
 
