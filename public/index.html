@@ -213,9 +213,10 @@
           box.innerHTML = "<p><span>暂无公告</span></p>";
           return;
         }
+        var esc = window.LiYangEscape || function (s) { return String(s == null ? "" : s); };
         var html = "";
         items.forEach(function (a) {
-          html += "<p><span>" + a.content + "</span><span class=\"date\">" + a.date + "</span></p>";
+          html += "<p><span>" + esc(a.content) + "</span><span class=\"date\">" + esc(a.date) + "</span></p>";
         });
         box.innerHTML = html;
       })

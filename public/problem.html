@@ -171,16 +171,32 @@
         btn.dataset.busy = "";
       }, 1500);
     };
+    var fail = function () {
+      if (btn.dataset.busy) return;
+      btn.dataset.busy = "1";
+      btn.innerHTML = COPY_ICON;
+      btn.style.color = getComputedStyle(document.documentElement).getPropertyValue("--danger").trim();
+      btn.title = "复制失败，请手动选择代码";
+      setTimeout(function () {
+        btn.style.color = "";
+        btn.title = "复制";
+        btn.dataset.busy = "";
+      }, 1500);
+    };
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(done);
+      navigator.clipboard.writeText(text).then(done, fail);
     } else {
       var ta = document.createElement("textarea");
       ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
       document.body.appendChild(ta);
+      ta.focus();
       ta.select();
-      document.execCommand("copy");
+      var ok = false;
+      try { ok = document.execCommand("copy"); } catch (e) {}
       document.body.removeChild(ta);
-      done();
+      if (ok) done(); else fail();
     }
   }
 </script>
@@ -194,14 +210,15 @@
       .then(function (r) { return r.json(); })
       .then(function (data) {
         ALL_PROBLEMS = data.items || [];
+        var esc = window.LiYangEscape || function (s) { return String(s == null ? "" : s); };
         var html = "";
         ALL_PROBLEMS.forEach(function (p) {
           var tags = (p.tags || []).map(function (t) {
-            return ' <span class="ptag">' + t + '</span>';
+            return ' <span class="ptag">' + esc(t) + '</span>';
           }).join("");
           html += '<a href="/problem/' + encodeURIComponent(p.id) + '">'
-            + '<span class="pid">' + p.id + '</span>'
-            + '<span class="pname">' + p.name + tags + '</span>'
+            + '<span class="pid">' + esc(p.id) + '</span>'
+            + '<span class="pname">' + esc(p.name) + tags + '</span>'
             + '</a>';
         });
         document.getElementById("problemList").insertAdjacentHTML("afterbegin", html);
@@ -298,6 +315,16 @@
       }
     });
 
+    // Esc 关闭面板并把焦点还给按钮
+    wrap.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && wrap.classList.contains("open")) {
+        e.preventDefault();
+        e.stopPropagation();
+        setOpen(false);
+        btn.focus();
+      }
+    });
+
     // 点击面板外部关闭
     document.addEventListener("click", function (e) {
       if (!wrap.contains(e.target)) setOpen(false);
@@ -366,9 +393,14 @@
 <script>
   // ===== 详情：/problem/1000（洛谷式地址），兼容旧写法 problem.html?id=1000 =====
   var m = window.location.pathname.match(/\/problem\/([^\/?#]+)/);
-  var PID = m ? decodeURIComponent(m[1]).replace(/\.html$/i, "")
-              : new URLSearchParams(window.location.search).get("id");
+  var PID = "";
+  if (m) {
+    try { PID = decodeURIComponent(m[1]).replace(/\.html$/i, ""); } catch (e) { PID = ""; }
+  } else {
+    PID = new URLSearchParams(window.location.search).get("id") || "";
+  }
   var CURRENT_PROBLEM = null;
+  var esc = window.LiYangEscape || function (s) { return String(s == null ? "" : s); };
 
   function updateFavButton() {
     var btn = document.getElementById("favBtn");
@@ -415,7 +447,7 @@
     if (p.tags && p.tags.length) {
       var wrap = document.getElementById("dTagWrap");
       p.tags.forEach(function (t) {
-        wrap.insertAdjacentHTML("beforeend", '<span class="tag-item">' + t + '</span>');
+        wrap.insertAdjacentHTML("beforeend", '<span class="tag-item">' + esc(t) + '</span>');
       });
       wrap.hidden = false;
     }
@@ -436,10 +468,10 @@
         box.insertAdjacentHTML("beforeend",
           '<div class="sample-pair">'
           + '<div class="io"><h3>输入样例</h3>'
-          + '<div class="code-row"><pre>' + s.input + '</pre>'
+          + '<div class="code-row"><pre>' + esc(s.input) + '</pre>'
           + '<button class="copy-btn" onclick="copyCode(this)" title="复制" aria-label="复制">' + COPY_ICON + '</button></div></div>'
           + '<div class="io"><h3>输出样例</h3>'
-          + '<div class="code-row"><pre>' + s.output + '</pre>'
+          + '<div class="code-row"><pre>' + esc(s.output) + '</pre>'
           + '<button class="copy-btn" onclick="copyCode(this)" title="复制" aria-label="复制">' + COPY_ICON + '</button></div></div>'
           + '</div>');
       });

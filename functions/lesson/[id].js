@@ -9,7 +9,8 @@ import { serverError, notFoundPage, serverErrorPage } from "../api/_lib.js";
 export async function onRequestGet({ request, env, params }) {
   try {
     const url = new URL(request.url);
-    const seg = decodeURIComponent(params.id || "");
+    let seg = params.id || "";
+    try { seg = decodeURIComponent(seg); } catch (e) { return notFoundPage(env, request); }
 
     // 旧版一课一页链接：/lesson/1.html → 301 /lesson/1
     if (/\.html$/i.test(seg)) {

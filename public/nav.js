@@ -64,6 +64,17 @@
     });
   }
 
+  function safeURL(value) {
+    var s = String(value == null ? "" : value).trim();
+    if (/^(https?:)?\/\//i.test(s)) return s;
+    if (/^\/(?!\/)/.test(s)) return s;
+    if (/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(s)) return "#";
+    return s;
+  }
+
+  window.LiYangEscape = escapeHTML;
+  window.LiYangSafeURL = safeURL;
+
   window.LiYangLocal = {
     eventName: LOCAL_EVENT,
     escapeHTML: escapeHTML,
@@ -129,7 +140,7 @@
     '  <div class="nav-menus">',
     '    <!-- 下拉框一：FCF工作室 -->',
     '    <div class="dropdown">',
-    '      <button class="dropdown-btn">FCF工作室 <span class="arrow">' + arrowSvg + '</span></button>',
+    '      <button type="button" class="dropdown-btn" aria-haspopup="true" aria-expanded="false">FCF工作室 <span class="arrow">' + arrowSvg + '</span></button>',
     '      <div class="dropdown-menu">',
     '        <a href="https://fcfstudio.pages.dev" target="_blank" rel="noopener">FCF官网</a>',
     '        <a href="/about/">关于</a>',
@@ -139,7 +150,7 @@
     '',
     '    <!-- 下拉框二：站内导航 -->',
     '    <div class="dropdown">',
-    '      <button class="dropdown-btn">站内导航 <span class="arrow">' + arrowSvg + '</span></button>',
+    '      <button type="button" class="dropdown-btn" aria-haspopup="true" aria-expanded="false">站内导航 <span class="arrow">' + arrowSvg + '</span></button>',
     '      <div class="dropdown-menu">',
     '        <a href="/">首页</a>',
     '        <a href="/lesson" data-soon>未开放</a>',
@@ -153,7 +164,7 @@
     '',
     '    <!-- 下拉框三：官方站点 -->',
     '    <div class="dropdown">',
-    '      <button class="dropdown-btn">官方站点 <span class="arrow">' + arrowSvg + '</span></button>',
+    '      <button type="button" class="dropdown-btn" aria-haspopup="true" aria-expanded="false">官方站点 <span class="arrow">' + arrowSvg + '</span></button>',
     '      <div class="dropdown-menu">',
     '        <a href="https://liyangcode.com/" target="_blank" rel="noopener">励洋官网</a>',
     '        <a href="https://www.liyangoj.com/" target="_blank" rel="noopener">励洋OJ</a>',
@@ -164,7 +175,7 @@
     '',
     '    <!-- 下拉框四：本地设置 -->',
     '    <div class="dropdown">',
-    '      <button class="dropdown-btn">本地设置 <span class="arrow">' + arrowSvg + '</span></button>',
+    '      <button type="button" class="dropdown-btn" aria-haspopup="true" aria-expanded="false">本地设置 <span class="arrow">' + arrowSvg + '</span></button>',
     '      <div class="dropdown-menu local-menu">',
     '        <a href="/local/favorites/">我的收藏</a>',
     '        <a href="/local/history/">历史记录</a>',
@@ -173,7 +184,7 @@
     '',
     '    <!-- 主题模式选择：亮色 / 夜间 / 深色 -->',
     '    <div class="dropdown theme-dropdown">',
-    '      <button type="button" class="theme-toggle" id="themeToggle" aria-label="选择主题模式" title="选择主题模式" aria-haspopup="true">',
+    '      <button type="button" class="theme-toggle" id="themeToggle" aria-label="选择主题模式" title="选择主题模式" aria-haspopup="true" aria-expanded="false">',
     '        <i class="fa-solid fa-sun" aria-hidden="true"></i>',
     '      </button>',
     '      <div class="dropdown-menu theme-menu">',
@@ -261,6 +272,51 @@
     else if (mq.addListener) mq.addListener(onSystemChange);
   }
 
+  // 下拉菜单：点击 / Enter / Space 切换，Esc 关闭并把焦点还给按钮
+  var dropdowns = Array.prototype.slice.call(document.querySelectorAll(".dropdown"));
+  function closeDropdown(dropdown, restoreFocus) {
+    if (!dropdown || !dropdown.classList.contains("open")) return;
+    dropdown.classList.remove("open");
+    var btn = dropdown.querySelector(".dropdown-btn, .theme-toggle");
+    if (btn) btn.setAttribute("aria-expanded", "false");
+    if (restoreFocus && btn) btn.focus();
+  }
+  function closeAllDropdowns(except) {
+    dropdowns.forEach(function (dropdown) {
+      if (dropdown !== except) closeDropdown(dropdown, false);
+    });
+  }
+  dropdowns.forEach(function (dropdown) {
+    var btn = dropdown.querySelector(".dropdown-btn, .theme-toggle");
+    if (!btn) return;
+    btn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      var willOpen = !dropdown.classList.contains("open");
+      closeAllDropdowns(dropdown);
+      dropdown.classList.toggle("open", willOpen);
+      btn.setAttribute("aria-expanded", willOpen ? "true" : "false");
+    });
+    btn.addEventListener("keydown", function (e) {
+      if (e.key === "ArrowDown") {
+        e.preventDefault();
+        if (!dropdown.classList.contains("open")) btn.click();
+        var first = dropdown.querySelector(".dropdown-menu a, .dropdown-menu button");
+        if (first) first.focus();
+      } else if (e.key === "Escape") {
+        closeDropdown(dropdown, true);
+      }
+    });
+    dropdown.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        closeDropdown(dropdown, true);
+      }
+    });
+  });
+  document.addEventListener("click", function (e) {
+    if (!e.target.closest(".dropdown")) closeAllDropdowns(null);
+  });
+
   // 暂未开放的入口：阻止跳转，弹出顶部提示
   document.addEventListener("click", function (e) {
     var soon = e.target.closest("[data-soon]");
@@ -281,10 +337,9 @@
   // 样式（.ripple-host / .ripple）在 common.css。列表行、下拉菜单项不是按钮，不触发。
   document.addEventListener("mousedown", function (e) {
     var el = e.target.closest("button, .quick-links a, .handout-btn, .err-actions a");
-    if (!el) return;
+    if (!el || el.classList.contains("copy-btn")) return;
 
-    var prevPosition = el.style.position;
-    var prevOverflow = el.style.overflow;
+    var computed = window.getComputedStyle(el);
     var r = el.getBoundingClientRect();
     var size = Math.max(r.width, r.height) * 2;
     var ripple = document.createElement("span");
@@ -301,16 +356,20 @@
     ripple.style.left = (e.clientX - r.left - size / 2) + "px";
     ripple.style.top = (e.clientY - r.top - size / 2) + "px";
 
-    el.style.position = "relative";
-    el.style.overflow = "hidden";
+    // 只补齐定位上下文，不改已声明的 position/overflow，避免按钮在按下瞬间跳位
+    if (computed.position === "static") el.style.position = "relative";
+    if (computed.overflow === "visible") el.style.overflow = "hidden";
     el.classList.add("ripple-host");
     el.appendChild(ripple);
 
+    var cleaned = false;
     function cleanup() {
+      if (cleaned) return;
+      cleaned = true;
       if (ripple.parentNode) ripple.parentNode.removeChild(ripple);
       el.classList.remove("ripple-host");
-      el.style.position = prevPosition;
-      el.style.overflow = prevOverflow;
+      if (computed.position === "static") el.style.position = "";
+      if (computed.overflow === "visible") el.style.overflow = "";
     }
 
     ripple.addEventListener("animationend", cleanup);

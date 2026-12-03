@@ -112,13 +112,15 @@
       .then(function (r) { return r.json(); })
       .then(function (data) {
         var items = data.items || [];
+        var esc = window.LiYangEscape || function (s) { return String(s == null ? "" : s); };
         var html = "";
         items.forEach(function (l) {
-          var done = l.status && l.status.indexOf("完结") !== -1;
+          var status = l.status ? String(l.status) : "";
+          var done = status.indexOf("完结") !== -1;
           html += '<a href="/lesson/' + encodeURIComponent(l.id) + '">'
-            + '<span class="lid">' + l.title + '</span>'
-            + '<span class="linfo"><span class="lname">' + l.name + '</span></span>'
-            + (l.status ? '<span class="status ' + (done ? "done" : "") + '">' + l.status + '</span>' : '')
+            + '<span class="lid">' + esc(l.title) + '</span>'
+            + '<span class="linfo"><span class="lname">' + esc(l.name) + '</span></span>'
+            + (status ? '<span class="status ' + (done ? "done" : "") + '">' + esc(status) + '</span>' : '')
             + '</a>';
         });
         document.getElementById("lessonList").insertAdjacentHTML("afterbegin", html);
@@ -197,6 +199,16 @@
       }
     });
 
+    // Esc 关闭面板并把焦点还给按钮
+    wrap.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && wrap.classList.contains("open")) {
+        e.preventDefault();
+        e.stopPropagation();
+        setOpen(false);
+        btn.focus();
+      }
+    });
+
     // 点击面板外部关闭
     document.addEventListener("click", function (e) {
       if (!wrap.contains(e.target)) setOpen(false);
@@ -264,9 +276,15 @@
 <script>
   // ===== 详情：/lesson/1（洛谷式地址），兼容旧写法 lesson.html?id=1 =====
   var m = window.location.pathname.match(/\/lesson\/([^\/?#]+)/);
-  var LID = m ? decodeURIComponent(m[1]).replace(/\.html$/i, "")
-              : new URLSearchParams(window.location.search).get("id");
+  var LID = "";
+  if (m) {
+    try { LID = decodeURIComponent(m[1]).replace(/\.html$/i, ""); } catch (e) { LID = ""; }
+  } else {
+    LID = new URLSearchParams(window.location.search).get("id") || "";
+  }
   var CURRENT_LESSON = null;
+  var esc = window.LiYangEscape || function (s) { return String(s == null ? "" : s); };
+  var safeURL = window.LiYangSafeURL || function (s) { return String(s == null ? "" : s); };
 
   function updateFavButton() {
     var btn = document.getElementById("favBtn");
@@ -324,9 +342,11 @@
     if (l.files && l.files.length) {
       var box = document.getElementById("dFiles");
       l.files.forEach(function (f) {
+        var label = esc(f.label);
+        var url = safeURL(f.url);
         box.insertAdjacentHTML("beforeend",
-          '<a class="handout-btn" href="' + f.url + '" download="' + f.label + '">' + f.label + '</a>'
-          + (f.tip ? '<p class="handout-tip">' + f.tip + '</p>' : ''));
+          '<a class="handout-btn" href="' + esc(url) + '" download="' + label + '">' + label + '</a>'
+          + (f.tip ? '<p class="handout-tip">' + esc(f.tip) + '</p>' : ''));
       });
       document.getElementById("secFiles").hidden = false;
     }

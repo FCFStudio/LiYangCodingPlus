@@ -11,7 +11,7 @@
 -- 【修改示例】npx wrangler d1 execute liyang-db --remote --yes --command="UPDATE announcements SET content='新内容' WHERE id=1"
 -- 【删除示例】npx wrangler d1 execute liyang-db --remote --yes --command="DELETE FROM announcements WHERE id=1"
 INSERT INTO announcements (content, date)
-VALUES ('励洋辅助站1.1版本迎来，届时将随机附加一些小更新', '2026-12-2');
+VALUES ('励洋辅助站1.1版本迎来，届时将随机附加一些小更新', '2026-12-02');
 
 -- 【增加示例】想再加一条？把下面这行复制出去，删掉行首的 "-- " 就能用，改内容和日期即可
 -- INSERT INTO announcements (content, date) VALUES ('第二条公告内容', '2026-11-12');

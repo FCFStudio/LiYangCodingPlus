@@ -5,16 +5,45 @@
 //   <script src="/vendor/marked.min.js"></script>
 //   <script src="/md.js"></script>
 // 然后把容器 innerHTML 设为 renderMD(文本) 即可。
-// 兼容旧内容：若文本本身已是 HTML 片段（含标签），则原样返回，不做转换；
-// 这样无论数据库里存的是旧 HTML 还是新 Markdown 都能正确显示。
+// 兼容旧内容：若文本本身已是 HTML 片段（含标签），仍会经过白名单清洗后再返回。
+
+// 清洗 HTML：保留 Markdown / KaTeX 需要的标签，移除脚本与危险属性。
+function sanitizeHTML(html) {
+  var raw = String(html == null ? "" : html);
+  if (typeof DOMParser === "undefined") {
+    return raw.replace(/<script[\s\S]*?<\/script>/gi, "").replace(/\son[a-z]+\s*=\s*"[^"]*"/gi, "");
+  }
+  var doc = new DOMParser().parseFromString(raw, "text/html");
+  var removeTags = "script,style,iframe,object,embed,link,meta,base,form,input,button,textarea,select,option";
+  Array.prototype.forEach.call(doc.querySelectorAll(removeTags), function (el) { el.remove(); });
+  Array.prototype.forEach.call(doc.querySelectorAll("*"), function (el) {
+    Array.prototype.slice.call(el.attributes).forEach(function (attr) {
+      var name = attr.name.toLowerCase();
+      var value = String(attr.value).replace(/[\u0000-\u0020]/g, "").toLowerCase();
+      if (/^on/.test(name) || name === "srcdoc" || name === "formaction") {
+        el.removeAttribute(attr.name);
+        return;
+      }
+      if ((name === "href" || name === "src" || name === "xlink:href") && /^(javascript|vbscript):/.test(value)) {
+        el.removeAttribute(attr.name);
+        return;
+      }
+      if (name === "style" && /expression\(|url\s*\(/i.test(value)) {
+        el.removeAttribute(attr.name);
+      }
+    });
+  });
+  return doc.body.innerHTML;
+}
+
 function renderMD(text) {
   var raw = String(text == null ? "" : text);
   // 先把 $...$ / $$...$$ 抽成占位符：公式里的 ~ 下标、* 乘法、< > 不会
   // 被后面的 Markdown 预处理破坏或误判成 HTML 标签。
   var formulas = [];
   var t = extractFormulas(raw, formulas);
-  // 已包含 HTML 标签 → 按旧内容处理（公式仍单独还原）
-  if (/<[a-z][^>]*>/i.test(t)) return restoreFormulas(t, formulas);
+  // 已包含 HTML 标签 → 按旧内容处理，先做白名单清洗（公式仍单独还原）
+  if (/<[a-z][^>]*>/i.test(t)) return restoreFormulas(sanitizeHTML(t), formulas);
   // 乘法星号保护：紧跟在数字/小数点后面的 * 是数学符号不是 Markdown 标记，
   // 转成 HTML 实体，防止被误解析成斜体（如 1*2*3*...*n、**1*2*3*...*n**）
   t = t.replace(/([\d.])\*(?=[\d.a-z])/gi, "$1&#42;");
@@ -30,7 +59,7 @@ function renderMD(text) {
     try { html = marked.parse(t); } catch (e) { html = t; }
   }
   // 最后把公式还原成 KaTeX 渲染结果（KaTeX 未加载时原样显示 $...$）
-  return restoreFormulas(html, formulas);
+  return restoreFormulas(sanitizeHTML(html), formulas);
 }
 
 // 抽取行内 $...$ 与块 $$...$$；转义的 \$ 保持字面美元符号

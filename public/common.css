@@ -254,12 +254,16 @@
 
   .dropdown-btn .arrow svg { display: block; width: 100%; height: 100%; }
 
-  .dropdown:hover .dropdown-btn {
+  .dropdown:hover .dropdown-btn,
+  .dropdown:focus-within .dropdown-btn,
+  .dropdown.open .dropdown-btn {
     background: var(--primary-light);
     color: var(--primary-dark);
   }
 
-  .dropdown:hover .dropdown-btn .arrow { transform: rotate(180deg); }
+  .dropdown:hover .dropdown-btn .arrow,
+  .dropdown:focus-within .dropdown-btn .arrow,
+  .dropdown.open .dropdown-btn .arrow { transform: rotate(180deg); }
 
   .dropdown-menu {
     position: absolute;
@@ -285,7 +289,9 @@
     height: 8px;
   }
 
-  .dropdown:hover .dropdown-menu {
+  .dropdown:hover .dropdown-menu,
+  .dropdown:focus-within .dropdown-menu,
+  .dropdown.open .dropdown-menu {
     opacity: 1;
     visibility: visible;
     transform: translateY(0);
