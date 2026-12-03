@@ -1,10 +1,10 @@
-# 题目管理手册
+# 问题管理手册
 
-所有题目数据存在云数据库（D1）的三张表里：
+所有问题数据存在云数据库（D1）的三张表里：
 
 | 表 | 存什么 |
 |---|---|
-| `problems` | 题目本体（题名、题面、输入输出格式、提示、题解） |
+| `problems` | 问题本体（题名、题面、输入输出格式、提示、题解） |
 | `problem_tags` | 标签（每行一个标签） |
 | `problem_samples` | 样例（每行一组 输入→输出） |
 
@@ -67,7 +67,7 @@ INSERT INTO problem_samples (problem_id, input, output, sort_order) VALUES ('100
 npx wrangler d1 execute liyang-db --remote --command="SELECT id, name FROM problems ORDER BY CAST(id AS INTEGER)"
 ```
 
-### 题目（名称）修改
+### 问题（名称）修改
 
 ```bash
 npx wrangler d1 execute liyang-db --remote --yes --command="UPDATE problems SET name='新题名' WHERE id='1007'"

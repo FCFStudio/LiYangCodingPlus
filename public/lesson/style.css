@@ -3,6 +3,8 @@
 
 .lesson-card { padding: 32px; }
 
+.detail-actions { margin: 14px 0 4px; }
+
 .lesson-card h1 .lid {
   margin-right: 12px;
   color: var(--primary);

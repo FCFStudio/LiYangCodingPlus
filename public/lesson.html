@@ -80,6 +80,12 @@
       <span id="dStatus"></span>
     </div>
 
+    <div class="detail-actions">
+      <button class="fav-btn" id="favBtn" type="button" aria-pressed="false" aria-label="收藏该课程" title="收藏">
+        <i class="fa-regular fa-star" aria-hidden="true"></i><span>收藏</span>
+      </button>
+    </div>
+
     <section id="secContent" hidden>
       <h2>课程内容</h2>
       <div id="dContent" class="md-body"></div>
@@ -116,6 +122,7 @@
             + '</a>';
         });
         document.getElementById("lessonList").insertAdjacentHTML("afterbegin", html);
+        filterLessons();
       })
       .catch(function () {
         document.getElementById("noResult").textContent = "课程加载失败，请刷新重试";
@@ -240,6 +247,18 @@
       }
     }
   });
+
+  // 按 / 聚焦搜索框（输入框内、带修饰键或详情页隐藏时不触发）
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "/" || e.ctrlKey || e.metaKey || e.altKey) return;
+    var t = e.target;
+    if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable)) return;
+    var input = document.getElementById("searchInput");
+    if (!input || input.offsetParent === null) return;
+    e.preventDefault();
+    input.focus();
+    input.select();
+  });
 </script>
 
 <script>
@@ -247,6 +266,28 @@
   var m = window.location.pathname.match(/\/lesson\/([^\/?#]+)/);
   var LID = m ? decodeURIComponent(m[1]).replace(/\.html$/i, "")
               : new URLSearchParams(window.location.search).get("id");
+  var CURRENT_LESSON = null;
+
+  function updateFavButton() {
+    var btn = document.getElementById("favBtn");
+    if (!btn || !CURRENT_LESSON || !window.LiYangLocal) return;
+    var on = window.LiYangLocal.isFavorite("lesson", CURRENT_LESSON.id);
+    btn.classList.toggle("active", on);
+    btn.setAttribute("aria-pressed", on ? "true" : "false");
+    btn.setAttribute("aria-label", on ? "取消收藏该课程" : "收藏该课程");
+    btn.title = on ? "取消收藏" : "收藏";
+    btn.innerHTML = '<i class="' + (on ? "fa-solid" : "fa-regular") + ' fa-star" aria-hidden="true"></i><span>'
+      + (on ? "已收藏" : "收藏") + '</span>';
+  }
+
+  var favBtn = document.getElementById("favBtn");
+  if (favBtn) {
+    favBtn.addEventListener("click", function () {
+      if (!CURRENT_LESSON || !window.LiYangLocal) return;
+      window.LiYangLocal.toggleFavorite("lesson", CURRENT_LESSON.id, CURRENT_LESSON.name);
+      updateFavButton();
+    });
+  }
 
   function showError(msg) {
     document.getElementById("lessonCard").hidden = true;
@@ -255,10 +296,19 @@
   }
 
   function renderDetail(l) {
-    document.title = l.title + " " + l.name + " - 励洋辅助站";
+    if (!l || !l.id || !l.name) throw new Error("课程数据异常，请刷新重试");
 
-    document.getElementById("dLid").textContent = l.title;
+    var displayName = String(l.title ? l.title + " " + l.name : l.name);
+    document.title = displayName + " - 励洋辅助站";
+
+    document.getElementById("dLid").textContent = l.title || "";
     document.getElementById("dLname").textContent = l.name;
+
+    CURRENT_LESSON = { id: l.id, name: displayName };
+    if (window.LiYangLocal) {
+      window.LiYangLocal.addRecent("lesson", l.id, displayName);
+      updateFavButton();
+    }
 
     if (l.status) {
       document.getElementById("dStatus").textContent = "状态：" + l.status;
@@ -288,7 +338,7 @@
 
     fetch("/api/lesson?id=" + encodeURIComponent(LID))
       .then(function (r) {
-        if (r.status === 404) throw new Error("课程不存在");
+        if (!r.ok) throw new Error(r.status === 404 ? "课程不存在" : "课程加载失败，请刷新重试");
         return r.json();
       })
       .then(renderDetail)

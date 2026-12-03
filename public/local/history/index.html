@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>历史记录 - 励洋辅助站</title>
+<link rel="icon" href="/favicon/favicon.ico">
+<link rel="stylesheet" href="/common.css">
+<link rel="stylesheet" href="/problem/style.css">
+</head>
+<body>
+
+<div id="siteNav"></div>
+<script src="/nav.js"></script>
+
+<main class="main">
+  <h1 class="page-title">历史记录</h1>
+  <div class="submit-notice">历史记录只保存在当前浏览器中，不会上传到服务器。</div>
+
+  <section class="local-section">
+    <div class="local-head">
+      <h2>问题历史</h2>
+      <button class="fav-btn" type="button" data-clear="problem">清空问题历史</button>
+    </div>
+    <div class="problem-list" data-list="problem"></div>
+  </section>
+
+  <section class="local-section">
+    <div class="local-head">
+      <h2>课程历史</h2>
+      <button class="fav-btn" type="button" data-clear="lesson">清空课程历史</button>
+    </div>
+    <div class="lesson-list" data-list="lesson"></div>
+  </section>
+
+  <a class="back" href="/local/">← 返回本地设置</a>
+</main>
+
+<script>
+(function () {
+  var L = window.LiYangLocal;
+  if (!L) return;
+
+  var esc = L.escapeHTML;
+
+  function render(kind) {
+    var cfg = L.config(kind);
+    var box = document.querySelector('[data-list="' + kind + '"]');
+    var list = L.getRecent(kind);
+
+    if (!list.length) {
+      box.innerHTML = '<div class="local-empty-block">暂无' + cfg.label + '历史记录</div>';
+      return;
+    }
+
+    box.innerHTML = list.map(function (x) {
+      var title = esc(x.title);
+      var href = '/' + kind + '/' + encodeURIComponent(x.id);
+      return '<div class="local-row">'
+        + '<a href="' + href + '" title="' + title + '">'
+        + '<span class="local-id">' + cfg.prefix + esc(x.id) + '</span>'
+        + '<span class="local-name">' + title + '</span>'
+        + '</a>'
+        + '<button class="row-remove" type="button" data-kind="' + kind + '" data-id="' + esc(x.id) + '" title="删除历史记录" aria-label="删除' + cfg.label + esc(x.id) + '的历史记录"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>'
+        + '</div>';
+    }).join('');
+  }
+
+  function renderAll() {
+    render('problem');
+    render('lesson');
+  }
+
+  document.addEventListener('click', function (e) {
+    var remove = e.target.closest('.row-remove');
+    if (remove) {
+      L.removeRecent(remove.getAttribute('data-kind'), remove.getAttribute('data-id'));
+      return;
+    }
+    var clear = e.target.closest('[data-clear]');
+    if (clear) L.clearRecent(clear.getAttribute('data-clear'));
+  });
+
+  document.addEventListener(L.eventName, renderAll);
+  window.addEventListener('storage', renderAll);
+  renderAll();
+})();
+</script>
+
+</body>
+</html>

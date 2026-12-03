@@ -6,7 +6,7 @@
 // 导航栏样式在 common.css 中；修改导航栏内容只改本文件即可。
 
 (function () {
-  // FontAwesome 图标样式：题目页已引入，其他页面按需注入
+  // FontAwesome 图标样式：问题页已引入，其他页面按需注入
   if (!document.querySelector('link[href*="fontawesome"]')) {
     var faLink = document.createElement("link");
     faLink.rel = "stylesheet";
@@ -28,10 +28,20 @@
   else initialTheme = systemDark ? "dark" : "light";
   document.documentElement.setAttribute("data-theme", initialTheme);
 
-  // ===== 本地数据：最近访问 / 题目收藏 =====
-  var RECENT_KEY = "liyang-recent-problems";
-  var FAV_KEY = "liyang-favorite-problems";
+  // ===== 本地数据：问题/课程 的最近访问与收藏（分开存储，不混放） =====
   var LOCAL_EVENT = "liyang-local-change";
+  var LOCAL_KINDS = {
+    problem: { recent: "liyang-recent-problems", fav: "liyang-favorite-problems", prefix: "P", label: "问题" },
+    lesson: { recent: "liyang-recent-lessons", fav: "liyang-favorite-lessons", prefix: "L", label: "课程" }
+  };
+
+  function configOf(kind) { return LOCAL_KINDS[kind] || LOCAL_KINDS.problem; }
+
+  // 兼容旧调用：addRecent(id, title) 等价于 addRecent("problem", id, title)
+  function targetOf(kind, id, title) {
+    if (kind === "problem" || kind === "lesson") return { kind: kind, id: String(id), title: title };
+    return { kind: "problem", id: String(kind), title: id };
+  }
 
   function readList(key) {
     try {
@@ -57,48 +67,53 @@
   window.LiYangLocal = {
     eventName: LOCAL_EVENT,
     escapeHTML: escapeHTML,
-    getRecent: function () { return readList(RECENT_KEY); },
-    addRecent: function (id, title) {
-      var sid = String(id);
-      var list = readList(RECENT_KEY).filter(function (x) { return x && x.id !== sid; });
-      list.unshift({ id: sid, title: String(title || ("P" + sid)), ts: Date.now() });
+    config: configOf,
+    getRecent: function (kind) { return readList(configOf(kind).recent); },
+    addRecent: function (kind, id, title) {
+      var t = targetOf(kind, id, title);
+      var cfg = configOf(t.kind);
+      var list = readList(cfg.recent).filter(function (x) { return x && x.id !== t.id; });
+      list.unshift({ id: t.id, title: String(t.title || (cfg.prefix + t.id)), ts: Date.now() });
       list = list.slice(0, 10);
-      writeList(RECENT_KEY, list);
+      writeList(cfg.recent, list);
       return list;
     },
-    removeRecent: function (id) {
-      var sid = String(id);
-      writeList(RECENT_KEY, readList(RECENT_KEY).filter(function (x) { return x && x.id !== sid; }));
+    removeRecent: function (kind, id) {
+      var t = targetOf(kind, id);
+      var cfg = configOf(t.kind);
+      writeList(cfg.recent, readList(cfg.recent).filter(function (x) { return x && x.id !== t.id; }));
     },
-    clearRecent: function () { writeList(RECENT_KEY, []); },
-    getFavorites: function () { return readList(FAV_KEY); },
-    isFavorite: function (id) {
-      var sid = String(id);
-      return readList(FAV_KEY).some(function (x) { return x && x.id === sid; });
+    clearRecent: function (kind) { writeList(configOf(kind).recent, []); },
+    getFavorites: function (kind) { return readList(configOf(kind).fav); },
+    isFavorite: function (kind, id) {
+      var t = targetOf(kind, id);
+      return readList(configOf(t.kind).fav).some(function (x) { return x && x.id === t.id; });
     },
-    toggleFavorite: function (id, title) {
-      var sid = String(id);
-      var list = readList(FAV_KEY);
+    toggleFavorite: function (kind, id, title) {
+      var t = targetOf(kind, id, title);
+      var cfg = configOf(t.kind);
+      var list = readList(cfg.fav);
       var index = -1;
       for (var i = 0; i < list.length; i++) {
-        if (list[i] && list[i].id === sid) { index = i; break; }
+        if (list[i] && list[i].id === t.id) { index = i; break; }
       }
       var added;
       if (index >= 0) {
         list.splice(index, 1);
         added = false;
       } else {
-        list.unshift({ id: sid, title: String(title || ("P" + sid)), ts: Date.now() });
+        list.unshift({ id: t.id, title: String(t.title || (cfg.prefix + t.id)), ts: Date.now() });
         added = true;
       }
-      writeList(FAV_KEY, list);
+      writeList(cfg.fav, list);
       return added;
     },
-    removeFavorite: function (id) {
-      var sid = String(id);
-      writeList(FAV_KEY, readList(FAV_KEY).filter(function (x) { return x && x.id !== sid; }));
+    removeFavorite: function (kind, id) {
+      var t = targetOf(kind, id);
+      var cfg = configOf(t.kind);
+      writeList(cfg.fav, readList(cfg.fav).filter(function (x) { return x && x.id !== t.id; }));
     },
-    clearFavorites: function () { writeList(FAV_KEY, []); }
+    clearFavorites: function (kind) { writeList(configOf(kind).fav, []); }
   };
 
   // FontAwesome fa-angle-down 图标（内联 SVG，无需引入 FontAwesome 样式文件）
@@ -128,7 +143,7 @@
     '      <div class="dropdown-menu">',
     '        <a href="/">首页</a>',
     '        <a href="/lesson" data-soon>未开放</a>',
-    '        <a href="/problem">题目</a>',
+    '        <a href="/problem">问题</a>',
     '        <a href="/user/">查询励洋用户</a>',
     '        <a href="/status/">查询提交记录</a>',
     '        <a href="https://github.com/FCFstudio/LiYangCodingPlus" target="_blank" rel="noopener">查看源代码</a>',
@@ -151,11 +166,8 @@
     '    <div class="dropdown">',
     '      <button class="dropdown-btn">本地设置 <span class="arrow">' + arrowSvg + '</span></button>',
     '      <div class="dropdown-menu local-menu">',
-    '        <div class="local-group-title">最近访问</div>',
-    '        <div id="navRecent"></div>',
-    '        <div class="local-group-title">我的收藏</div>',
-    '        <div id="navFavorites"></div>',
-    '        <a href="/local/">管理本地数据</a>',
+    '        <a href="/local/favorites/">我的收藏</a>',
+    '        <a href="/local/history/">历史记录</a>',
     '      </div>',
     '    </div>',
     '',
@@ -198,31 +210,6 @@
   } else {
     document.body.insertAdjacentHTML("afterbegin", html);
   }
-
-  // ===== 本地设置下拉框：最近访问 / 收藏题目 =====
-  function renderLocalMenu() {
-    var recentBox = document.getElementById("navRecent");
-    var favBox = document.getElementById("navFavorites");
-    if (!recentBox || !favBox || !window.LiYangLocal) return;
-
-    var esc = window.LiYangLocal.escapeHTML;
-    function rows(list) {
-      if (!list.length) return '<span class="local-empty">暂无记录</span>';
-      return list.slice(0, 5).map(function (x) {
-        var title = esc(x.title);
-        return '<a href="/problem/' + encodeURIComponent(x.id) + '" title="' + title + '">P' + esc(x.id) + ' ' + title + '</a>';
-      }).join("");
-    }
-
-    recentBox.innerHTML = rows(window.LiYangLocal.getRecent());
-    favBox.innerHTML = rows(window.LiYangLocal.getFavorites());
-  }
-
-  renderLocalMenu();
-  document.addEventListener(LOCAL_EVENT, renderLocalMenu);
-  window.addEventListener("storage", function (e) {
-    if (e.key === RECENT_KEY || e.key === FAV_KEY) renderLocalMenu();
-  });
 
   // ===== 亮色 / 夜间 / 深色模式选择 =====
   var themeBtn = document.getElementById("themeToggle");

@@ -42,7 +42,7 @@
 
 <!-- 列表视图：无 ?id 时显示 -->
 <main class="main" id="listView">
-  <h1 class="page-title">题目列表</h1>
+  <h1 class="page-title">问题列表</h1>
 
   <!-- 关键字搜索：输入即过滤；右侧多选下拉控制过滤与回车匹配的范围 -->
   <div class="search-box">
@@ -56,21 +56,21 @@
         <label class="ms-item"><input type="checkbox" data-opt="pidLive" checked> 题号自动过滤</label>
         <label class="ms-item"><input type="checkbox" data-opt="pidEnter" checked> 题号回车完全匹配</label>
         <label class="ms-item"><input type="checkbox" data-opt="tagLive" checked> 标签自动过滤</label>
-        <label class="ms-item"><input type="checkbox" data-opt="nameLive" checked> 题目自动过滤</label>
-        <label class="ms-item"><input type="checkbox" data-opt="nameEnter" checked> 题目回车完全匹配</label>
+        <label class="ms-item"><input type="checkbox" data-opt="nameLive" checked> 问题自动过滤</label>
+        <label class="ms-item"><input type="checkbox" data-opt="nameEnter" checked> 问题回车完全匹配</label>
       </div>
     </div>
   </div>
 
   <div class="problem-list" id="problemList">
-    <!-- 题目列表由 /api/problems 渲染 -->
-    <div class="no-result" id="noResult">没有匹配的题目</div>
+    <!-- 问题列表由 /api/problems 渲染 -->
+    <div class="no-result" id="noResult">没有匹配的问题</div>
   </div>
 </main> 
 
 <!-- 详情视图：problem.html?id=1000 时显示，内容由 /api/problem 填充 -->
 <main class="main" id="detailView" hidden>
-  <div class="submit-notice">
+  <div class="submit-notice" id="submitNotice">
     本题仅为示例页面，实际提交请前往 <a id="ojLink" href="https://www.liyangoj.com/" target="_blank" rel="noopener">励洋OJ</a>。
   </div>
 
@@ -89,7 +89,7 @@
     </div>
 
     <section id="secDesc">
-      <h2>题目描述</h2>
+      <h2>问题描述</h2>
       <div id="dDesc" class="md-body"></div>
     </section>
 
@@ -127,12 +127,12 @@
       </div>
     </section>
 
-    <a class="back" href="/problem">← 返回题目列表</a>
+    <a class="back" href="/problem">← 返回问题列表</a>
   </div>
 
   <div class="detail-error" id="detailError" hidden>
-    <p id="detailErrorText">题目不存在</p>
-    <p style="margin-top:12px"><a href="/problem">← 返回题目列表</a></p>
+    <p id="detailErrorText">问题不存在</p>
+    <p style="margin-top:12px"><a href="/problem">← 返回问题列表</a></p>
   </div>
 </main>
 
@@ -205,9 +205,10 @@
             + '</a>';
         });
         document.getElementById("problemList").insertAdjacentHTML("afterbegin", html);
+        filterProblems();
       })
       .catch(function () {
-        document.getElementById("noResult").textContent = "题目加载失败，请刷新重试";
+        document.getElementById("noResult").textContent = "问题加载失败，请刷新重试";
         document.getElementById("noResult").style.display = "block";
       });
   }
@@ -348,6 +349,18 @@
       }
     }
   });
+
+  // 按 / 聚焦搜索框（输入框内、带修饰键或详情页隐藏时不触发）
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "/" || e.ctrlKey || e.metaKey || e.altKey) return;
+    var t = e.target;
+    if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable)) return;
+    var input = document.getElementById("searchInput");
+    if (!input || input.offsetParent === null) return;
+    e.preventDefault();
+    input.focus();
+    input.select();
+  });
 </script>
 
 <script>
@@ -360,7 +373,7 @@
   function updateFavButton() {
     var btn = document.getElementById("favBtn");
     if (!btn || !CURRENT_PROBLEM || !window.LiYangLocal) return;
-    var on = window.LiYangLocal.isFavorite(CURRENT_PROBLEM.id);
+    var on = window.LiYangLocal.isFavorite("problem", CURRENT_PROBLEM.id);
     btn.classList.toggle("active", on);
     btn.setAttribute("aria-pressed", on ? "true" : "false");
     btn.setAttribute("aria-label", on ? "取消收藏该题" : "收藏该题");
@@ -373,18 +386,21 @@
   if (favBtn) {
     favBtn.addEventListener("click", function () {
       if (!CURRENT_PROBLEM || !window.LiYangLocal) return;
-      window.LiYangLocal.toggleFavorite(CURRENT_PROBLEM.id, CURRENT_PROBLEM.name);
+      window.LiYangLocal.toggleFavorite("problem", CURRENT_PROBLEM.id, CURRENT_PROBLEM.name);
       updateFavButton();
     });
   }
 
   function showError(msg) {
     document.getElementById("problemCard").hidden = true;
+    document.getElementById("submitNotice").hidden = true;
     document.getElementById("detailError").hidden = false;
     document.getElementById("detailErrorText").textContent = msg;
   }
 
   function renderDetail(p) {
+    if (!p || !p.id || !p.name) throw new Error("问题数据异常，请刷新重试");
+
     document.title = "P" + p.id + " - " + p.name + " - 励洋辅助站";
 
     document.getElementById("dPid").textContent = p.id;
@@ -392,7 +408,7 @@
 
     CURRENT_PROBLEM = { id: p.id, name: p.name };
     if (window.LiYangLocal) {
-      window.LiYangLocal.addRecent(p.id, p.name);
+      window.LiYangLocal.addRecent("problem", p.id, p.name);
       updateFavButton();
     }
 
@@ -449,12 +465,12 @@
 
     fetch("/api/problem?id=" + encodeURIComponent(PID))
       .then(function (r) {
-        if (r.status === 404) throw new Error("题目不存在");
+        if (!r.ok) throw new Error(r.status === 404 ? "问题不存在" : "问题加载失败，请刷新重试");
         return r.json();
       })
       .then(renderDetail)
       .catch(function (err) {
-        showError(err.message || "题目加载失败，请刷新重试");
+        showError(err.message || "问题加载失败，请刷新重试");
       });
   } else {
     loadProblems();

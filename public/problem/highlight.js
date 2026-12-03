@@ -1,4 +1,4 @@
-// 题解代码自动高亮 + 行号生成（所有题目页共用）
+// 题解代码自动高亮 + 行号生成（所有问题页共用）
 // 页面需要包含：
 //   1. <script type="text/plain" id="solutionSource">纯文本C++代码</script>
 //   2. <pre class="gutter" id="solutionGutter"></pre> 与 <pre id="solutionCode"></pre>

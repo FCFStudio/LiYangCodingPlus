@@ -313,23 +313,45 @@
     padding-top: 2px;
   }
 
-  /* 本地设置下拉：最近访问 / 收藏题目 */
-  .local-menu { min-width: 240px; max-height: 420px; overflow-y: auto; }
-  .local-menu .local-group-title {
-    padding: 8px 14px 4px;
-    font-size: 12px;
-    color: var(--text-light);
+  /* 本地设置下拉与本地数据页 */
+  .local-menu { min-width: 180px; }
+  .local-section { margin-bottom: 32px; }
+  .local-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 12px;
   }
-  .local-menu .local-empty {
-    display: block;
-    padding: 6px 14px;
-    font-size: 13px;
+  .local-row { display: flex; align-items: center; }
+  .local-row a { flex: 1; min-width: 0; }
+  .local-row:last-child a { border-bottom: none; }
+  .local-id { flex-shrink: 0; margin-right: 16px; font-weight: bold; color: var(--primary-dark); font-size: 15px; }
+  .local-name { font-size: 15px; }
+  .local-row a:hover .local-name { color: var(--primary-dark); }
+  .row-remove {
+    flex: 0 0 auto;
+    width: 32px;
+    height: 32px;
+    margin-right: 14px;
+    border: none;
+    border-radius: 4px;
+    background: transparent;
     color: var(--text-light);
+    font-size: 14px;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
   }
-  .local-menu a {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+  .row-remove:hover { background: var(--surface-soft); color: var(--danger); }
+  .row-remove:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+  .local-empty-block {
+    padding: 32px 20px;
+    text-align: center;
+    font-size: 14px;
+    color: var(--text-light);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
   }
 
   /* ===== 按钮扁平波纹（由 nav.js 在按下时注入 .ripple，全站按钮通用） =====

@@ -10,7 +10,7 @@ export async function onRequestGet({ request, env }) {
       "SELECT id, name, description, input_format, output_format, hint, solution FROM problems WHERE id = ?"
     ).bind(id).first();
 
-    if (!p) return notFound("题目不存在");
+    if (!p) return notFound("问题不存在");
 
     const tags = await env.DB.prepare(
       "SELECT tag FROM problem_tags WHERE problem_id = ? ORDER BY sort_order, rowid"
