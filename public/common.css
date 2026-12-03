@@ -52,6 +52,32 @@
     --tag-success-text: #85d995;
   }
 
+  :root[data-theme="deep"] {
+    color-scheme: dark;
+    /* 深色模式：深蓝灰底色（接近示例 #1e1e2e），配柔和橙金色强调 */
+    --primary: #c97b44;
+    --primary-dark: #fab387;
+    --primary-light: #3b2d2b;
+    --text: #cdd6f4;
+    --text-light: #a6adc8;
+    --bg: #1e1e2e;
+    --bg-page: #1e1e2e;
+    --surface: #2a2a3d;
+    --surface-soft: #313244;
+    --border: #45475a;
+    --border-strong: #585b70;
+    --checkbox-border: #585b70;
+    --danger: #f38ba8;
+    --success: #a6e3a1;
+    --disabled-bg: #313244;
+    --disabled-border: #45475a;
+    --disabled-text: #7f849c;
+    --tag-info-bg: #2a3a5a;
+    --tag-info-text: #89b4fa;
+    --tag-success-bg: #2a4234;
+    --tag-success-text: #a6e3a1;
+  }
+
   html.theme-transition,
   html.theme-transition * {
     transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease, fill 0.25s ease !important;
@@ -118,8 +144,9 @@
     min-height: 100vh;
   }
 
-  /* 夜间模式：在星星背景上叠一层半透明黑，降低亮度但保留图案 */
-  :root[data-theme="dark"] body {
+  /* 夜间 / 深色模式：在星星背景上叠一层半透明黑，降低亮度但保留图案 */
+  :root[data-theme="dark"] body,
+  :root[data-theme="deep"] body {
     background-image: linear-gradient(rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0.55)), url("/background/background.png");
   }
 
@@ -339,13 +366,16 @@
     overflow: hidden;
   }
 
-  /* 夜间模式：跳转按钮改为深灰底 + 橙色描边/文字，避免亮橙色块 */
-  :root[data-theme="dark"] .quick-links a:hover { background: #2d2d30; }
+  /* 夜间 / 深色模式：跳转按钮改为底色块 + 橙色描边/文字，避免亮橙色块 */
+  :root[data-theme="dark"] .quick-links a:hover,
+  :root[data-theme="deep"] .quick-links a:hover { background: var(--surface-soft); }
   :root[data-theme="dark"] .quick-links a.current,
-  :root[data-theme="dark"] .quick-links a.current:hover {
-    background: #2d2d30;
-    border-color: #a85f2e;
-    color: #d98a55;
+  :root[data-theme="dark"] .quick-links a.current:hover,
+  :root[data-theme="deep"] .quick-links a.current,
+  :root[data-theme="deep"] .quick-links a.current:hover {
+    background: var(--surface-soft);
+    border-color: var(--primary);
+    color: var(--primary-dark);
   }
 
   .fav-btn {

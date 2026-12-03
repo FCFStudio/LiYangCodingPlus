@@ -15,11 +15,18 @@
   }
 
   // 主题初始化：本地选择优先，否则跟随系统偏好
+  // 内部值：light=亮色，dark=夜间（旧版深色），deep=新增深色
   var THEME_KEY = "liyang-theme";
+  var THEME_LABELS = { light: "亮色模式", dark: "夜间模式", deep: "深色模式" };
+  var THEME_NEXT = { light: "dark", dark: "deep", deep: "light" };
+  var THEME_ICONS = { light: "fa-solid fa-sun", dark: "fa-solid fa-moon", deep: "fa-solid fa-cloud-moon" };
   var savedTheme = null;
   try { savedTheme = localStorage.getItem(THEME_KEY); } catch (e) {}
   var systemDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
-  var initialTheme = savedTheme === "dark" || savedTheme === "light" ? savedTheme : (systemDark ? "dark" : "light");
+  var initialTheme;
+  if (savedTheme === "light" || savedTheme === "dark" || savedTheme === "deep") initialTheme = savedTheme;
+  else if (savedTheme === "night") initialTheme = "dark";
+  else initialTheme = systemDark ? "dark" : "light";
   document.documentElement.setAttribute("data-theme", initialTheme);
 
   // ===== 本地数据：最近访问 / 题目收藏 =====
@@ -153,8 +160,8 @@
     '      </div>',
     '    </div>',
     '',
-    '    <!-- 亮色 / 夜间模式切换 -->',
-    '    <button type="button" class="theme-toggle" id="themeToggle" aria-label="当前亮色模式，点击切换到夜间模式" title="切换亮色/夜间模式">',
+    '    <!-- 亮色 / 夜间 / 深色模式切换 -->',
+    '    <button type="button" class="theme-toggle" id="themeToggle" aria-label="当前亮色模式，点击切换到夜间模式" title="切换亮色/夜间/深色模式">',
     '      <i class="fa-solid fa-sun" aria-hidden="true"></i>',
     '    </button>',
     '  </div>',
@@ -211,15 +218,18 @@
     if (e.key === RECENT_KEY || e.key === FAV_KEY) renderLocalMenu();
   });
 
-  // ===== 亮色 / 夜间模式切换 =====
+  // ===== 亮色 / 夜间 / 深色模式循环切换 =====
   var themeBtn = document.getElementById("themeToggle");
 
   function updateThemeButton(theme) {
     if (!themeBtn) return;
+    var label = THEME_LABELS[theme] || THEME_LABELS.light;
+    var next = THEME_NEXT[theme] || "dark";
+    var nextLabel = THEME_LABELS[next] || THEME_LABELS.dark;
     var icon = themeBtn.querySelector("i");
-    if (icon) icon.className = theme === "dark" ? "fa-solid fa-moon" : "fa-solid fa-sun";
-    themeBtn.setAttribute("aria-label", theme === "dark" ? "当前夜间模式，点击切换到亮色模式" : "当前亮色模式，点击切换到夜间模式");
-    themeBtn.title = theme === "dark" ? "切换到亮色模式" : "切换到夜间模式";
+    if (icon) icon.className = THEME_ICONS[theme] || THEME_ICONS.light;
+    themeBtn.setAttribute("aria-label", "当前" + label + "，点击切换到" + nextLabel);
+    themeBtn.title = "切换到" + nextLabel;
   }
 
   function applyTheme(theme, persist) {
@@ -235,8 +245,8 @@
   updateThemeButton(initialTheme);
   if (themeBtn) {
     themeBtn.addEventListener("click", function () {
-      var current = document.documentElement.getAttribute("data-theme");
-      applyTheme(current === "dark" ? "light" : "dark", true);
+      var current = document.documentElement.getAttribute("data-theme") || "light";
+      applyTheme(THEME_NEXT[current] || "dark", true);
     });
   }
 
