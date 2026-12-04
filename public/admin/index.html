@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>管理验证 - 励洋辅助站</title>
+<link rel="icon" href="/favicon/favicon.ico">
+<link rel="stylesheet" href="/common.css">
+<link rel="stylesheet" href="/admin/admin.css">
+</head>
+<body>
+
+<div id="siteNav"></div>
+<script src="/nav.js"></script>
+
+<main class="admin-main">
+  <section class="admin-card login-wrap" id="loginCard">
+    <h1>管理入口验证</h1>
+    <p class="login-sub">请输入管理密钥。验证成功后进入管理首页；密钥只在服务端校验，登录状态仅在当前浏览器会话有效，关闭浏览器后需要重新验证。</p>
+
+    <form id="keyForm" class="admin-form" autocomplete="on">
+      <div class="field">
+        <label for="adminKey">管理密钥</label>
+        <input id="adminKey" name="key" type="password" autocomplete="current-password" placeholder="请输入管理密钥" required>
+      </div>
+      <div class="form-actions">
+        <button id="verifyBtn" class="admin-btn primary" type="submit">验证并进入</button>
+      </div>
+      <p id="keyStatus" class="status-bar" role="alert" aria-live="polite"></p>
+    </form>
+  </section>
+
+  <section class="admin-card login-wrap" id="adminHub" hidden>
+    <h1>管理首页</h1>
+    <p class="login-sub">验证通过。请选择要管理的内容。</p>
+
+    <div class="hub-links">
+      <a class="hub-link" href="/admin/problems/">
+        <strong>问题管理</strong>
+        <span>新增默认问题，编辑问题内容、标签、样例与题解。</span>
+      </a>
+      <a class="hub-link" href="/admin/announcement/">
+        <strong>公告管理</strong>
+        <span>在列表中直接编辑首页公告内容和日期。</span>
+      </a>
+    </div>
+
+    <div class="form-actions">
+      <button class="admin-btn" id="hubLogoutBtn" type="button">退出验证</button>
+    </div>
+  </section>
+</main>
+
+<script>
+(function () {
+  var form = document.getElementById("keyForm");
+  var input = document.getElementById("adminKey");
+  var button = document.getElementById("verifyBtn");
+  var status = document.getElementById("keyStatus");
+  var loginCard = document.getElementById("loginCard");
+  var adminHub = document.getElementById("adminHub");
+  var hubLogoutBtn = document.getElementById("hubLogoutBtn");
+  var attempts = 0;
+  var lockTimer = null;
+  var locked = false;
+
+  function setStatus(text, type) {
+    status.textContent = text;
+    status.className = "status-bar" + (type ? " " + type : "");
+  }
+
+  function showHub() {
+    loginCard.hidden = true;
+    adminHub.hidden = false;
+  }
+
+  function showLogin() {
+    adminHub.hidden = true;
+    loginCard.hidden = false;
+    setStatus("", "");
+  }
+
+  function lock(seconds) {
+    var left = seconds;
+    locked = true;
+    button.disabled = true;
+    input.disabled = true;
+    clearInterval(lockTimer);
+    lockTimer = setInterval(function () {
+      left -= 1;
+      if (left <= 0) {
+        clearInterval(lockTimer);
+        locked = false;
+        button.disabled = false;
+        input.disabled = false;
+        setStatus("已可重新输入密钥", "");
+        input.focus();
+      } else {
+        setStatus("密钥错误次数过多，请 " + left + " 秒后重试", "error");
+      }
+    }, 1000);
+  }
+
+  fetch("/api/admin/session", { credentials: "same-origin" })
+    .then(function (r) { return r.json(); })
+    .then(function (d) {
+      if (d && d.authenticated) showHub();
+      else showLogin();
+    })
+    .catch(function () {});
+
+  hubLogoutBtn.addEventListener("click", function () {
+    fetch("/api/admin/logout", { method: "POST", credentials: "same-origin" })
+      .finally(showLogin);
+  });
+
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    if (button.disabled) return;
+
+    setStatus("正在验证…", "");
+    button.disabled = true;
+    button.textContent = "验证中…";
+
+    fetch("/api/admin/login", {
+      method: "POST",
+      credentials: "same-origin",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ key: input.value })
+    })
+      .then(function (r) {
+        if (r.ok) {
+          showHub();
+          return null;
+        }
+        if (r.status === 401) {
+          attempts += 1;
+          input.value = "";
+          input.focus();
+          input.select();
+          if (attempts >= 5) {
+            attempts = 0;
+            lock(30);
+          } else {
+            setStatus("密钥错误，请重新输入", "error");
+          }
+          return null;
+        }
+        setStatus("验证失败，请稍后重试", "error");
+        return null;
+      })
+      .catch(function () {
+        setStatus("网络异常，请稍后重试", "error");
+      })
+      .finally(function () {
+        button.textContent = "验证并进入";
+        if (!locked) button.disabled = false;
+      });
+  });
+})();
+</script>
+
+</body>
+</html>

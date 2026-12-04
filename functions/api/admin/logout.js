@@ -1,0 +1,18 @@
+// POST /api/admin/logout —— 清除管理会话 Cookie
+import { json, serverError } from "../_lib.js";
+import { clearCookie } from "./_auth.js";
+
+export async function onRequestPost({ request }) {
+  try {
+    return new Response(JSON.stringify({ ok: true }), {
+      status: 200,
+      headers: {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": "no-store",
+        "set-cookie": clearCookie(request),
+      },
+    });
+  } catch (err) {
+    return serverError(err);
+  }
+}

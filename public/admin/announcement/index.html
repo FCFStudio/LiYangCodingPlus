@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>公告管理 - 励洋辅助站</title>
+<link rel="icon" href="/favicon/favicon.ico">
+<link rel="stylesheet" href="/common.css">
+<link rel="stylesheet" href="/admin/admin.css">
+</head>
+<body>
+
+<div id="siteNav"></div>
+<script src="/nav.js"></script>
+
+<main class="admin-main">
+  <header class="admin-header">
+    <div>
+      <h1>公告管理</h1>
+      <p class="admin-sub">新增公告会先作为草稿加入列表，保存后才会创建；取消不会写入数据库。保存后首页立即生效。</p>
+    </div>
+    <div class="admin-header-actions">
+      <span class="admin-count" id="announcementCount">加载中…</span>
+      <a class="admin-btn" href="/admin/">管理首页</a>
+      <button class="admin-btn" id="logoutBtn" type="button">退出验证</button>
+    </div>
+  </header>
+
+  <section class="admin-card admin-panel">
+    <div class="panel-head">
+      <h2>公告列表</h2>
+      <button class="admin-btn primary" id="quickAddBtn" type="button">+ 新增公告</button>
+    </div>
+
+    <p class="status-bar" id="statusBar" role="status" aria-live="polite"></p>
+
+    <div class="announcement-list" id="announcementList">
+      <div class="admin-empty">正在加载公告…</div>
+    </div>
+  </section>
+</main>
+
+<div class="admin-modal" id="deleteModal" hidden>
+  <div class="admin-modal-card" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle">
+    <h3 id="deleteModalTitle">确认删除公告</h3>
+    <p id="deleteModalText"></p>
+    <div class="form-actions">
+      <button class="admin-btn danger" id="confirmDeleteBtn" type="button">确认删除</button>
+      <button class="admin-btn" id="cancelDeleteBtn" type="button">取消</button>
+    </div>
+  </div>
+</div>
+
+<script src="/admin/announcement/admin.js"></script>
+</body>
+</html>

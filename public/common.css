@@ -855,3 +855,13 @@
     color: var(--text-light);
     font-size: 15px;
   }
+
+  /* 小屏导航：只保留 Logo 与主题按钮，避免挤爆视口 */
+  @media (max-width: 700px) {
+    .navbar { padding: 0 14px; }
+    .navbar .logo { gap: 6px; }
+    .navbar .logo img { height: 30px; }
+    .navbar .logo span { font-size: 16px; }
+    .nav-menus { gap: 0; }
+    .nav-menus > .dropdown:not(.theme-dropdown) { display: none; }
+  }

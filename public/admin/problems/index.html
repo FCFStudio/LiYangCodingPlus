@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>问题管理 - 励洋辅助站</title>
+<link rel="icon" href="/favicon/favicon.ico">
+<link rel="stylesheet" href="/common.css">
+<link rel="stylesheet" href="/problem/style.css">
+<link rel="stylesheet" href="/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="/admin/admin.css">
+</head>
+<body>
+
+<div id="siteNav"></div>
+<script src="/nav.js"></script>
+
+<main class="admin-main">
+  <header class="admin-header">
+    <div>
+      <h1>问题管理</h1>
+      <p class="admin-sub">新增、编辑或删除问题。保存后站点列表与详情页会立即读取最新数据。</p>
+    </div>
+    <div class="admin-header-actions">
+      <span class="admin-count" id="problemCount">加载中…</span>
+      <a class="admin-btn" href="/admin/">管理首页</a>
+      <button class="admin-btn" id="logoutBtn" type="button">退出验证</button>
+    </div>
+  </header>
+
+  <div class="admin-grid">
+    <section class="admin-card admin-panel">
+      <div class="panel-head">
+        <h2>问题列表</h2>
+        <button class="admin-btn primary" id="quickCreateBtn" type="button">+ 新建默认问题</button>
+      </div>
+      <div class="admin-list" id="problemList">
+        <div class="admin-empty">正在加载问题…</div>
+      </div>
+    </section>
+
+    <section class="admin-card admin-panel">
+      <div class="editor-empty" id="editorEmpty">
+        <h2>问题编辑</h2>
+        <p>请先在左侧“新建默认问题”，或点击某个问题的“编辑”。</p>
+      </div>
+      <div id="editorBody" hidden>
+        <h2 id="formTitle">新增问题</h2>
+        <form id="problemForm" class="admin-form">
+        <div class="field-row">
+          <div class="field">
+            <label for="fId">问题编号 *</label>
+            <input id="fId" name="id" type="text" inputmode="numeric" pattern="[0-9]+" maxlength="40" placeholder="如 1002" required>
+            <span class="field-hint">只能输入数字；编辑时也可修改，保存后会同步更新链接</span>
+          </div>
+          <div class="field">
+            <label for="fName">问题名称 *</label>
+            <input id="fName" name="name" type="text" maxlength="200" placeholder="如 A + B 问题" required>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>标签</label>
+          <div class="tags-box" id="tagsBox"></div>
+          <button class="admin-btn" id="addTagBtn" type="button" style="margin-top:8px">+ 添加标签</button>
+        </div>
+
+        <div class="field">
+          <label for="fDescription">问题描述</label>
+          <textarea id="fDescription" name="description" placeholder="支持 Markdown"></textarea>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="fInputFormat">输入格式</label>
+            <textarea id="fInputFormat" name="inputFormat" placeholder="支持 Markdown"></textarea>
+          </div>
+          <div class="field">
+            <label for="fOutputFormat">输出格式</label>
+            <textarea id="fOutputFormat" name="outputFormat" placeholder="支持 Markdown"></textarea>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="fHint">提示</label>
+          <textarea id="fHint" name="hint" placeholder="可留空，支持 Markdown"></textarea>
+        </div>
+
+        <div class="field">
+          <label>样例</label>
+          <div class="samples-box" id="samplesBox"></div>
+          <button class="admin-btn" id="addSampleBtn" type="button" style="margin-top:8px">+ 添加一组样例</button>
+        </div>
+
+        <div class="field">
+          <label for="fSolution">题解源码</label>
+          <textarea id="fSolution" name="solution" class="code" placeholder="可留空；保存后问题页会生成高亮代码"></textarea>
+        </div>
+
+        <div class="form-actions">
+          <button class="admin-btn primary" id="submitBtn" type="submit">新增问题</button>
+          <button class="admin-btn" id="resetBtn" type="button">关闭编辑</button>
+        </div>
+
+        <p class="status-bar" id="formStatus" role="status" aria-live="polite"></p>
+      </form>
+
+      <section class="preview-panel">
+        <div class="panel-head">
+          <h2>实时预览</h2>
+          <div class="preview-tabs">
+            <button class="admin-btn active" type="button" data-preview-tab="description">问题描述</button>
+            <button class="admin-btn" type="button" data-preview-tab="inputFormat">输入格式</button>
+            <button class="admin-btn" type="button" data-preview-tab="outputFormat">输出格式</button>
+            <button class="admin-btn" type="button" data-preview-tab="hint">提示</button>
+            <button class="admin-btn" type="button" data-preview-tab="solution">题解高亮</button>
+          </div>
+        </div>
+
+        <div class="preview-content md-body" data-preview-panel="description"></div>
+        <div class="preview-content md-body" data-preview-panel="inputFormat" hidden></div>
+        <div class="preview-content md-body" data-preview-panel="outputFormat" hidden></div>
+        <div class="preview-content md-body" data-preview-panel="hint" hidden></div>
+        <div class="preview-content" data-preview-panel="solution" hidden>
+          <div class="code-area">
+            <pre class="gutter" id="solutionGutter"></pre>
+            <pre id="solutionCode"></pre>
+          </div>
+        </div>
+      </section>
+
+      <script type="text/plain" id="solutionSource"></script>
+
+      <details class="field-guide">
+        <summary>字段结构说明</summary>
+        <ul>
+          <li><code>id</code>：问题编号，唯一标识。</li>
+          <li><code>name</code>：问题名称。</li>
+          <li><code>description</code> / <code>inputFormat</code> / <code>outputFormat</code> / <code>hint</code>：Markdown 文本。</li>
+          <li><code>tags</code>：字符串数组，按顺序保存。</li>
+          <li><code>samples</code>：对象数组，每项为 <code>{ input, output }</code>，按顺序保存。</li>
+          <li><code>solution</code>：题解源码文本。</li>
+        </ul>
+      </details>
+      </div>
+    </section>
+  </div>
+</main>
+
+<div class="admin-modal" id="deleteModal" hidden>
+  <div class="admin-modal-card" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle">
+    <h3 id="deleteModalTitle">确认删除问题</h3>
+    <p id="deleteModalText"></p>
+    <div class="form-actions">
+      <button class="admin-btn danger" id="confirmDeleteBtn" type="button">确认删除</button>
+      <button class="admin-btn" id="cancelDeleteBtn" type="button">取消</button>
+    </div>
+  </div>
+</div>
+
+<script src="/vendor/katex/katex.min.js"></script>
+<script src="/vendor/marked.min.js"></script>
+<script src="/md.js"></script>
+<script src="/problem/highlight.js"></script>
+<script src="/admin/admin.js"></script>
+</body>
+</html>

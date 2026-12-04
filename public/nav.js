@@ -371,11 +371,23 @@
   // 按下（mousedown）时在点击位置生成一个半透明圆，扩散淡出后移除。
   // 样式（.ripple-host / .ripple）在 common.css。列表行、下拉菜单项不是按钮，不触发。
   document.addEventListener("mousedown", function (e) {
-    var el = e.target.closest("button, .quick-links a, .handout-btn, .err-actions a");
-    if (!el || el.classList.contains("copy-btn")) return;
+    if (!e.target || typeof e.target.closest !== "function") return;
+    var el;
+    try {
+      el = e.target.closest("button, .quick-links a, .handout-btn, .err-actions a");
+    } catch (err) {
+      return;
+    }
+    if (!el || el.isConnected === false || el.classList.contains("copy-btn")) return;
 
-    var computed = window.getComputedStyle(el);
-    var r = el.getBoundingClientRect();
+    var computed;
+    var r;
+    try {
+      computed = window.getComputedStyle(el);
+      r = el.getBoundingClientRect();
+    } catch (err) {
+      return;
+    }
     var size = Math.max(r.width, r.height) * 2;
     var ripple = document.createElement("span");
     ripple.className = "ripple";
