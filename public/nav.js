@@ -222,6 +222,53 @@
     document.body.insertAdjacentHTML("afterbegin", html);
   }
 
+  // ===== 输入框聚焦：背景高斯模糊 =====
+  var focusBlurLayer = document.createElement("div");
+  focusBlurLayer.className = "focus-blur-layer";
+  focusBlurLayer.setAttribute("aria-hidden", "true");
+  document.body.appendChild(focusBlurLayer);
+
+  var focusedTextTarget = null;
+  var blurRestoreTimer = null;
+  var TEXT_INPUT_TYPES = ["text", "search", "email", "number", "password", "tel", "url"];
+
+  function isTextEntry(el) {
+    if (!el) return false;
+    if (el.isContentEditable) return true;
+    var tag = String(el.tagName || "").toLowerCase();
+    if (tag === "textarea") return true;
+    if (tag !== "input") return false;
+    return TEXT_INPUT_TYPES.indexOf(String(el.type || "text").toLowerCase()) !== -1;
+  }
+
+  function clearFocusBlur() {
+    clearTimeout(blurRestoreTimer);
+    if (focusedTextTarget) focusedTextTarget.classList.remove("input-focus-target");
+    focusedTextTarget = null;
+    document.body.classList.remove("input-focus-blur");
+  }
+
+  document.addEventListener("focusin", function (e) {
+    if (!isTextEntry(e.target)) return;
+    clearTimeout(blurRestoreTimer);
+    if (focusedTextTarget && focusedTextTarget !== e.target) {
+      focusedTextTarget.classList.remove("input-focus-target");
+    }
+    focusedTextTarget = e.target;
+    focusedTextTarget.classList.add("input-focus-target");
+    document.body.classList.add("input-focus-blur");
+  });
+
+  document.addEventListener("focusout", function (e) {
+    if (e.target !== focusedTextTarget) return;
+    clearTimeout(blurRestoreTimer);
+    blurRestoreTimer = setTimeout(function () {
+      if (!isTextEntry(document.activeElement)) clearFocusBlur();
+    }, 0);
+  });
+
+  window.addEventListener("blur", clearFocusBlur);
+
   // ===== 亮色 / 夜间 / 深色模式选择 =====
   var themeBtn = document.getElementById("themeToggle");
   var themeMenu = document.querySelector(".theme-menu");
@@ -258,6 +305,7 @@
       var opt = e.target.closest(".theme-option");
       if (!opt) return;
       applyTheme(opt.getAttribute("data-theme-value"), true);
+      closeDropdown(themeBtn ? themeBtn.closest(".dropdown") : null, true);
     });
   }
 
@@ -275,7 +323,7 @@
   // 下拉菜单：点击 / Enter / Space 切换，Esc 关闭并把焦点还给按钮
   var dropdowns = Array.prototype.slice.call(document.querySelectorAll(".dropdown"));
   function closeDropdown(dropdown, restoreFocus) {
-    if (!dropdown || !dropdown.classList.contains("open")) return;
+    if (!dropdown) return;
     dropdown.classList.remove("open");
     var btn = dropdown.querySelector(".dropdown-btn, .theme-toggle");
     if (btn) btn.setAttribute("aria-expanded", "false");

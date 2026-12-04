@@ -150,6 +150,31 @@
     background-image: linear-gradient(rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0.55)), url("/background/background.png");
   }
 
+  /* ===== 输入框聚焦：背景高斯模糊，当前输入框保持清晰 ===== */
+  .focus-blur-layer {
+    position: fixed;
+    inset: 0;
+    z-index: 98;
+    pointer-events: none;
+    opacity: 0;
+    visibility: hidden;
+    background: rgba(15, 15, 20, 0.06);
+    backdrop-filter: blur(7px) saturate(0.95);
+    -webkit-backdrop-filter: blur(7px) saturate(0.95);
+    transition: opacity 0.2s ease, visibility 0.2s ease;
+  }
+
+  body.input-focus-blur .focus-blur-layer {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  body.input-focus-blur .input-focus-target {
+    position: relative;
+    z-index: 120;
+    box-shadow: 0 0 0 3px var(--primary-light);
+  }
+
   /* ===== 导航栏 ===== */
   .navbar {
     position: sticky;
@@ -290,7 +315,6 @@
   }
 
   .dropdown:hover .dropdown-menu,
-  .dropdown:focus-within .dropdown-menu,
   .dropdown.open .dropdown-menu {
     opacity: 1;
     visibility: visible;
