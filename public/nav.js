@@ -222,13 +222,7 @@
     document.body.insertAdjacentHTML("afterbegin", html);
   }
 
-  // ===== 输入框聚焦：背景高斯模糊 =====
-  var focusBlurLayer = document.createElement("div");
-  focusBlurLayer.className = "focus-blur-layer";
-  focusBlurLayer.setAttribute("aria-hidden", "true");
-  document.body.appendChild(focusBlurLayer);
-
-  var focusedTextTarget = null;
+  // ===== 输入框聚焦：只给独立背景层加高斯模糊，前景内容不受影响 =====
   var blurRestoreTimer = null;
   var TEXT_INPUT_TYPES = ["text", "search", "email", "number", "password", "tel", "url"];
 
@@ -243,24 +237,17 @@
 
   function clearFocusBlur() {
     clearTimeout(blurRestoreTimer);
-    if (focusedTextTarget) focusedTextTarget.classList.remove("input-focus-target");
-    focusedTextTarget = null;
     document.body.classList.remove("input-focus-blur");
   }
 
   document.addEventListener("focusin", function (e) {
     if (!isTextEntry(e.target)) return;
     clearTimeout(blurRestoreTimer);
-    if (focusedTextTarget && focusedTextTarget !== e.target) {
-      focusedTextTarget.classList.remove("input-focus-target");
-    }
-    focusedTextTarget = e.target;
-    focusedTextTarget.classList.add("input-focus-target");
     document.body.classList.add("input-focus-blur");
   });
 
   document.addEventListener("focusout", function (e) {
-    if (e.target !== focusedTextTarget) return;
+    if (!isTextEntry(e.target)) return;
     clearTimeout(blurRestoreTimer);
     blurRestoreTimer = setTimeout(function () {
       if (!isTextEntry(document.activeElement)) clearFocusBlur();

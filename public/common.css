@@ -131,48 +131,43 @@
   .md-body hr { border: none; border-top: 1px solid var(--border); margin: 16px 0; }
 
 
+  html { background-color: var(--bg-page); }
+
   body {
     font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif;
-    /* 全站背景：星星大图铺满视口，亮色和夜间模式都保留 */
+    background-color: transparent;
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* 全站背景独立成层：只有这一层会做高斯模糊，页面内容保持清晰 */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
     background-color: var(--bg-page);
     background-image: url("/background/background.png");
     background-repeat: no-repeat;
     background-size: cover;
     background-position: center top;
-    background-attachment: fixed;
-    color: var(--text);
-    min-height: 100vh;
+    transform: scale(1);
+    transform-origin: center;
+    transition: filter 0.2s ease, transform 0.2s ease;
   }
 
   /* 夜间 / 深色模式：在星星背景上叠一层半透明黑，降低亮度但保留图案 */
-  :root[data-theme="dark"] body,
-  :root[data-theme="deep"] body {
+  :root[data-theme="dark"] body::before,
+  :root[data-theme="deep"] body::before {
     background-image: linear-gradient(rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0.55)), url("/background/background.png");
   }
 
-  /* ===== 输入框聚焦：背景高斯模糊，当前输入框保持清晰 ===== */
-  .focus-blur-layer {
-    position: fixed;
-    inset: 0;
-    z-index: 98;
-    pointer-events: none;
-    opacity: 0;
-    visibility: hidden;
-    background: rgba(15, 15, 20, 0.06);
-    backdrop-filter: blur(7px) saturate(0.95);
-    -webkit-backdrop-filter: blur(7px) saturate(0.95);
-    transition: opacity 0.2s ease, visibility 0.2s ease;
-  }
-
-  body.input-focus-blur .focus-blur-layer {
-    opacity: 1;
-    visibility: visible;
-  }
-
-  body.input-focus-blur .input-focus-target {
-    position: relative;
-    z-index: 120;
-    box-shadow: 0 0 0 3px var(--primary-light);
+  /* 输入框获得焦点时，只模糊背景层 */
+  body.input-focus-blur::before {
+    filter: blur(8px) saturate(0.95);
+    -webkit-filter: blur(8px) saturate(0.95);
+    transform: scale(1.04);
   }
 
   /* ===== 导航栏 ===== */
