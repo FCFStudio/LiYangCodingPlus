@@ -50,14 +50,13 @@
     color: var(--text-light);
   }
 
-  /* 公告栏顶部：左侧欢迎信息，右侧日历 */
-  .notice-top {
+  /* 欢迎区 + 日历：独立于公告板，贴公告板左线；日历与欢迎语平行 */
+  .hero-top {
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
     gap: 20px;
-    padding: 18px 20px;
-    border-bottom: 1px dashed var(--border);
+    margin-bottom: 14px;
   }
 
   /* 欢迎区：大标题 + 开放天数副标题 */
@@ -68,7 +67,7 @@
   }
 
   .hero h1 {
-    font-size: 24px;
+    font-size: 28px;
     color: var(--primary-dark);
     margin-bottom: 6px;
   }
@@ -179,26 +178,23 @@
   }
 
   @media (max-width: 640px) {
-    .notice-top { flex-direction: column; }
+    .hero-top { flex-direction: column; }
     .fortune-widget { flex: 1 1 auto; width: 100%; }
-    .hero h1 { font-size: 21px; }
-    .quick-links a.quick-extra { flex: 1 1 140px; }
+    .hero h1 { font-size: 24px; }
     .notice-body p { display: block; }
     .notice-body p span { display: block; min-width: 0; word-break: break-word; }
     .notice-body p .date { font-size: 12px; }
   }
 
-  /* 快捷跳转栏 */
+  /* 快捷跳转栏：Grid 网格保证所有按钮等宽 */
   .quick-links {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
     gap: 14px;
     margin-top: 18px;
   }
 
   .quick-links a {
-    flex: 1;
-    min-width: 140px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -212,18 +208,6 @@
     font-weight: bold;
     text-decoration: none;
     transition: background 0.15s, border-color 0.15s;
-  }
-
-  /* 换行占位：强制把后面的按钮挤到下一行（本身不占高度） */
-  .quick-links .quick-break {
-    flex-basis: 100%;
-    height: 0;
-    margin: 0;
-  }
-
-  /* 另起一行的按钮：宽度与上一行按钮一致（5 等分 - 4 个间隙） */
-  .quick-links a.quick-extra {
-    flex: 0 0 calc((100% - 4 * 14px) / 5);
   }
 
   .quick-links a:hover {
@@ -246,6 +230,12 @@
     color: var(--disabled-text);
     cursor: not-allowed;
   }
+
+  /* 窄屏：7 个快捷按钮统一两列等宽（须放在基础规则之后） */
+  @media (max-width: 640px) {
+    .quick-links { grid-template-columns: repeat(2, 1fr); }
+    .quick-links a { padding: 12px 6px; font-size: 14px; }
+  }
 </style>
 </head>
 <body>
@@ -257,45 +247,45 @@
 <!-- 主体 -->
 <main class="main">
 
-  <!-- 公告栏：左侧欢迎信息，右侧日历人品值 -->
-  <section class="notice-card">
-    <div class="notice-header">公告版</div>
+  <!-- 欢迎区 + 日历：独立于公告板，贴公告板左线；日历与欢迎语平行 -->
+  <section class="hero-top">
+    <section class="hero">
+      <h1>欢迎来到励洋辅助站</h1>
+      <p class="od-sub">励洋辅助站已经建立<span class="od-num" id="odNum">0</span>天！</p>
+    </section>
 
-    <div class="notice-top">
-      <section class="hero">
-        <h1>欢迎来到励洋辅助站</h1>
-        <p class="od-sub">励洋辅助站已经建立<span class="od-num" id="odNum">0</span>天！</p>
-      </section>
-
-      <div class="fortune-widget">
-        <button class="fortune-calendar" id="fortuneCalendar" type="button" aria-expanded="false" aria-controls="fortunePanel">
-          <span class="cal-head" id="calHead">日历</span>
-          <span class="cal-week" aria-hidden="true"><span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span></span>
-          <span class="cal-days" id="calDays" aria-hidden="true"></span>
-          <span class="cal-foot">查看今日人品</span>
-        </button>
-        <div class="fortune-panel" id="fortunePanel" hidden aria-live="polite">
-          <div class="fortune-row"><span>今日人品值</span><strong id="fortuneValue">--</strong></div>
-          <div class="fortune-row"><span>今日运势</span><strong id="fortuneLabel">--</strong></div>
-        </div>
+    <div class="fortune-widget">
+      <button class="fortune-calendar" id="fortuneCalendar" type="button" aria-expanded="false" aria-controls="fortunePanel">
+        <span class="cal-head" id="calHead">日历</span>
+        <span class="cal-week" aria-hidden="true"><span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span></span>
+        <span class="cal-days" id="calDays" aria-hidden="true"></span>
+        <span class="cal-foot">查看今日人品</span>
+      </button>
+      <div class="fortune-panel" id="fortunePanel" hidden aria-live="polite">
+        <div class="fortune-row"><span>今日人品值</span><strong id="fortuneValue">--</strong></div>
+        <div class="fortune-row"><span>今日运势</span><strong id="fortuneLabel">--</strong></div>
       </div>
     </div>
+  </section>
+
+  <!-- 公告栏 -->
+  <section class="notice-card">
+    <div class="notice-header">公告版</div>
 
     <div class="notice-body" id="noticeBody">
       <p><span>公告加载中…</span></p>
     </div>
   </section>
 
-  <!-- 快捷跳转栏：对应导航栏「站内导航」的页面；末两项另起一行、宽度与上面一致 -->
+  <!-- 快捷跳转栏：7 个入口等宽排列 -->
   <nav class="quick-links" aria-label="快捷跳转">
     <a href="/" class="current">首页</a>
     <a href="/lesson" class="disabled" data-soon aria-disabled="true">课程</a>
     <a href="/problem">问题</a>
     <a href="/user/">查询励洋用户</a>
     <a href="/status/">查询提交记录</a>
-    <span class="quick-break" aria-hidden="true"></span>
-    <a class="quick-extra" href="https://github.com/FCFstudio/LiYangCodingPlus" target="_blank" rel="noopener">查看源代码</a>
-    <a class="quick-extra" href="https://github.com/FCFstudio/LiYangCodingPlus/issues" target="_blank" rel="noopener">提交Bug</a>
+    <a href="https://github.com/FCFstudio/LiYangCodingPlus" target="_blank" rel="noopener">查看源代码</a>
+    <a href="https://github.com/FCFstudio/LiYangCodingPlus/issues" target="_blank" rel="noopener">提交Bug</a>
   </nav>
 
 </main>
