@@ -316,6 +316,30 @@
     transform: translateY(0);
   }
 
+  /* 触摸设备：hover 会「粘住」，只让点击（.open）控制下拉，避免手指划过就弹出 */
+  @media (hover: none) {
+    .dropdown:hover .dropdown-menu,
+    .dropdown:focus-within .dropdown-menu {
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(-6px);
+    }
+    .dropdown.open .dropdown-menu {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+    }
+    .dropdown:hover .dropdown-btn,
+    .dropdown:focus-within .dropdown-btn {
+      background: transparent;
+      color: var(--text);
+    }
+    .dropdown.open .dropdown-btn {
+      background: var(--primary-light);
+      color: var(--primary-dark);
+    }
+  }
+
   .dropdown-menu a {
     display: block;
     padding: 10px 14px;
@@ -856,17 +880,18 @@
     font-size: 15px;
   }
 
-  /* 窄屏合并菜单：桌面端隐藏；菜单分组标题 */
+  /* 窄屏合并菜单：桌面端隐藏；菜单分组标题紧凑化 */
   .mobile-all-dropdown { display: none; }
   .mobile-all-menu .menu-group-title {
-    padding: 8px 14px 4px;
-    font-size: 12px;
+    padding: 5px 12px 2px;
+    font-size: 11px;
     font-weight: bold;
     color: var(--text-light);
     border-top: 1px solid var(--border);
-    margin-top: 4px;
+    margin-top: 2px;
   }
   .mobile-all-menu .menu-group-title:first-child { border-top: none; margin-top: 0; }
+  .mobile-all-menu a { padding: 7px 12px; font-size: 13px; }
 
   /* ===== 移动端响应式（≤700px） ===== */
   @media (max-width: 700px) {
@@ -882,11 +907,23 @@
     .mobile-all-dropdown .dropdown-menu {
       position: fixed;
       top: 49px;
-      left: 12px;
       right: 12px;
+      left: auto;
+      width: min(240px, calc(100vw - 24px));
       min-width: 0;
-      max-height: calc(100vh - 61px);
+      max-height: min(60vh, 420px);
       overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+      touch-action: pan-y;
+    }
+    .theme-menu {
+      max-height: min(50vh, 320px);
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+      touch-action: pan-y;
     }
 
     /* 主体：收紧留白 */
