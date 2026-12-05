@@ -63,6 +63,7 @@
 
   // ===== 本地数据：问题/课程 的最近访问与收藏（分开存储，不混放） =====
   var LOCAL_EVENT = "liyang-local-change";
+  var LOCAL_WRONG_KEY = "liyang-wrong-problems";  // 错题本（仅问题）
   var LOCAL_KINDS = {
     problem: { recent: "liyang-recent-problems", fav: "liyang-favorite-problems", prefix: "P", label: "问题" },
     lesson: { recent: "liyang-recent-lessons", fav: "liyang-favorite-lessons", prefix: "L", label: "课程" }
@@ -157,7 +158,37 @@
       var cfg = configOf(t.kind);
       writeList(cfg.fav, readList(cfg.fav).filter(function (x) { return x && x.id !== t.id; }));
     },
-    clearFavorites: function (kind) { writeList(configOf(kind).fav, []); }
+    clearFavorites: function (kind) { writeList(configOf(kind).fav, []); },
+
+    // 错题本（仅问题）
+    getWrongs: function () { return readList(LOCAL_WRONG_KEY); },
+    isWrong: function (id) {
+      var sid = String(id);
+      return readList(LOCAL_WRONG_KEY).some(function (x) { return x && x.id === sid; });
+    },
+    toggleWrong: function (id, title) {
+      var sid = String(id);
+      var list = readList(LOCAL_WRONG_KEY);
+      var index = -1;
+      for (var i = 0; i < list.length; i++) {
+        if (list[i] && list[i].id === sid) { index = i; break; }
+      }
+      var added;
+      if (index >= 0) {
+        list.splice(index, 1);
+        added = false;
+      } else {
+        list.unshift({ id: sid, title: String(title || ("P" + sid)), ts: Date.now() });
+        added = true;
+      }
+      writeList(LOCAL_WRONG_KEY, list);
+      return added;
+    },
+    removeWrong: function (id) {
+      var sid = String(id);
+      writeList(LOCAL_WRONG_KEY, readList(LOCAL_WRONG_KEY).filter(function (x) { return x && x.id !== sid; }));
+    },
+    clearWrongs: function () { writeList(LOCAL_WRONG_KEY, []); }
   };
 
   // FontAwesome fa-angle-down 图标（内联 SVG，无需引入 FontAwesome 样式文件）
@@ -211,6 +242,7 @@
     '      <button type="button" class="dropdown-btn" aria-haspopup="true" aria-expanded="false">本地设置 <span class="arrow">' + arrowSvg + '</span></button>',
     '      <div class="dropdown-menu local-menu">',
     '        <a href="/local/favorites/">我的收藏</a>',
+    '        <a href="/local/wrongs/">错题本</a>',
     '        <a href="/local/history/">历史记录</a>',
     '      </div>',
     '    </div>',
@@ -238,6 +270,7 @@
     '        <a href="https://www.luogu.com.cn/team/59785" target="_blank" rel="noopener">励洋编程洛谷</a>',
     '        <div class="menu-group-title">本地设置</div>',
     '        <a href="/local/favorites/">我的收藏</a>',
+    '        <a href="/local/wrongs/">错题本</a>',
     '        <a href="/local/history/">历史记录</a>',
     '      </div>',
     '    </div>',

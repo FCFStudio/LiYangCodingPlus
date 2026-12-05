@@ -32,6 +32,26 @@
     font-weight: normal;
     vertical-align: 1px;
   }
+
+  /* 列表右侧状态图标：收藏 / 错题 */
+  .problem-list .list-mark {
+    flex: 0 0 auto;
+    margin-left: 6px;
+    font-size: 14px;
+  }
+  .problem-list .fav-mark { color: #eab308; }
+  .problem-list .wrong-mark { color: var(--danger); }
+
+  /* 错题按钮激活态：红色系，与收藏的橙色区分 */
+  .wrong-btn.active {
+    background: rgba(220, 38, 38, 0.1);
+    border-color: var(--danger);
+    color: var(--danger);
+  }
+  :root[data-theme="dark"] .wrong-btn.active,
+  :root[data-theme="deep"] .wrong-btn.active {
+    background: rgba(241, 76, 76, 0.15);
+  }
 </style>
 </head>
 <body>
@@ -85,6 +105,9 @@
     <div class="detail-actions">
       <button class="fav-btn" id="favBtn" type="button" aria-pressed="false" aria-label="收藏该题" title="收藏">
         <i class="fa-regular fa-star" aria-hidden="true"></i><span>收藏</span>
+      </button>
+      <button class="fav-btn wrong-btn" id="wrongBtn" type="button" aria-pressed="false" aria-label="加入错题本" title="加入错题本">
+        <i class="fa-regular fa-circle" aria-hidden="true"></i><span>加入错题本</span>
       </button>
     </div>
 
@@ -212,13 +235,22 @@
         ALL_PROBLEMS = data.items || [];
         var esc = window.LiYangEscape || function (s) { return String(s == null ? "" : s); };
         var html = "";
+        var L = window.LiYangLocal;
         ALL_PROBLEMS.forEach(function (p) {
           var tags = (p.tags || []).map(function (t) {
             return ' <span class="ptag">' + esc(t) + '</span>';
           }).join("");
+          var marks = "";
+          if (L && L.isFavorite("problem", p.id)) {
+            marks += '<i class="fa-solid fa-star list-mark fav-mark" title="已收藏" aria-label="已收藏"></i>';
+          }
+          if (L && L.isWrong(p.id)) {
+            marks += '<i class="fa-solid fa-circle list-mark wrong-mark" title="错题" aria-label="错题"></i>';
+          }
           html += '<a href="/problem/' + encodeURIComponent(p.id) + '">'
             + '<span class="pid">' + esc(p.id) + '</span>'
             + '<span class="pname">' + esc(p.name) + tags + '</span>'
+            + marks
             + '</a>';
         });
         document.getElementById("problemList").insertAdjacentHTML("afterbegin", html);
@@ -228,6 +260,33 @@
         document.getElementById("noResult").textContent = "问题加载失败，请刷新重试";
         document.getElementById("noResult").style.display = "block";
       });
+  }
+
+  // 收藏/错题状态变化时刷新列表图标（无需重新请求接口）
+  function refreshListMarks() {
+    var L = window.LiYangLocal;
+    if (!L) return;
+    var rows = document.querySelectorAll("#problemList a");
+    for (var i = 0; i < rows.length; i++) {
+      var row = rows[i];
+      var pidEl = row.querySelector(".pid");
+      if (!pidEl) continue;
+      var id = pidEl.textContent;
+      var old = row.querySelectorAll(".list-mark");
+      for (var j = 0; j < old.length; j++) old[j].remove();
+      var marks = "";
+      if (L.isFavorite("problem", id)) {
+        marks += '<i class="fa-solid fa-star list-mark fav-mark" title="已收藏" aria-label="已收藏"></i>';
+      }
+      if (L.isWrong(id)) {
+        marks += '<i class="fa-solid fa-circle list-mark wrong-mark" title="错题" aria-label="错题"></i>';
+      }
+      if (marks) row.insertAdjacentHTML("beforeend", marks);
+    }
+  }
+  if (window.LiYangLocal) {
+    document.addEventListener(window.LiYangLocal.eventName, refreshListMarks);
+    window.addEventListener("storage", refreshListMarks);
   }
 
   // 匹配前归一化：全部小写 + 去除空格与制表符（仅用于搜索比较，不影响页面显示）
@@ -421,6 +480,35 @@
     });
   }
 
+  function updateWrongButton() {
+    var btn = document.getElementById("wrongBtn");
+    if (!btn || !CURRENT_PROBLEM || !window.LiYangLocal) return;
+    var on = window.LiYangLocal.isWrong(CURRENT_PROBLEM.id);
+    btn.classList.toggle("active", on);
+    btn.setAttribute("aria-pressed", on ? "true" : "false");
+    btn.setAttribute("aria-label", on ? "从错题本移除" : "加入错题本");
+    btn.title = on ? "从错题本移除" : "加入错题本";
+    btn.innerHTML = '<i class="' + (on ? "fa-solid" : "fa-regular") + ' fa-circle" aria-hidden="true"></i><span>'
+      + (on ? "已在错题本" : "加入错题本") + '</span>';
+  }
+
+  var wrongBtn = document.getElementById("wrongBtn");
+  if (wrongBtn) {
+    wrongBtn.addEventListener("click", function () {
+      if (!CURRENT_PROBLEM || !window.LiYangLocal) return;
+      window.LiYangLocal.toggleWrong(CURRENT_PROBLEM.id, CURRENT_PROBLEM.name);
+    });
+  }
+  // 跨标签页/同页其他位置改动错题本时同步按钮状态
+  if (window.LiYangLocal) {
+    document.addEventListener(window.LiYangLocal.eventName, function () {
+      if (CURRENT_PROBLEM) updateWrongButton();
+    });
+    window.addEventListener("storage", function () {
+      if (CURRENT_PROBLEM) updateWrongButton();
+    });
+  }
+
   function showError(msg) {
     document.getElementById("problemCard").hidden = true;
     document.getElementById("submitNotice").hidden = true;
@@ -440,6 +528,7 @@
     if (window.LiYangLocal) {
       window.LiYangLocal.addRecent("problem", p.id, p.name);
       updateFavButton();
+      updateWrongButton();
     }
 
     if (p.tags && p.tags.length) {

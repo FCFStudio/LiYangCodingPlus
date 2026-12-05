@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>错题本 - 励洋辅助站</title>
+<link rel="icon" href="/favicon/favicon.ico">
+<link rel="stylesheet" href="/common.css">
+<link rel="stylesheet" href="/problem/style.css">
+</head>
+<body>
+
+<div id="siteNav"></div>
+<script src="/nav.js"></script>
+
+<main class="main">
+  <h1 class="page-title">错题本</h1>
+  <div class="submit-notice">错题本只保存在当前浏览器中，不会上传到服务器。</div>
+
+  <section class="local-section">
+    <div class="local-head">
+      <h2>错题列表</h2>
+      <button class="fav-btn" type="button" data-clear="wrong">清空错题本</button>
+    </div>
+    <div class="problem-list" data-list="wrong"></div>
+  </section>
+
+  <a class="back" href="/local/">← 返回本地设置</a>
+</main>
+
+<script>
+(function () {
+  var L = window.LiYangLocal;
+  if (!L) return;
+
+  var esc = L.escapeHTML;
+  var box = document.querySelector('[data-list="wrong"]');
+
+  function render() {
+    var list = L.getWrongs();
+
+    if (!list.length) {
+      box.innerHTML = '<div class="local-empty-block">暂无错题</div>';
+      return;
+    }
+
+    box.innerHTML = list.map(function (x) {
+      var title = esc(x.title);
+      var href = '/problem/' + encodeURIComponent(x.id);
+      return '<div class="local-row">'
+        + '<a href="' + href + '" title="' + title + '">'
+        + '<span class="local-id">P' + esc(x.id) + '</span>'
+        + '<span class="local-name">' + title + '</span>'
+        + '</a>'
+        + '<button class="row-remove" type="button" data-id="' + esc(x.id) + '" title="从错题本移除" aria-label="从错题本移除 P' + esc(x.id) + '"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>'
+        + '</div>';
+    }).join('');
+  }
+
+  document.addEventListener('click', function (e) {
+    var remove = e.target.closest('.row-remove');
+    if (remove) {
+      L.removeWrong(remove.getAttribute('data-id'));
+      return;
+    }
+    var clear = e.target.closest('[data-clear]');
+    if (clear) L.clearWrongs();
+  });
+
+  document.addEventListener(L.eventName, render);
+  window.addEventListener('storage', render);
+  render();
+})();
+</script>
+
+</body>
+</html>
