@@ -143,7 +143,14 @@
     font-weight: 700;
   }
 
+  /* 日历视图：整体包裹，切换时整块隐藏 */
+  .cal-view {
+    display: grid;
+    gap: 5px;
+  }
+
   .cal-foot {
+    display: block;
     margin-top: 3px;
     padding-top: 6px;
     border-top: 1px dashed var(--border);
@@ -151,15 +158,18 @@
     color: var(--primary-dark);
   }
 
+  /* 人品视图：占满整个日历框，垂直居中 */
   .fortune-panel {
-    margin-top: 8px;
-    padding: 10px 12px;
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    background: var(--surface-soft);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 170px;
+    gap: 10px;
+    text-align: left;
   }
 
-  .fortune-panel[hidden] { display: none; }
+  .fortune-panel[hidden],
+  .cal-view[hidden] { display: none; }
 
   .fortune-row {
     display: flex;
@@ -170,11 +180,19 @@
     color: var(--text-light);
   }
 
-  .fortune-row + .fortune-row { margin-top: 6px; }
   .fortune-row strong {
-    font-size: 16px;
+    font-size: 20px;
     color: var(--primary-dark);
     font-variant-numeric: tabular-nums;
+  }
+
+  .fortune-foot {
+    margin-top: 2px;
+    padding-top: 8px;
+    border-top: 1px dashed var(--border);
+    font-size: 11px;
+    color: var(--text-light);
+    text-align: center;
   }
 
   @media (max-width: 640px) {
@@ -256,15 +274,18 @@
 
     <div class="fortune-widget">
       <button class="fortune-calendar" id="fortuneCalendar" type="button" aria-expanded="false" aria-controls="fortunePanel">
-        <span class="cal-head" id="calHead">日历</span>
-        <span class="cal-week" aria-hidden="true"><span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span></span>
-        <span class="cal-days" id="calDays" aria-hidden="true"></span>
-        <span class="cal-foot">查看今日人品</span>
+        <span class="cal-view" id="calView">
+          <span class="cal-head" id="calHead">日历</span>
+          <span class="cal-week" aria-hidden="true"><span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span></span>
+          <span class="cal-days" id="calDays" aria-hidden="true"></span>
+          <span class="cal-foot">查看今日人品</span>
+        </span>
+        <span class="fortune-panel" id="fortunePanel" hidden aria-live="polite">
+          <span class="fortune-row"><span>今日人品值</span><strong id="fortuneValue">--</strong></span>
+          <span class="fortune-row"><span>今日运势</span><strong id="fortuneLabel">--</strong></span>
+          <span class="fortune-foot">再点一次返回日历</span>
+        </span>
       </button>
-      <div class="fortune-panel" id="fortunePanel" hidden aria-live="polite">
-        <div class="fortune-row"><span>今日人品值</span><strong id="fortuneValue">--</strong></div>
-        <div class="fortune-row"><span>今日运势</span><strong id="fortuneLabel">--</strong></div>
-      </div>
     </div>
   </section>
 
@@ -321,6 +342,7 @@
   (function () {
     var COOKIE_NAME = "liyang_daily_luck";
     var calendar = document.getElementById("fortuneCalendar");
+    var calView = document.getElementById("calView");
     var panel = document.getElementById("fortunePanel");
     var valueEl = document.getElementById("fortuneValue");
     var labelEl = document.getElementById("fortuneLabel");
@@ -404,9 +426,10 @@
     renderCalendar();
 
     calendar.addEventListener("click", function () {
-      var willOpen = panel.hidden;
-      panel.hidden = !willOpen;
-      calendar.setAttribute("aria-expanded", willOpen ? "true" : "false");
+      var showFortune = panel.hidden;
+      panel.hidden = !showFortune;
+      calView.hidden = showFortune;
+      calendar.setAttribute("aria-expanded", showFortune ? "true" : "false");
     });
   })();
 
