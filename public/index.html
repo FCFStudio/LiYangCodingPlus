@@ -50,20 +50,31 @@
     color: var(--text-light);
   }
 
+  /* 公告栏顶部：左侧欢迎信息，右侧日历 */
+  .notice-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 18px 20px;
+    border-bottom: 1px dashed var(--border);
+  }
+
   /* 欢迎区：大标题 + 开放天数副标题 */
   .hero {
-    text-align: center;
-    margin-bottom: 28px;
+    text-align: left;
+    margin: 0;
+    min-width: 0;
   }
 
   .hero h1 {
-    font-size: 32px;
+    font-size: 24px;
     color: var(--primary-dark);
-    margin-bottom: 8px;
+    margin-bottom: 6px;
   }
 
   .hero .od-sub {
-    font-size: 16px;
+    font-size: 14px;
     color: var(--text-light);
   }
 
@@ -71,11 +82,106 @@
     display: inline-block;
     min-width: 1.6em;
     margin: 0 4px;
-    font-size: 22px;
+    font-size: 19px;
     font-weight: bold;
     color: var(--primary);
     vertical-align: -2px;
     font-variant-numeric: tabular-nums;
+  }
+
+  .fortune-widget { flex: 0 0 236px; }
+
+  .fortune-calendar {
+    width: 100%;
+    display: grid;
+    gap: 5px;
+    padding: 10px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--surface);
+    color: var(--text);
+    text-align: center;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+  }
+
+  .fortune-calendar:hover {
+    border-color: var(--primary);
+    background: var(--surface-soft);
+  }
+
+  .cal-head {
+    font-weight: 700;
+    color: var(--primary-dark);
+    font-size: 13px;
+  }
+
+  .cal-week,
+  .cal-days {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 2px;
+  }
+
+  .cal-week span {
+    font-size: 11px;
+    color: var(--text-light);
+  }
+
+  .cal-days span {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 22px;
+    font-size: 12px;
+    border-radius: 3px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .cal-days .today {
+    background: var(--primary);
+    color: var(--white);
+    font-weight: 700;
+  }
+
+  .cal-foot {
+    margin-top: 3px;
+    padding-top: 6px;
+    border-top: 1px dashed var(--border);
+    font-size: 12px;
+    color: var(--primary-dark);
+  }
+
+  .fortune-panel {
+    margin-top: 8px;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--surface-soft);
+  }
+
+  .fortune-panel[hidden] { display: none; }
+
+  .fortune-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 13px;
+    color: var(--text-light);
+  }
+
+  .fortune-row + .fortune-row { margin-top: 6px; }
+  .fortune-row strong {
+    font-size: 16px;
+    color: var(--primary-dark);
+    font-variant-numeric: tabular-nums;
+  }
+
+  @media (max-width: 640px) {
+    .notice-top { flex-direction: column; }
+    .fortune-widget { flex: 1 1 auto; width: 100%; }
+    .hero h1 { font-size: 21px; }
   }
 
   /* 快捷跳转栏 */
@@ -147,15 +253,30 @@
 <!-- 主体 -->
 <main class="main">
 
-  <!-- 欢迎标题 -->
-  <section class="hero">
-    <h1>欢迎来到励洋辅助站</h1>
-    <p class="od-sub">励洋辅助站已经建立<span class="od-num" id="odNum">0</span>天！</p>
-  </section>
-
-  <!-- 公告栏 -->
+  <!-- 公告栏：左侧欢迎信息，右侧日历人品值 -->
   <section class="notice-card">
     <div class="notice-header">公告版</div>
+
+    <div class="notice-top">
+      <section class="hero">
+        <h1>欢迎来到励洋辅助站</h1>
+        <p class="od-sub">励洋辅助站已经建立<span class="od-num" id="odNum">0</span>天！</p>
+      </section>
+
+      <div class="fortune-widget">
+        <button class="fortune-calendar" id="fortuneCalendar" type="button" aria-expanded="false" aria-controls="fortunePanel">
+          <span class="cal-head" id="calHead">日历</span>
+          <span class="cal-week" aria-hidden="true"><span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span></span>
+          <span class="cal-days" id="calDays" aria-hidden="true"></span>
+          <span class="cal-foot">查看今日人品</span>
+        </button>
+        <div class="fortune-panel" id="fortunePanel" hidden aria-live="polite">
+          <div class="fortune-row"><span>今日人品值</span><strong id="fortuneValue">--</strong></div>
+          <div class="fortune-row"><span>今日运势</span><strong id="fortuneLabel">--</strong></div>
+        </div>
+      </div>
+    </div>
+
     <div class="notice-body" id="noticeBody">
       <p><span>公告加载中…</span></p>
     </div>
@@ -200,6 +321,99 @@
     }
 
     animate(0, days);
+  })();
+
+  // 今日人品：按自然日存入 Cookie，第二天自动失效
+  (function () {
+    var COOKIE_NAME = "liyang_daily_luck";
+    var calendar = document.getElementById("fortuneCalendar");
+    var panel = document.getElementById("fortunePanel");
+    var valueEl = document.getElementById("fortuneValue");
+    var labelEl = document.getElementById("fortuneLabel");
+    var headEl = document.getElementById("calHead");
+    var daysEl = document.getElementById("calDays");
+    var now = new Date();
+
+    function dateKey(d) {
+      return d.getFullYear() + "-" +
+        String(d.getMonth() + 1).padStart(2, "0") + "-" +
+        String(d.getDate()).padStart(2, "0");
+    }
+
+    function readCookie(name) {
+      var parts = document.cookie ? document.cookie.split(";") : [];
+      for (var i = 0; i < parts.length; i++) {
+        var item = parts[i].trim();
+        var eq = item.indexOf("=");
+        if (eq !== -1 && item.slice(0, eq) === name) return item.slice(eq + 1);
+      }
+      return "";
+    }
+
+    function writeCookie(name, value, expires) {
+      document.cookie = name + "=" + encodeURIComponent(value) +
+        "; expires=" + expires.toUTCString() +
+        "; path=/; SameSite=Lax";
+    }
+
+    function fortune(v) {
+      if (v === 0) return "极低";
+      if (v <= 10) return "很低";
+      if (v <= 20) return "低";
+      if (v <= 30) return "较低";
+      if (v <= 40) return "略低";
+      if (v <= 60) return "正常";
+      if (v <= 70) return "略高";
+      if (v <= 80) return "较高";
+      if (v <= 90) return "高";
+      if (v <= 99) return "很高";
+      return "极高";
+    }
+
+    function renderCalendar() {
+      var year = now.getFullYear();
+      var month = now.getMonth();
+      headEl.textContent = year + "年" + (month + 1) + "月";
+
+      var firstDay = new Date(year, month, 1).getDay();
+      var totalDays = new Date(year, month + 1, 0).getDate();
+      var html = "";
+      for (var i = 0; i < firstDay; i++) html += "<span></span>";
+      for (var day = 1; day <= totalDays; day++) {
+        html += "<span" + (day === now.getDate() ? ' class="today"' : "") + ">" + day + "</span>";
+      }
+      daysEl.innerHTML = html;
+    }
+
+    function getTodayValue() {
+      var key = dateKey(now);
+      var raw = readCookie(COOKIE_NAME);
+      if (raw) {
+        try {
+          var saved = JSON.parse(decodeURIComponent(raw));
+          if (saved.date === key && Number.isInteger(saved.value) && saved.value >= 0 && saved.value <= 100) {
+            return saved.value;
+          }
+        } catch (e) {}
+      }
+
+      var value = Math.floor(Math.random() * 101);
+      var expires = new Date(now);
+      expires.setHours(24, 0, 0, 0);
+      writeCookie(COOKIE_NAME, JSON.stringify({ date: key, value: value }), expires);
+      return value;
+    }
+
+    var value = getTodayValue();
+    valueEl.textContent = String(value);
+    labelEl.textContent = fortune(value);
+    renderCalendar();
+
+    calendar.addEventListener("click", function () {
+      var willOpen = panel.hidden;
+      panel.hidden = !willOpen;
+      calendar.setAttribute("aria-expanded", willOpen ? "true" : "false");
+    });
   })();
 
   // 公告：从数据库读取，改库即生效，无需重新部署
