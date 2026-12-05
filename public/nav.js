@@ -14,18 +14,51 @@
     document.head.appendChild(faLink);
   }
 
-  // 主题初始化：本地选择优先，否则跟随系统偏好
-  // 内部值：light=亮色，dark=夜间（旧版深色），deep=新增深色
+  // 主题初始化：light=亮色，dark=夜间，deep=深色，auto-time=按时间，system=跟随系统
   var THEME_KEY = "liyang-theme";
-  var THEME_LABELS = { light: "亮色模式", dark: "夜间模式", deep: "深色模式" };
-  var THEME_ICONS = { light: "fa-solid fa-sun", dark: "fa-solid fa-moon", deep: "fa-solid fa-cloud-moon" };
-  var savedTheme = null;
-  try { savedTheme = localStorage.getItem(THEME_KEY); } catch (e) {}
-  var systemDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
-  var initialTheme;
-  if (savedTheme === "light" || savedTheme === "dark" || savedTheme === "deep") initialTheme = savedTheme;
-  else if (savedTheme === "night") initialTheme = "dark";
-  else initialTheme = systemDark ? "dark" : "light";
+  var THEME_VALUES = ["light", "dark", "deep", "auto-time", "system"];
+  var THEME_LABELS = {
+    light: "亮色模式",
+    dark: "夜间模式",
+    deep: "深色模式",
+    "auto-time": "按照当前时间调整",
+    system: "跟随系统"
+  };
+  var THEME_ICONS = {
+    light: "fa-solid fa-sun",
+    dark: "fa-solid fa-moon",
+    deep: "fa-solid fa-cloud-moon",
+    "auto-time": "fa-solid fa-clock",
+    system: "fa-solid fa-desktop"
+  };
+
+  function systemPrefersDark() {
+    return !!(window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+  }
+
+  function themeByTime(date) {
+    var minutes = date.getHours() * 60 + date.getMinutes();
+    if (minutes >= 360 && minutes <= 1080) return "light";   // 06:00-18:00
+    if (minutes >= 1081 && minutes <= 1260) return "deep";   // 18:01-21:00
+    return "dark";                                            // 21:01-05:59
+  }
+
+  function resolveTheme(pref) {
+    if (pref === "light" || pref === "dark" || pref === "deep") return pref;
+    if (pref === "auto-time") return themeByTime(new Date());
+    return systemPrefersDark() ? "dark" : "light";
+  }
+
+  function readThemePreference() {
+    var saved = null;
+    try { saved = localStorage.getItem(THEME_KEY); } catch (e) {}
+    if (saved === "night") return "dark";
+    if (THEME_VALUES.indexOf(saved) !== -1) return saved;
+    return "system";
+  }
+
+  var themePreference = readThemePreference();
+  var initialTheme = resolveTheme(themePreference);
   document.documentElement.setAttribute("data-theme", initialTheme);
 
   // ===== 本地数据：问题/课程 的最近访问与收藏（分开存储，不混放） =====
@@ -182,7 +215,7 @@
     '      </div>',
     '    </div>',
     '',
-    '    <!-- 主题模式选择：亮色 / 夜间 / 深色 -->',
+    '    <!-- 主题模式选择：亮色 / 夜间 / 深色 / 按时间 / 跟随系统 -->',
     '    <div class="dropdown theme-dropdown">',
     '      <button type="button" class="theme-toggle" id="themeToggle" aria-label="选择主题模式" title="选择主题模式" aria-haspopup="true" aria-expanded="false">',
     '        <i class="fa-solid fa-sun" aria-hidden="true"></i>',
@@ -191,6 +224,8 @@
     '        <button type="button" class="theme-option" data-theme-value="light"><i class="fa-solid fa-sun" aria-hidden="true"></i><span>亮色模式</span></button>',
     '        <button type="button" class="theme-option" data-theme-value="dark"><i class="fa-solid fa-moon" aria-hidden="true"></i><span>夜间模式</span></button>',
     '        <button type="button" class="theme-option" data-theme-value="deep"><i class="fa-solid fa-cloud-moon" aria-hidden="true"></i><span>深色模式</span></button>',
+    '        <button type="button" class="theme-option" data-theme-value="auto-time"><i class="fa-solid fa-clock" aria-hidden="true"></i><span>按照当前时间调整</span></button>',
+    '        <button type="button" class="theme-option" data-theme-value="system"><i class="fa-solid fa-desktop" aria-hidden="true"></i><span>跟随系统</span></button>',
     '      </div>',
     '    </div>',
     '  </div>',
@@ -260,33 +295,35 @@
   var themeBtn = document.getElementById("themeToggle");
   var themeMenu = document.querySelector(".theme-menu");
 
-  function updateThemeButton(theme) {
+  function updateThemeButton(pref) {
     if (!themeBtn) return;
-    var label = THEME_LABELS[theme] || THEME_LABELS.light;
+    var label = THEME_LABELS[pref] || THEME_LABELS.system;
+    var resolvedLabel = THEME_LABELS[resolveTheme(pref)] || THEME_LABELS.light;
     var icon = themeBtn.querySelector("i");
-    if (icon) icon.className = THEME_ICONS[theme] || THEME_ICONS.light;
-    themeBtn.setAttribute("aria-label", "当前" + label + "，选择主题模式");
-    themeBtn.title = "当前" + label + "，点击选择主题模式";
+    if (icon) icon.className = THEME_ICONS[pref] || THEME_ICONS.system;
+    themeBtn.setAttribute("aria-label", "当前" + label + "，实际" + resolvedLabel + "，选择主题模式");
+    themeBtn.title = "当前" + label + "，实际" + resolvedLabel + "，点击选择主题模式";
 
     Array.prototype.forEach.call(document.querySelectorAll(".theme-option"), function (opt) {
-      var on = opt.getAttribute("data-theme-value") === theme;
+      var on = opt.getAttribute("data-theme-value") === pref;
       opt.classList.toggle("active", on);
       if (on) opt.setAttribute("aria-current", "true");
       else opt.removeAttribute("aria-current");
     });
   }
 
-  function applyTheme(theme, persist) {
+  function applyTheme(pref, persist) {
+    var resolved = resolveTheme(pref);
     document.documentElement.classList.add("theme-transition");
-    document.documentElement.setAttribute("data-theme", theme);
-    updateThemeButton(theme);
+    document.documentElement.setAttribute("data-theme", resolved);
+    updateThemeButton(pref);
     if (persist) {
-      try { localStorage.setItem(THEME_KEY, theme); } catch (e) {}
+      try { localStorage.setItem(THEME_KEY, pref); } catch (e) {}
     }
     setTimeout(function () { document.documentElement.classList.remove("theme-transition"); }, 300);
   }
 
-  updateThemeButton(initialTheme);
+  updateThemeButton(themePreference);
   if (themeMenu) {
     themeMenu.addEventListener("click", function (e) {
       var opt = e.target.closest(".theme-option");
@@ -298,14 +335,23 @@
 
   if (window.matchMedia) {
     var mq = window.matchMedia("(prefers-color-scheme: dark)");
-    var onSystemChange = function (e) {
-      var stored = null;
-      try { stored = localStorage.getItem(THEME_KEY); } catch (err) {}
-      if (!stored) applyTheme(e.matches ? "dark" : "light", false);
+    var onSystemChange = function () {
+      if (readThemePreference() === "system") applyTheme("system", false);
     };
     if (mq.addEventListener) mq.addEventListener("change", onSystemChange);
     else if (mq.addListener) mq.addListener(onSystemChange);
   }
+
+  // 时间模式：每分钟检查一次，跨过 18:01 / 21:01 / 06:00 时自动切换
+  setInterval(function () {
+    if (readThemePreference() !== "auto-time") return;
+    var next = resolveTheme("auto-time");
+    if (document.documentElement.getAttribute("data-theme") !== next) {
+      applyTheme("auto-time", false);
+    } else {
+      updateThemeButton("auto-time");
+    }
+  }, 60000);
 
   // 下拉菜单：点击 / Enter / Space 切换，Esc 关闭并把焦点还给按钮
   var dropdowns = Array.prototype.slice.call(document.querySelectorAll(".dropdown"));
