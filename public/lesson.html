@@ -71,7 +71,7 @@
   </div>
 </main>
 
-<!-- 详情视图：lesson.html?id=1 时显示，内容由 /api/lesson 填充 -->
+<!-- 详情视图：/lesson/1 时显示，内容由 /api/lesson 填充 -->
 <main class="main" id="detailView" hidden>
   <div class="lesson-card" id="lessonCard">
     <h1><span class="lid" id="dLid"></span><span class="lname" id="dLname"></span></h1>
@@ -274,13 +274,11 @@
 </script>
 
 <script>
-  // ===== 详情：/lesson/1（洛谷式地址），兼容旧写法 lesson.html?id=1 =====
+  // ===== 详情：仅支持 /lesson/1 路径，不再兼容 ?id= 旧链接 =====
   var m = window.location.pathname.match(/\/lesson\/([^\/?#]+)/);
   var LID = "";
   if (m) {
     try { LID = decodeURIComponent(m[1]).replace(/\.html$/i, ""); } catch (e) { LID = ""; }
-  } else {
-    LID = new URLSearchParams(window.location.search).get("id") || "";
   }
   var CURRENT_LESSON = null;
   var esc = window.LiYangEscape || function (s) { return String(s == null ? "" : s); };

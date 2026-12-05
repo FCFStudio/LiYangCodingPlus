@@ -68,7 +68,7 @@
   </div>
 </main> 
 
-<!-- 详情视图：problem.html?id=1000 时显示，内容由 /api/problem 填充 -->
+<!-- 详情视图：/problem/1000 时显示，内容由 /api/problem 填充 -->
 <main class="main" id="detailView" hidden>
   <div class="submit-notice" id="submitNotice">
     本题仅为示例页面，实际提交请前往 <a id="ojLink" href="https://www.liyangoj.com/" target="_blank" rel="noopener">励洋OJ</a>。
@@ -391,13 +391,11 @@
 </script>
 
 <script>
-  // ===== 详情：/problem/1000（洛谷式地址），兼容旧写法 problem.html?id=1000 =====
+  // ===== 详情：仅支持 /problem/1000 路径，不再兼容 ?id= 旧链接 =====
   var m = window.location.pathname.match(/\/problem\/([^\/?#]+)/);
   var PID = "";
   if (m) {
     try { PID = decodeURIComponent(m[1]).replace(/\.html$/i, ""); } catch (e) { PID = ""; }
-  } else {
-    PID = new URLSearchParams(window.location.search).get("id") || "";
   }
   var CURRENT_PROBLEM = null;
   var esc = window.LiYangEscape || function (s) { return String(s == null ? "" : s); };
