@@ -1,6 +1,83 @@
 
   /* 基础变量、卡片底座与正文排版已移至根目录 common.css */
 
+  /* ===== 题解框主题配色（跟随 html[data-theme]）=====
+     light   = VSCode Light+ 亮色
+     dark    = One Dark 夜间柔和
+     deep    = VSCode Dark+ 深色
+     :root 兜底用 light，避免 nav.js 未生效前闪深色 */
+  :root {
+    --code-bg: #ffffff;
+    --code-gutter-bg: #ffffff;
+    --code-gutter-text: #999999;
+    --code-border: #e5e5e5;
+    --code-text: #1e1e1e;
+    --hl-kw: #0000ff;
+    --hl-type: #0000ff;
+    --hl-const: #0000ff;
+    --hl-std-type: #267f99;
+    --hl-obj: #001080;
+    --hl-fn: #795e26;
+    --hl-num: #098658;
+    --hl-str: #a31515;
+    --hl-comment: #008000;
+    --hl-pre: #0000ff;
+  }
+
+  :root[data-theme="light"] {
+    --code-bg: #ffffff;
+    --code-gutter-bg: #ffffff;
+    --code-gutter-text: #999999;
+    --code-border: #e5e5e5;
+    --code-text: #1e1e1e;
+    --hl-kw: #0000ff;
+    --hl-type: #0000ff;
+    --hl-const: #0000ff;
+    --hl-std-type: #267f99;
+    --hl-obj: #001080;
+    --hl-fn: #795e26;
+    --hl-num: #098658;
+    --hl-str: #a31515;
+    --hl-comment: #008000;
+    --hl-pre: #0000ff;
+  }
+
+  :root[data-theme="dark"] {
+    --code-bg: #282c34;
+    --code-gutter-bg: #21252b;
+    --code-gutter-text: #4b5263;
+    --code-border: #3a3f4b;
+    --code-text: #abb2bf;
+    --hl-kw: #c678dd;
+    --hl-type: #e5c07b;
+    --hl-const: #e5c07b;
+    --hl-std-type: #56b6c2;
+    --hl-obj: #61afef;
+    --hl-fn: #61afef;
+    --hl-num: #d19a66;
+    --hl-str: #98c379;
+    --hl-comment: #5c6370;
+    --hl-pre: #61afef;
+  }
+
+  :root[data-theme="deep"] {
+    --code-bg: #1e1e1e;
+    --code-gutter-bg: #1e1e1e;
+    --code-gutter-text: #858585;
+    --code-border: #2b2b2b;
+    --code-text: #d4d4d4;
+    --hl-kw: #c586c0;
+    --hl-type: #569cd6;
+    --hl-const: #569cd6;
+    --hl-std-type: #4ec9b0;
+    --hl-obj: #9cdcfe;
+    --hl-fn: #dcdcaa;
+    --hl-num: #b5cea8;
+    --hl-str: #ce9178;
+    --hl-comment: #6a9955;
+    --hl-pre: #c586c0;
+  }
+
   .problem-card { padding: 32px; }
 
   .detail-actions { margin: 14px 0 4px; }
@@ -60,8 +137,8 @@
   }
 
   .sample pre {
-    background: #1f2937;
-    color: #f3f4f6;
+    background: var(--code-bg);
+    color: var(--code-text);
     border-radius: 4px;
     padding: 12px 14px;
     font-family: Consolas, "Courier New", monospace;
@@ -93,10 +170,10 @@
 
   .solution-box.show { display: block; }
 
-  /* 题解代码区：左侧行号栏 + 右侧代码（可横向滚动） */
+  /* 题解代码区：配色跟随主题变量 */
   .code-area {
     display: flex;
-    background: #0d1117;
+    background: var(--code-bg);
     border-radius: 4px;
     overflow: hidden;
   }
@@ -108,9 +185,9 @@
     margin: 0;
     padding: 16px 8px;
     text-align: right;
-    background: #161b22;
-    border-right: 1px solid #30363d;
-    color: #6e7681;
+    background: var(--code-gutter-bg);
+    border-right: 1px solid var(--code-border);
+    color: var(--code-gutter-text);
     font-family: Consolas, "Courier New", monospace;
     font-size: 14px;
     line-height: 1.7;
@@ -126,7 +203,7 @@
     background: transparent;
     border-radius: 0;
     padding: 16px;
-    color: #e6edf3;
+    color: var(--code-text);
     font-family: Consolas, "Courier New", monospace;
     font-size: 14px;
     line-height: 1.7;
@@ -194,12 +271,17 @@
     min-width: 0;
   }
 
-  /* 语法高亮配色 */
-  .k { color: #ff7b72; }  /* 关键字 */
-  .t { color: #79c0ff; }  /* 类型/库 */
-  .n { color: #a5d6ff; }  /* 数字/字符串 */
-  .c { color: #8b949e; font-style: italic; }  /* 注释 */
-  .p { color: #d2a8ff; }  /* 预处理 */
+  /* 语法高亮：配色跟随主题变量 */
+  .k { color: var(--hl-kw); }                  /* 控制流关键字 */
+  .t { color: var(--hl-type); }                /* 类型关键字 */
+  .const { color: var(--hl-const); }           /* 常量 */
+  .ty { color: var(--hl-std-type); }           /* 标准库类型 */
+  .obj { color: var(--hl-obj); }               /* 标准库对象 */
+  .f { color: var(--hl-fn); }                  /* 函数名 */
+  .n { color: var(--hl-num); }                 /* 数字 */
+  .s { color: var(--hl-str); }                 /* 字符串 */
+  .c { color: var(--hl-comment); font-style: italic; }  /* 注释 */
+  .p { color: var(--hl-pre); }                 /* 预处理 */
 
   .submit-notice {
     background: var(--primary-light);
