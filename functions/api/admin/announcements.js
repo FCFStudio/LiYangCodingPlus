@@ -1,6 +1,7 @@
 // GET  /api/admin/announcements —— 公告列表（管理用，含 id）
 // POST /api/admin/announcements —— 新增公告
 import { json, badRequest, serverError } from "../_lib.js";
+import { ANNOUNCEMENT_DATE_SQL } from "../_announcement-date.js";
 import { currentSession, unauthorized } from "./_auth.js";
 import { normalizeAnnouncement, readJson } from "./_announcement.js";
 
@@ -9,10 +10,18 @@ export async function onRequestGet({ request, env }) {
     if (!(await currentSession(request, env))) return unauthorized();
 
     const rows = await env.DB.prepare(
-      "SELECT id, content, date FROM announcements ORDER BY date DESC, id DESC"
+      `SELECT id, content, ${ANNOUNCEMENT_DATE_SQL} AS normalized_date
+       FROM announcements
+       ORDER BY normalized_date DESC, id DESC`
     ).all();
 
-    return json({ items: rows.results }, 200, "no-store");
+    return json({
+      items: rows.results.map((row) => ({
+        id: row.id,
+        content: row.content,
+        date: row.normalized_date,
+      })),
+    }, 200, "no-store");
   } catch (err) {
     return serverError(err);
   }
