@@ -22,6 +22,11 @@
     --hl-str: #a31515;
     --hl-comment: #008000;
     --hl-pre: #0000ff;
+    --code-btn-bg: rgba(255, 255, 255, 0.9);
+    --code-btn-color: #57606a;
+    --code-btn-hover-bg: #e5e5e5;
+    --code-btn-hover-color: #1f2328;
+    --code-btn-hover-border: #afb8c1;
   }
 
   :root[data-theme="light"] {
@@ -40,6 +45,11 @@
     --hl-str: #a31515;
     --hl-comment: #008000;
     --hl-pre: #0000ff;
+    --code-btn-bg: rgba(255, 255, 255, 0.9);
+    --code-btn-color: #57606a;
+    --code-btn-hover-bg: #e5e5e5;
+    --code-btn-hover-color: #1f2328;
+    --code-btn-hover-border: #afb8c1;
   }
 
   :root[data-theme="dark"] {
@@ -59,6 +69,11 @@
     --hl-str: #ce9178;
     --hl-comment: #6a9955;
     --hl-pre: #c586c0;
+    --code-btn-bg: rgba(62, 62, 66, 0.92);
+    --code-btn-color: #9d9d9d;
+    --code-btn-hover-bg: #565656;
+    --code-btn-hover-color: #d4d4d4;
+    --code-btn-hover-border: #6e6e6e;
   }
 
   :root[data-theme="deep"] {
@@ -78,6 +93,11 @@
     --hl-str: #a6e3a1;
     --hl-comment: #6c7086;
     --hl-pre: #cba6f7;
+    --code-btn-bg: rgba(69, 71, 90, 0.92);
+    --code-btn-color: #a6adc8;
+    --code-btn-hover-bg: #585b70;
+    --code-btn-hover-color: #cdd6f4;
+    --code-btn-hover-border: #7f849c;
   }
 
   .problem-card { padding: 32px; }
@@ -228,8 +248,8 @@
     justify-content: center;
     border: 1px solid transparent;
     border-radius: 5px;
-    background: rgba(240, 243, 246, 0.9);
-    color: #57606a;
+    background: var(--code-btn-bg);
+    color: var(--code-btn-color);
     font-size: 15px;
     line-height: 1;
     cursor: pointer;
@@ -243,11 +263,11 @@
     opacity: 1;
   }
 
-  /* 悬浮复制按钮：加边框 + 微微加深 */
+  /* 悬浮复制按钮：加边框 + 微微加深（跟随主题） */
   .copy-btn:hover {
-    background: #d8dee4;
-    border-color: #afb8c1;
-    color: #1f2328;
+    background: var(--code-btn-hover-bg);
+    border-color: var(--code-btn-hover-border);
+    color: var(--code-btn-hover-color);
   }
 
   .copy-btn i {
