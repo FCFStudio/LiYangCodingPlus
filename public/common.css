@@ -856,12 +856,56 @@
     font-size: 15px;
   }
 
-  /* 小屏导航：只保留 Logo 与主题按钮，避免挤爆视口 */
+  /* 移动端「导航」短标签：默认隐藏，仅小屏显示 */
+  .dropdown-btn .btn-short { display: none; }
+
+  /* ===== 移动端响应式（≤700px） ===== */
   @media (max-width: 700px) {
-    .navbar { padding: 0 14px; }
+    /* 导航栏：缩小 Logo 与留白，保留「导航 + 主题」两个入口 */
+    .navbar { padding: 0 12px; }
     .navbar .logo { gap: 6px; }
-    .navbar .logo img { height: 30px; }
-    .navbar .logo span { font-size: 16px; }
-    .nav-menus { gap: 0; }
-    .nav-menus > .dropdown:not(.theme-dropdown) { display: none; }
+    .navbar .logo img { height: 28px; }
+    .navbar .logo span { font-size: 15px; }
+    .nav-menus { gap: 2px; }
+    .nav-menus > .dropdown:not(.theme-dropdown):not(.site-nav-dropdown) { display: none; }
+    .site-nav-dropdown .dropdown-btn { padding: 8px 6px; font-size: 13px; }
+    .site-nav-dropdown .btn-full { display: none; }
+    .site-nav-dropdown .btn-short { display: inline; }
+    .site-nav-dropdown .dropdown-menu {
+      position: fixed;
+      top: 49px;
+      left: 12px;
+      right: 12px;
+      min-width: 0;
+    }
+
+    /* 主体：收紧留白 */
+    .main { padding: 24px 16px; }
+
+    /* 卡片：统一缩小内边距与标题（!important 覆盖页面内联 style） */
+    .err-card, .status-card, .user-card, .notice-card,
+    .about-card, .lesson-card, .problem-card,
+    .detail-error { padding: 20px !important; }
+    .err-card { padding: 28px 20px !important; }
+    .err-code { font-size: 48px; }
+    .about-card h1, .lesson-card h1, .problem-card h1 { font-size: 22px; }
+
+    /* Markdown 表格：小屏横向滚动，避免多列表格被挤压 */
+    .md-body table {
+      display: block;
+      width: 100%;
+      overflow-x: auto;
+      white-space: nowrap;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    /* 顶部提示：限制宽度，避免长文本溢出 */
+    .soon-notice { max-width: calc(100vw - 32px); width: max-content; text-align: center; }
+  }
+
+  /* 极窄屏（≤380px）额外收紧 */
+  @media (max-width: 380px) {
+    .navbar .logo span { display: none; }
+    .quick-links a { min-width: 120px; }
+    .quick-links a.quick-extra { flex: 1 1 120px; }
   }

@@ -43,13 +43,14 @@
 
   .sample-pair {
     display: flex;
+    flex-wrap: wrap;
     gap: 16px;
     align-items: flex-start;
   }
 
   .sample .io {
-    flex: 1;
-    min-width: 240px;
+    flex: 1 1 240px;
+    min-width: 0;
   }
 
   .sample .io h3 {
