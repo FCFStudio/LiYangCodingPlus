@@ -64,6 +64,7 @@
   // ===== 本地数据：问题/课程 的最近访问与收藏（分开存储，不混放） =====
   var LOCAL_EVENT = "liyang-local-change";
   var LOCAL_WRONG_KEY = "liyang-wrong-problems";  // 错题本（仅问题）
+  var LOCAL_NOTE_PREFIX = "liyang-note-problem-"; // 题目笔记（每题一个 key）
   var LOCAL_KINDS = {
     problem: { recent: "liyang-recent-problems", fav: "liyang-favorite-problems", prefix: "P", label: "问题" },
     lesson: { recent: "liyang-recent-lessons", fav: "liyang-favorite-lessons", prefix: "L", label: "课程" }
@@ -188,7 +189,21 @@
       var sid = String(id);
       writeList(LOCAL_WRONG_KEY, readList(LOCAL_WRONG_KEY).filter(function (x) { return x && x.id !== sid; }));
     },
-    clearWrongs: function () { writeList(LOCAL_WRONG_KEY, []); }
+    clearWrongs: function () { writeList(LOCAL_WRONG_KEY, []); },
+
+    // 题目笔记（仅问题，每题一个 key，自动保存由页面控制）
+    getNote: function (id) {
+      try { return localStorage.getItem(LOCAL_NOTE_PREFIX + String(id)) || ""; } catch (e) { return ""; }
+    },
+    saveNote: function (id, text) {
+      var key = LOCAL_NOTE_PREFIX + String(id);
+      try {
+        if (text) localStorage.setItem(key, String(text));
+        else localStorage.removeItem(key);
+      } catch (e) {}
+      document.dispatchEvent(new CustomEvent(LOCAL_EVENT, { detail: { key: key } }));
+    },
+    hasNote: function (id) { return !!this.getNote(id); }
   };
 
   // FontAwesome fa-angle-down 图标（内联 SVG，无需引入 FontAwesome 样式文件）

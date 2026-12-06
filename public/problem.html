@@ -52,6 +52,115 @@
   :root[data-theme="deep"] .wrong-btn.active {
     background: rgba(241, 76, 76, 0.15);
   }
+
+  /* 题目笔记：悬浮在页面右下部分（非右下角、非居中） */
+  .note-fab {
+    position: fixed;
+    right: 32px;
+    bottom: 18%;
+    z-index: 90;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 1px solid var(--border-strong);
+    border-radius: 50%;
+    background: var(--surface);
+    color: var(--primary-dark);
+    font-size: 18px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
+    cursor: pointer;
+    white-space: nowrap;
+    overflow: hidden;
+    transition: width 0.2s, border-radius 0.2s, background 0.15s, border-color 0.15s;
+  }
+  .note-fab span {
+    max-width: 0;
+    opacity: 0;
+    font-size: 13px;
+    font-weight: bold;
+    transition: max-width 0.2s, opacity 0.2s, margin 0.2s;
+  }
+  /* 鼠标悬浮才展开文字，再点一下打开输入面板 */
+  .note-fab:hover {
+    width: auto;
+    padding: 0 14px;
+    border-radius: 22px;
+    background: var(--primary-light);
+    border-color: var(--primary);
+  }
+  .note-fab:hover span {
+    max-width: 120px;
+    opacity: 1;
+    margin-left: 8px;
+  }
+  .note-fab.has-note { border-color: var(--primary); color: var(--primary-dark); }
+
+  .note-panel {
+    position: fixed;
+    right: 32px;
+    bottom: calc(18% + 52px);
+    z-index: 91;
+    width: 320px;
+    max-width: calc(100vw - 32px);
+    padding: 14px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.2);
+  }
+  .note-panel[hidden] { display: none; }
+  .note-status {
+    display: block;
+    min-height: 16px;
+    margin-bottom: 6px;
+    font-size: 12px;
+    color: var(--success);
+  }
+  .note-status[hidden] { display: none; }
+  .note-panel textarea {
+    display: block;
+    width: 100%;
+    min-height: 130px;
+    padding: 12px 14px;
+    border: 1px solid var(--border-strong);
+    border-radius: 4px;
+    background: var(--surface-soft);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 14px;
+    line-height: 1.7;
+    resize: vertical;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .note-panel textarea:focus { border-color: var(--primary); }
+  .note-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 8px;
+  }
+  .note-hint { font-size: 11px; color: var(--text-light); }
+  .note-actions .fav-btn { padding: 6px 10px; font-size: 12px; }
+
+  /* 列表正序/倒序按钮：右上角，独立于搜索框 */
+  .list-sort-btn {
+    position: absolute;
+    top: 40px;
+    right: 24px;
+    z-index: 2;
+  }
+  #listView { position: relative; }
+
+  @media (max-width: 640px) {
+    .note-fab { right: 16px; bottom: 16%; }
+    .note-panel { right: 16px; bottom: calc(16% + 52px); }
+    .list-sort-btn { top: 16px; right: 16px; }
+  }
 </style>
 </head>
 <body>
@@ -63,6 +172,9 @@
 <!-- 列表视图：无 ?id 时显示 -->
 <main class="main" id="listView">
   <h1 class="page-title">问题列表</h1>
+  <button class="fav-btn list-sort-btn" id="sortBtn" type="button" title="当前倒序，点击切换正序">
+    <i class="fa-solid fa-arrow-down-wide-short" aria-hidden="true"></i><span>倒序</span>
+  </button>
 
   <!-- 关键字搜索：输入即过滤；右侧多选下拉控制过滤与回车匹配的范围 -->
   <div class="search-box">
@@ -159,6 +271,21 @@
   </div>
 </main>
 
+<!-- 题目笔记悬浮组件：仅详情页显示 -->
+<div id="noteWidget" hidden>
+  <button class="note-fab" id="noteToggle" type="button" aria-expanded="false" aria-controls="notePanel">
+    <i class="fa-regular fa-note-sticky" aria-hidden="true"></i><span>记录此题的笔记</span>
+  </button>
+  <div class="note-panel" id="notePanel" hidden>
+    <span class="note-status" id="noteStatus" hidden></span>
+    <textarea id="noteInput" placeholder="在这里记录这道题的思路、易错点、题解要点……输入内容会自动保存到本地浏览器。" aria-label="题目笔记"></textarea>
+    <div class="note-actions">
+      <span class="note-hint">仅保存在当前浏览器，自动保存</span>
+      <button class="fav-btn" id="noteClear" type="button" title="清空本题笔记">清空笔记</button>
+    </div>
+  </div>
+</div>
+
 <!-- 题解源码容器：由接口填充纯文本，highlight.js 负责高亮与行号 -->
 <script type="text/plain" id="solutionSource"></script>
 <script src="/problem/highlight.js"></script>
@@ -227,39 +354,74 @@
 <script>
   // ===== 列表：从接口加载 =====
   var ALL_PROBLEMS = [];
+  var SORT_ASC = false;  // 默认倒序（题号从大到小）
+
+  function renderProblemList() {
+    var esc = window.LiYangEscape || function (s) { return String(s == null ? "" : s); };
+    var html = "";
+    var L = window.LiYangLocal;
+    ALL_PROBLEMS.forEach(function (p) {
+      var tags = (p.tags || []).map(function (t) {
+        return ' <span class="ptag">' + esc(t) + '</span>';
+      }).join("");
+      var marks = "";
+      if (L && L.isFavorite("problem", p.id)) {
+        marks += '<i class="fa-solid fa-star list-mark fav-mark" title="已收藏" aria-label="已收藏"></i>';
+      }
+      if (L && L.isWrong(p.id)) {
+        marks += '<i class="fa-solid fa-circle list-mark wrong-mark" title="错题" aria-label="错题"></i>';
+      }
+      html += '<a href="/problem/' + encodeURIComponent(p.id) + '">'
+        + '<span class="pid">' + esc(p.id) + '</span>'
+        + '<span class="pname">' + esc(p.name) + tags + '</span>'
+        + marks
+        + '</a>';
+    });
+    document.getElementById("problemList").insertAdjacentHTML("afterbegin", html);
+    filterProblems();
+  }
+
+  function sortByNumber(asc) {
+    ALL_PROBLEMS.sort(function (a, b) {
+      var na = parseInt(a.id, 10), nb = parseInt(b.id, 10);
+      if (isNaN(na)) na = 0;
+      if (isNaN(nb)) nb = 0;
+      return asc ? na - nb : nb - na;
+    });
+  }
 
   function loadProblems() {
     fetch("/api/problems")
       .then(function (r) { return r.json(); })
       .then(function (data) {
         ALL_PROBLEMS = data.items || [];
-        var esc = window.LiYangEscape || function (s) { return String(s == null ? "" : s); };
-        var html = "";
-        var L = window.LiYangLocal;
-        ALL_PROBLEMS.forEach(function (p) {
-          var tags = (p.tags || []).map(function (t) {
-            return ' <span class="ptag">' + esc(t) + '</span>';
-          }).join("");
-          var marks = "";
-          if (L && L.isFavorite("problem", p.id)) {
-            marks += '<i class="fa-solid fa-star list-mark fav-mark" title="已收藏" aria-label="已收藏"></i>';
-          }
-          if (L && L.isWrong(p.id)) {
-            marks += '<i class="fa-solid fa-circle list-mark wrong-mark" title="错题" aria-label="错题"></i>';
-          }
-          html += '<a href="/problem/' + encodeURIComponent(p.id) + '">'
-            + '<span class="pid">' + esc(p.id) + '</span>'
-            + '<span class="pname">' + esc(p.name) + tags + '</span>'
-            + marks
-            + '</a>';
-        });
-        document.getElementById("problemList").insertAdjacentHTML("afterbegin", html);
-        filterProblems();
+        sortByNumber(SORT_ASC);
+        renderProblemList();
       })
       .catch(function () {
         document.getElementById("noResult").textContent = "问题加载失败，请刷新重试";
         document.getElementById("noResult").style.display = "block";
       });
+  }
+
+  // 排序按钮：清空列表 → 重新排序 → 重新渲染
+  var sortBtn = document.getElementById("sortBtn");
+  if (sortBtn) {
+    sortBtn.addEventListener("click", function () {
+      SORT_ASC = !SORT_ASC;
+      sortByNumber(SORT_ASC);
+      var list = document.getElementById("problemList");
+      var rows = list.querySelectorAll("a");
+      for (var i = 0; i < rows.length; i++) rows[i].remove();
+      renderProblemList();
+      var span = sortBtn.querySelector("span");
+      var icon = sortBtn.querySelector("i");
+      if (span) span.textContent = SORT_ASC ? "正序" : "倒序";
+      if (icon) icon.className = SORT_ASC
+        ? "fa-solid fa-arrow-down-wide-short"
+        : "fa-solid fa-arrow-up-wide-short";
+      sortBtn.title = SORT_ASC ? "当前正序，点击切换倒序" : "当前倒序，点击切换正序";
+    });
   }
 
   // 收藏/错题状态变化时刷新列表图标（无需重新请求接口）
@@ -509,6 +671,72 @@
     });
   }
 
+  // ===== 题目笔记：悬浮按钮，点击展开输入，防抖自动保存到本地 =====
+  var noteWidget = document.getElementById("noteWidget");
+  var noteToggle = document.getElementById("noteToggle");
+  var notePanel = document.getElementById("notePanel");
+  var noteInput = document.getElementById("noteInput");
+  var noteStatus = document.getElementById("noteStatus");
+  var noteClear = document.getElementById("noteClear");
+  var noteTimer = null;
+
+  function showNoteStatus(msg) {
+    if (!noteStatus) return;
+    noteStatus.textContent = msg;
+    noteStatus.hidden = false;
+    clearTimeout(showNoteStatus.timer);
+    showNoteStatus.timer = setTimeout(function () { noteStatus.hidden = true; }, 2500);
+  }
+
+  function updateNoteButton() {
+    if (!noteToggle || !CURRENT_PROBLEM || !window.LiYangLocal) return;
+    var has = window.LiYangLocal.hasNote(CURRENT_PROBLEM.id);
+    noteToggle.classList.toggle("has-note", has);
+    var span = noteToggle.querySelector("span");
+    if (span) span.textContent = has ? "查看此题的笔记" : "记录此题的笔记";
+  }
+
+  if (noteToggle) {
+    noteToggle.addEventListener("click", function (e) {
+      e.stopPropagation();
+      var willOpen = notePanel.hidden;
+      notePanel.hidden = !willOpen;
+      noteToggle.setAttribute("aria-expanded", willOpen ? "true" : "false");
+      if (willOpen && noteInput) noteInput.focus();
+    });
+  }
+  // 点击面板外关闭
+  document.addEventListener("click", function (e) {
+    if (!notePanel || notePanel.hidden) return;
+    if (e.target.closest("#noteWidget")) return;
+    notePanel.hidden = true;
+    if (noteToggle) noteToggle.setAttribute("aria-expanded", "false");
+  });
+
+  if (noteInput) {
+    noteInput.addEventListener("input", function () {
+      if (!CURRENT_PROBLEM || !window.LiYangLocal) return;
+      clearTimeout(noteTimer);
+      noteTimer = setTimeout(function () {
+        window.LiYangLocal.saveNote(CURRENT_PROBLEM.id, noteInput.value);
+        updateNoteButton();
+        showNoteStatus("已自动保存");
+      }, 400);
+    });
+  }
+
+  if (noteClear) {
+    noteClear.addEventListener("click", function () {
+      if (!CURRENT_PROBLEM || !window.LiYangLocal) return;
+      if (noteInput.value && !confirm("确定清空这道题的笔记吗？")) return;
+      clearTimeout(noteTimer);
+      window.LiYangLocal.saveNote(CURRENT_PROBLEM.id, "");
+      noteInput.value = "";
+      updateNoteButton();
+      showNoteStatus("已清空");
+    });
+  }
+
   function showError(msg) {
     document.getElementById("problemCard").hidden = true;
     document.getElementById("submitNotice").hidden = true;
@@ -529,6 +757,8 @@
       window.LiYangLocal.addRecent("problem", p.id, p.name);
       updateFavButton();
       updateWrongButton();
+      if (noteInput) noteInput.value = window.LiYangLocal.getNote(p.id);
+      updateNoteButton();
     }
 
     if (p.tags && p.tags.length) {
@@ -581,6 +811,7 @@
   if (PID) {
     document.getElementById("listView").hidden = true;
     document.getElementById("detailView").hidden = false;
+    if (noteWidget) noteWidget.hidden = false;
 
     fetch("/api/problem?id=" + encodeURIComponent(PID))
       .then(function (r) {
