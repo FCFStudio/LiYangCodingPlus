@@ -73,6 +73,8 @@
     align-items: flex-end;
     gap: 12px;
   }
+  /* hidden 属性必须显式覆盖 flex，否则列表页仍会显示悬浮按钮 */
+  .fab-stack[hidden] { display: none; }
 
   /* 标签/笔记按钮共用：默认圆形图标，悬浮展开文字，点击打开面板 */
   .fab-btn {
