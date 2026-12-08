@@ -709,6 +709,19 @@
     }
   });
 
+  // 手机端缩短搜索框提示文案，避免中间文字被挤压
+  (function () {
+    var input = document.getElementById("searchInput");
+    if (!input) return;
+    var full = input.getAttribute("placeholder");
+    function update() {
+      input.setAttribute("placeholder", window.innerWidth <= 640
+        ? "题号 / 题名 / 标签" : full);
+    }
+    update();
+    window.addEventListener("resize", update);
+  })();
+
   // 按 / 聚焦搜索框（输入框内、带修饰键或详情页隐藏时不触发）
   document.addEventListener("keydown", function (e) {
     if (e.key !== "/" || e.ctrlKey || e.metaKey || e.altKey) return;

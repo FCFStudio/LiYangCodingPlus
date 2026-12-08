@@ -720,6 +720,20 @@
   }
   .search-box input[type="text"]:focus { border-color: var(--primary); }
 
+  /* 手机端搜索框：缩小中间文字与内边距，避免被「搜索范围」挤占 */
+  @media (max-width: 640px) {
+    .search-box input[type="text"] {
+      padding: 8px 10px;
+      font-size: 12px;
+    }
+    .search-box .ms-btn {
+      padding: 0 8px;
+      font-size: 12px !important;
+      gap: 4px;
+    }
+    .search-box .ms-btn .caret { width: 9px; height: 9px; }
+  }
+
   .search-box .ms {
     position: relative;
     display: flex;
@@ -943,9 +957,11 @@
     .main { padding: 24px 16px; }
 
     /* 卡片：统一缩小内边距与标题（!important 覆盖页面内联 style） */
-    .err-card, .status-card, .user-card, .notice-card,
+    .err-card, .status-card, .user-card,
     .about-card, .lesson-card, .problem-card,
     .detail-error { padding: 20px !important; }
+    /* notice-card 的 header/body 自带 padding，不再叠加，避免手机端框过大 */
+    .notice-card { padding: 0 !important; }
     .err-card { padding: 28px 20px !important; }
     .err-code { font-size: 48px; }
     .about-card h1, .lesson-card h1, .problem-card h1 { font-size: 22px; }
