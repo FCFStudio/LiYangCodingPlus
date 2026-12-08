@@ -24,6 +24,10 @@
     --tag-info-text: #1d4ed8;
     --tag-success-bg: #dcfce7;
     --tag-success-text: #15803d;
+    /* Markdown 代码块（亮色：VSCode Light+） */
+    --md-code-bg: #ffffff;
+    --md-code-text: #1e1e1e;
+    --md-code-border: #e5e5e5;
   }
 
   :root[data-theme="dark"] {
@@ -50,6 +54,10 @@
     --tag-info-text: #9cdcfe;
     --tag-success-bg: #233d32;
     --tag-success-text: #85d995;
+    /* Markdown 代码块（夜间：中性深灰 VSCode Dark+） */
+    --md-code-bg: #1e1e1e;
+    --md-code-text: #d4d4d4;
+    --md-code-border: #3e3e42;
   }
 
   :root[data-theme="deep"] {
@@ -76,6 +84,10 @@
     --tag-info-text: #89b4fa;
     --tag-success-bg: #2a4234;
     --tag-success-text: #a6e3a1;
+    /* Markdown 代码块（深色：深蓝灰 Catppuccin） */
+    --md-code-bg: #24242f;
+    --md-code-text: #cdd6f4;
+    --md-code-border: #45475a;
   }
 
   html.theme-transition,
@@ -108,8 +120,9 @@
     font-size: 13px;
   }
   .md-body pre {
-    background: #27272a;
-    color: #e4e4e7;
+    background: var(--md-code-bg);
+    color: var(--md-code-text);
+    border: 1px solid var(--md-code-border);
     padding: 14px;
     border-radius: 6px;
     overflow-x: auto;

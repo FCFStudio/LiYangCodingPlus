@@ -42,8 +42,24 @@ function renderMD(text) {
   // 被后面的 Markdown 预处理破坏或误判成 HTML 标签。
   var formulas = [];
   var t = extractFormulas(raw, formulas);
-  // 已包含 HTML 标签 → 按旧内容处理，先做白名单清洗（公式仍单独还原）
-  if (/<[a-z][^>]*>/i.test(t)) return restoreFormulas(sanitizeHTML(t), formulas);
+  // 已包含 HTML 标签 → 按旧内容处理；但仍解析 ``` 代码块（先抽成占位符，
+  // 清洗 HTML 后再还原成 <pre><code>，避免代码块被当普通文本显示）
+  if (/<[a-z][^>]*>/i.test(t)) {
+    var blocks = [];
+    var withTokens = t.replace(/```([a-zA-Z0-9_-]*)\n?([\s\S]*?)```/g, function (m, lang, code) {
+      var i = blocks.length;
+      blocks.push({ lang: lang, code: code });
+      return "MDBLOCKTOKEN" + i + "END";
+    });
+    var html = restoreFormulas(sanitizeHTML(withTokens), formulas);
+    html = html.replace(/MDBLOCKTOKEN(\d+)END/g, function (_, n) {
+      var b = blocks[Number(n)];
+      if (!b) return "";
+      var cls = b.lang ? ' class="language-' + b.lang.replace(/[^a-zA-Z0-9_-]/g, "") + '"' : "";
+      return "<pre><code" + cls + ">" + escapeFormulaText(b.code) + "</code></pre>";
+    });
+    return html;
+  }
   // 乘法星号保护：紧跟在数字/小数点后面的 * 是数学符号不是 Markdown 标记，
   // 转成 HTML 实体，防止被误解析成斜体（如 1*2*3*...*n、**1*2*3*...*n**）
   t = t.replace(/([\d.])\*(?=[\d.a-z])/gi, "$1&#42;");
