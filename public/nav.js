@@ -559,4 +559,24 @@
     ripple.addEventListener("animationend", cleanup);
     setTimeout(cleanup, 600);
   });
+
+  // ===== 站点访问埋点：每次页面加载记录一次 PV（排除管理页/错误页） =====
+  (function () {
+    try {
+      var p = window.location.pathname;
+      if (p.indexOf("/admin/") === 0 || p.indexOf("/Error/") === 0) return;
+      if (/\.(js|css|png|jpg|jpeg|gif|svg|ico|map|json|txt)$/i.test(p)) return;
+      var body = JSON.stringify({ path: p });
+      if (navigator.sendBeacon) {
+        navigator.sendBeacon("/api/track", new Blob([body], { type: "application/json" }));
+      } else {
+        fetch("/api/track", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: body,
+          keepalive: true
+        }).catch(function () {});
+      }
+    } catch (e) {}
+  })();
 })();

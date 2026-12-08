@@ -59,11 +59,21 @@
     margin-bottom: 14px;
   }
 
-  /* 欢迎区：大标题 + 开放天数副标题 */
+  /* 欢迎区：大标题 + 开放天数/访问量副标题 */
   .hero {
     text-align: left;
     margin: 0;
     min-width: 0;
+  }
+
+  /* 访问量副标题：与开放天数同款数字样式，横排展示 */
+  .hero .traffic-sub {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 20px;
+    margin-top: 4px;
+    font-size: 14px;
+    color: var(--text-light);
   }
 
   .hero h1 {
@@ -270,6 +280,10 @@
     <section class="hero">
       <h1>欢迎来到励洋辅助站</h1>
       <p class="od-sub">励洋辅助站已经建立<span class="od-num" id="odNum">0</span>天！</p>
+      <p class="traffic-sub">
+        <span>近七天访问量<span class="od-num" id="trafficWeek">0</span>次</span>
+        <span>本月访问量<span class="od-num" id="trafficMonth">0</span>次</span>
+      </p>
     </section>
 
     <div class="fortune-widget">
@@ -312,30 +326,41 @@
 </main>
 
 <script>
-  // 开放天数：从开站日期起算（跨天自动 +1），打开页面时数字快速滚动到目标值
+  // 数字滚动动画：开放天数 / 访问量共用
+  function rollNumber(el, to, duration) {
+    if (!el) return;
+    duration = duration || 1500;
+    var from = parseInt(el.textContent, 10) || 0;
+    var start = null;
+    function step(ts) {
+      if (!start) start = ts;
+      var p = Math.min((ts - start) / duration, 1);
+      var eased = 1 - Math.pow(1 - p, 3);  // easeOutCubic
+      el.textContent = Math.round(from + (to - from) * eased);
+      if (p < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+
+  // 开放天数：从开站日期起算（跨天自动 +1）
   (function () {
     var START_DATE = new Date("2026-11-06T00:00:00");  // 开站日期，改这里即可
     var now = new Date();
-    var days = Math.floor((now - START_DATE) / 86400000) + 1;  // 开站当天算第 1 天
+    var days = Math.floor((now - START_DATE) / 86400000) + 1;
     if (days < 1) days = 1;
+    rollNumber(document.getElementById("odNum"), days, 1500);
+  })();
 
-    var el = document.getElementById("odNum");
-    var DURATION = 1500;  // 滚动动画时长（毫秒）
-
-    function animate(from, to) {
-      var start = null;
-      function step(ts) {
-        if (!start) start = ts;
-        var p = Math.min((ts - start) / DURATION, 1);
-        // easeOutCubic：先快后慢
-        var eased = 1 - Math.pow(1 - p, 3);
-        el.textContent = Math.round(from + (to - from) * eased);
-        if (p < 1) requestAnimationFrame(step);
-      }
-      requestAnimationFrame(step);
-    }
-
-    animate(0, days);
+  // 访问量：从 /api/traffic 读取，数字滚动显示
+  (function () {
+    fetch("/api/traffic")
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (data) {
+        if (!data) return;
+        rollNumber(document.getElementById("trafficWeek"), Number(data.week) || 0, 1200);
+        rollNumber(document.getElementById("trafficMonth"), Number(data.month) || 0, 1200);
+      })
+      .catch(function () {});
   })();
 
   // 今日人品：按自然日存入 Cookie，第二天自动失效

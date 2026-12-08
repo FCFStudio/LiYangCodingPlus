@@ -67,6 +67,16 @@ CREATE TABLE IF NOT EXISTS site_meta (
     value TEXT
 );
 
+-- 站点访问记录：每次页面访问写一行，用于统计近七天/本月访问量
+-- visit_date 存 YYYY-MM-DD（本地时间），由 middleware 写入
+CREATE TABLE IF NOT EXISTS site_visits (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    visit_date TEXT NOT NULL,
+    path       TEXT DEFAULT '',
+    created_at TEXT DEFAULT (datetime('now', 'localtime'))
+);
+
+CREATE INDEX IF NOT EXISTS idx_site_visits_date ON site_visits (visit_date);
 CREATE INDEX IF NOT EXISTS idx_problem_tags_pid ON problem_tags (problem_id);
 CREATE INDEX IF NOT EXISTS idx_problem_samples_pid ON problem_samples (problem_id);
 CREATE INDEX IF NOT EXISTS idx_lesson_files_lid ON lesson_files (lesson_id);
