@@ -33,6 +33,15 @@
     vertical-align: 1px;
   }
 
+  /* 本地标签：与服务器标签用不同底色区分 */
+  .ptag.local-tag,
+  .tag-item.local-tag {
+    border-color: var(--primary);
+    background: var(--primary-light);
+    color: var(--primary-dark);
+  }
+  .ptag.local-tag::before { content: "◈ "; }
+
   /* 列表右侧状态图标：收藏 / 错题 */
   .problem-list .list-mark {
     flex: 0 0 auto;
@@ -53,12 +62,20 @@
     background: rgba(241, 76, 76, 0.15);
   }
 
-  /* 题目笔记：悬浮在页面右下部分（非右下角、非居中） */
-  .note-fab {
+  /* 悬浮工具按钮组：页面右下部分（非右下角、非居中） */
+  .fab-stack {
     position: fixed;
     right: 32px;
     bottom: 18%;
     z-index: 90;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 12px;
+  }
+
+  /* 标签/笔记按钮共用：默认圆形图标，悬浮展开文字，点击打开面板 */
+  .fab-btn {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -76,32 +93,32 @@
     overflow: hidden;
     transition: width 0.2s, border-radius 0.2s, background 0.15s, border-color 0.15s;
   }
-  .note-fab span {
+  .fab-btn span {
     max-width: 0;
     opacity: 0;
     font-size: 13px;
     font-weight: bold;
     transition: max-width 0.2s, opacity 0.2s, margin 0.2s;
   }
-  /* 鼠标悬浮才展开文字，再点一下打开输入面板 */
-  .note-fab:hover {
+  .fab-btn:hover {
     width: auto;
     padding: 0 14px;
     border-radius: 22px;
     background: var(--primary-light);
     border-color: var(--primary);
   }
-  .note-fab:hover span {
+  .fab-btn:hover span {
     max-width: 120px;
     opacity: 1;
     margin-left: 8px;
   }
-  .note-fab.has-note { border-color: var(--primary); color: var(--primary-dark); }
+  .fab-btn.has-data { border-color: var(--primary); color: var(--primary-dark); }
 
-  .note-panel {
+  /* 悬浮面板：统一出现在按钮组左侧 */
+  .fab-panel {
     position: fixed;
-    right: 32px;
-    bottom: calc(18% + 52px);
+    right: 88px;
+    bottom: 18%;
     z-index: 91;
     width: 320px;
     max-width: calc(100vw - 32px);
@@ -111,7 +128,8 @@
     background: var(--surface);
     box-shadow: 0 8px 28px rgba(0, 0, 0, 0.2);
   }
-  .note-panel[hidden] { display: none; }
+  .fab-panel[hidden] { display: none; }
+
   .note-status {
     display: block;
     min-height: 16px;
@@ -120,7 +138,7 @@
     color: var(--success);
   }
   .note-status[hidden] { display: none; }
-  .note-panel textarea {
+  .fab-panel textarea {
     display: block;
     width: 100%;
     min-height: 130px;
@@ -136,7 +154,7 @@
     outline: none;
     transition: border-color 0.15s;
   }
-  .note-panel textarea:focus { border-color: var(--primary); }
+  .fab-panel textarea:focus { border-color: var(--primary); }
   .note-actions {
     display: flex;
     align-items: center;
@@ -146,6 +164,56 @@
   }
   .note-hint { font-size: 11px; color: var(--text-light); }
   .note-actions .fav-btn { padding: 6px 10px; font-size: 12px; }
+
+  /* 本地标签面板 */
+  .tag-input-row { display: flex; gap: 8px; }
+  .tag-input-row input {
+    flex: 1;
+    min-width: 0;
+    padding: 8px 10px;
+    border: 1px solid var(--border-strong);
+    border-radius: 4px;
+    background: var(--surface-soft);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 13px;
+    outline: none;
+  }
+  .tag-input-row input:focus { border-color: var(--primary); }
+  .tag-input-row .fav-btn { padding: 8px 12px; font-size: 12px; white-space: nowrap; }
+  .tag-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 10px;
+    min-height: 24px;
+  }
+  .tag-list:empty::after {
+    content: "暂无本地标签";
+    font-size: 12px;
+    color: var(--text-light);
+  }
+  .tag-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 8px;
+    border: 1px solid var(--border-strong);
+    border-radius: 12px;
+    background: var(--primary-light);
+    color: var(--primary-dark);
+    font-size: 12px;
+  }
+  .tag-pill .tag-remove {
+    border: none;
+    background: transparent;
+    color: inherit;
+    font-size: 12px;
+    line-height: 1;
+    cursor: pointer;
+    padding: 0 2px;
+  }
+  .tag-pill .tag-remove:hover { color: var(--danger); }
 
   /* 列表正序/倒序按钮：右上角，独立于搜索框 */
   .list-sort-btn {
@@ -157,8 +225,8 @@
   #listView { position: relative; }
 
   @media (max-width: 640px) {
-    .note-fab { right: 16px; bottom: 16%; }
-    .note-panel { right: 16px; bottom: calc(16% + 52px); }
+    .fab-stack { right: 16px; bottom: 16%; }
+    .fab-panel { right: 72px; bottom: 16%; }
     .list-sort-btn { top: 16px; right: 16px; }
   }
 </style>
@@ -271,18 +339,40 @@
   </div>
 </main>
 
-<!-- 题目笔记悬浮组件：仅详情页显示 -->
-<div id="noteWidget" hidden>
-  <button class="note-fab" id="noteToggle" type="button" aria-expanded="false" aria-controls="notePanel">
-    <i class="fa-regular fa-note-sticky" aria-hidden="true"></i><span>记录此题的笔记</span>
-  </button>
-  <div class="note-panel" id="notePanel" hidden>
-    <span class="note-status" id="noteStatus" hidden></span>
-    <textarea id="noteInput" placeholder="在这里记录这道题的思路、易错点、题解要点……输入内容会自动保存到本地浏览器。" aria-label="题目笔记"></textarea>
-    <div class="note-actions">
-      <span class="note-hint">仅保存在当前浏览器，自动保存</span>
-      <button class="fav-btn" id="noteClear" type="button" title="清空本题笔记">清空笔记</button>
-    </div>
+<!-- 悬浮工具组件：仅详情页显示（标签在笔记上方） -->
+<div id="fabStack" class="fab-stack" hidden>
+  <div id="tagWrap">
+    <button class="fab-btn" id="tagToggle" type="button" aria-expanded="false" aria-controls="tagPanel">
+      <i class="fa-solid fa-tags" aria-hidden="true"></i><span>本地标签</span>
+    </button>
+  </div>
+  <div id="noteWrap">
+    <button class="fab-btn" id="noteToggle" type="button" aria-expanded="false" aria-controls="notePanel">
+      <i class="fa-regular fa-note-sticky" aria-hidden="true"></i><span>记录此题的笔记</span>
+    </button>
+  </div>
+</div>
+
+<!-- 标签面板 -->
+<div class="fab-panel" id="tagPanel" hidden>
+  <span class="note-status" id="tagStatus" hidden></span>
+  <div class="tag-input-row">
+    <input type="text" id="tagInput" placeholder="输入标签后回车或点添加" maxlength="20" aria-label="新标签">
+    <button class="fav-btn" id="tagAdd" type="button">添加</button>
+  </div>
+  <div class="tag-list" id="tagList"></div>
+  <div class="note-actions">
+    <span class="note-hint">仅保存在当前浏览器</span>
+  </div>
+</div>
+
+<!-- 笔记面板 -->
+<div class="fab-panel" id="notePanel" hidden>
+  <span class="note-status" id="noteStatus" hidden></span>
+  <textarea id="noteInput" placeholder="在这里记录这道题的思路、易错点、题解要点……输入内容会自动保存到本地浏览器。" aria-label="题目笔记"></textarea>
+  <div class="note-actions">
+    <span class="note-hint">仅保存在当前浏览器，自动保存</span>
+    <button class="fav-btn" id="noteClear" type="button" title="清空本题笔记">清空笔记</button>
   </div>
 </div>
 
@@ -364,6 +454,12 @@
       var tags = (p.tags || []).map(function (t) {
         return ' <span class="ptag">' + esc(t) + '</span>';
       }).join("");
+      if (L) {
+        var localTags = L.getTags(p.id);
+        tags += localTags.map(function (t) {
+          return ' <span class="ptag local-tag" title="本地标签">' + esc(t) + '</span>';
+        }).join("");
+      }
       var marks = "";
       if (L && L.isFavorite("problem", p.id)) {
         marks += '<i class="fa-solid fa-star list-mark fav-mark" title="已收藏" aria-label="已收藏"></i>';
@@ -424,16 +520,19 @@
     });
   }
 
-  // 收藏/错题状态变化时刷新列表图标（无需重新请求接口）
+  // 收藏/错题/本地标签状态变化时刷新列表（无需重新请求接口）
   function refreshListMarks() {
     var L = window.LiYangLocal;
     if (!L) return;
+    var esc = window.LiYangEscape || function (s) { return String(s == null ? "" : s); };
     var rows = document.querySelectorAll("#problemList a");
     for (var i = 0; i < rows.length; i++) {
       var row = rows[i];
       var pidEl = row.querySelector(".pid");
       if (!pidEl) continue;
       var id = pidEl.textContent;
+
+      // 刷新右侧状态图标
       var old = row.querySelectorAll(".list-mark");
       for (var j = 0; j < old.length; j++) old[j].remove();
       var marks = "";
@@ -444,6 +543,16 @@
         marks += '<i class="fa-solid fa-circle list-mark wrong-mark" title="错题" aria-label="错题"></i>';
       }
       if (marks) row.insertAdjacentHTML("beforeend", marks);
+
+      // 刷新本地标签（移除旧的，追加新的到题名后）
+      var nameEl = row.querySelector(".pname");
+      if (!nameEl) continue;
+      var oldTags = nameEl.querySelectorAll(".local-tag");
+      for (var k = 0; k < oldTags.length; k++) oldTags[k].remove();
+      var tagHtml = L.getTags(id).map(function (t) {
+        return ' <span class="ptag local-tag" title="本地标签">' + esc(t) + '</span>';
+      }).join("");
+      if (tagHtml) nameEl.insertAdjacentHTML("beforeend", tagHtml);
     }
   }
   if (window.LiYangLocal) {
@@ -671,8 +780,8 @@
     });
   }
 
-  // ===== 题目笔记：悬浮按钮，点击展开输入，防抖自动保存到本地 =====
-  var noteWidget = document.getElementById("noteWidget");
+  // ===== 悬浮工具：本地标签 + 题目笔记 =====
+  var fabStack = document.getElementById("fabStack");
   var noteToggle = document.getElementById("noteToggle");
   var notePanel = document.getElementById("notePanel");
   var noteInput = document.getElementById("noteInput");
@@ -680,37 +789,55 @@
   var noteClear = document.getElementById("noteClear");
   var noteTimer = null;
 
-  function showNoteStatus(msg) {
-    if (!noteStatus) return;
-    noteStatus.textContent = msg;
-    noteStatus.hidden = false;
-    clearTimeout(showNoteStatus.timer);
-    showNoteStatus.timer = setTimeout(function () { noteStatus.hidden = true; }, 2500);
+  var tagToggle = document.getElementById("tagToggle");
+  var tagPanel = document.getElementById("tagPanel");
+  var tagInput = document.getElementById("tagInput");
+  var tagAdd = document.getElementById("tagAdd");
+  var tagList = document.getElementById("tagList");
+  var tagStatus = document.getElementById("tagStatus");
+
+  function showStatus(el, msg) {
+    if (!el) return;
+    el.textContent = msg;
+    el.hidden = false;
+    clearTimeout(el._timer);
+    el._timer = setTimeout(function () { el.hidden = true; }, 2500);
   }
 
+  // 通用面板开关：同一时间只开一个
+  function togglePanel(btn, panel, otherBtn, otherPanel, onOpen) {
+    if (!btn || !panel) return;
+    btn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      var willOpen = panel.hidden;
+      if (otherPanel) otherPanel.hidden = true;
+      if (otherBtn) otherBtn.setAttribute("aria-expanded", "false");
+      panel.hidden = !willOpen;
+      btn.setAttribute("aria-expanded", willOpen ? "true" : "false");
+      if (willOpen && onOpen) onOpen();
+    });
+  }
+
+  // 点击面板/按钮外关闭全部
+  document.addEventListener("click", function (e) {
+    if (e.target.closest("#fabStack") || e.target.closest(".fab-panel")) return;
+    if (notePanel) notePanel.hidden = true;
+    if (tagPanel) tagPanel.hidden = true;
+    if (noteToggle) noteToggle.setAttribute("aria-expanded", "false");
+    if (tagToggle) tagToggle.setAttribute("aria-expanded", "false");
+  });
+
+  // ---------- 题目笔记 ----------
   function updateNoteButton() {
     if (!noteToggle || !CURRENT_PROBLEM || !window.LiYangLocal) return;
     var has = window.LiYangLocal.hasNote(CURRENT_PROBLEM.id);
-    noteToggle.classList.toggle("has-note", has);
+    noteToggle.classList.toggle("has-data", has);
     var span = noteToggle.querySelector("span");
     if (span) span.textContent = has ? "查看此题的笔记" : "记录此题的笔记";
   }
 
-  if (noteToggle) {
-    noteToggle.addEventListener("click", function (e) {
-      e.stopPropagation();
-      var willOpen = notePanel.hidden;
-      notePanel.hidden = !willOpen;
-      noteToggle.setAttribute("aria-expanded", willOpen ? "true" : "false");
-      if (willOpen && noteInput) noteInput.focus();
-    });
-  }
-  // 点击面板外关闭
-  document.addEventListener("click", function (e) {
-    if (!notePanel || notePanel.hidden) return;
-    if (e.target.closest("#noteWidget")) return;
-    notePanel.hidden = true;
-    if (noteToggle) noteToggle.setAttribute("aria-expanded", "false");
+  togglePanel(noteToggle, notePanel, tagToggle, tagPanel, function () {
+    if (noteInput) noteInput.focus();
   });
 
   if (noteInput) {
@@ -720,7 +847,7 @@
       noteTimer = setTimeout(function () {
         window.LiYangLocal.saveNote(CURRENT_PROBLEM.id, noteInput.value);
         updateNoteButton();
-        showNoteStatus("已自动保存");
+        showStatus(noteStatus, "已自动保存");
       }, 400);
     });
   }
@@ -733,9 +860,81 @@
       window.LiYangLocal.saveNote(CURRENT_PROBLEM.id, "");
       noteInput.value = "";
       updateNoteButton();
-      showNoteStatus("已清空");
+      showStatus(noteStatus, "已清空");
     });
   }
+
+  // ---------- 本地标签 ----------
+  var CURRENT_TAGS = [];  // 服务器标签，用于详情标签行重绘
+
+  // 详情页标签行：服务器标签 + 本地标签
+  function renderDetailTags() {
+    var wrap = document.getElementById("dTagWrap");
+    if (!wrap) return;
+    var html = '<span class="tags-label">标签：</span>';
+    CURRENT_TAGS.forEach(function (t) {
+      html += '<span class="tag-item">' + esc(t) + '</span>';
+    });
+    if (CURRENT_PROBLEM && window.LiYangLocal) {
+      window.LiYangLocal.getTags(CURRENT_PROBLEM.id).forEach(function (t) {
+        html += '<span class="tag-item local-tag" title="本地标签">' + esc(t) + '</span>';
+      });
+    }
+    wrap.innerHTML = html;
+    wrap.hidden = false;
+  }
+
+  function renderTags() {
+    if (!tagList || !CURRENT_PROBLEM || !window.LiYangLocal) return;
+    var tags = window.LiYangLocal.getTags(CURRENT_PROBLEM.id);
+    tagList.innerHTML = tags.map(function (t) {
+      return '<span class="tag-pill">' + window.LiYangEscape(t)
+        + '<button class="tag-remove" type="button" data-tag="' + window.LiYangEscape(t)
+        + '" title="移除标签" aria-label="移除标签 ' + window.LiYangEscape(t) + '">'
+        + '<i class="fa-solid fa-xmark" aria-hidden="true"></i></button></span>';
+    }).join("");
+    if (tagToggle) tagToggle.classList.toggle("has-data", tags.length > 0);
+    renderDetailTags();
+  }
+
+  function addTag() {
+    if (!tagInput || !CURRENT_PROBLEM || !window.LiYangLocal) return;
+    var value = tagInput.value.trim();
+    if (!value) return;
+    var tags = window.LiYangLocal.getTags(CURRENT_PROBLEM.id);
+    if (tags.indexOf(value) !== -1) {
+      showStatus(tagStatus, "标签已存在");
+      tagInput.value = "";
+      return;
+    }
+    tags.push(value);
+    window.LiYangLocal.saveTags(CURRENT_PROBLEM.id, tags);
+    tagInput.value = "";
+    renderTags();
+    showStatus(tagStatus, "已添加");
+  }
+
+  if (tagAdd) tagAdd.addEventListener("click", addTag);
+  if (tagInput) {
+    tagInput.addEventListener("keydown", function (e) {
+      if (e.key === "Enter") { e.preventDefault(); addTag(); }
+    });
+  }
+  if (tagList) {
+    tagList.addEventListener("click", function (e) {
+      var btn = e.target.closest(".tag-remove");
+      if (!btn || !CURRENT_PROBLEM || !window.LiYangLocal) return;
+      e.stopPropagation();  // 阻止冒泡，避免 renderTags 重建 DOM 后被误判为点击面板外
+      var tag = btn.getAttribute("data-tag");
+      var tags = window.LiYangLocal.getTags(CURRENT_PROBLEM.id).filter(function (t) { return t !== tag; });
+      window.LiYangLocal.saveTags(CURRENT_PROBLEM.id, tags);
+      renderTags();
+      showStatus(tagStatus, "已移除");
+    });
+  }
+  togglePanel(tagToggle, tagPanel, noteToggle, notePanel, function () {
+    if (tagInput) tagInput.focus();
+  });
 
   function showError(msg) {
     document.getElementById("problemCard").hidden = true;
@@ -753,21 +952,16 @@
     document.getElementById("dPname").textContent = p.name;
 
     CURRENT_PROBLEM = { id: p.id, name: p.name };
+    CURRENT_TAGS = p.tags || [];
     if (window.LiYangLocal) {
       window.LiYangLocal.addRecent("problem", p.id, p.name);
       updateFavButton();
       updateWrongButton();
       if (noteInput) noteInput.value = window.LiYangLocal.getNote(p.id);
       updateNoteButton();
+      renderTags();
     }
-
-    if (p.tags && p.tags.length) {
-      var wrap = document.getElementById("dTagWrap");
-      p.tags.forEach(function (t) {
-        wrap.insertAdjacentHTML("beforeend", '<span class="tag-item">' + esc(t) + '</span>');
-      });
-      wrap.hidden = false;
-    }
+    renderDetailTags();
 
     document.getElementById("dDesc").innerHTML = renderMD(p.description);
     document.getElementById("dInput").innerHTML = renderMD(p.inputFormat);
@@ -811,7 +1005,7 @@
   if (PID) {
     document.getElementById("listView").hidden = true;
     document.getElementById("detailView").hidden = false;
-    if (noteWidget) noteWidget.hidden = false;
+    if (fabStack) fabStack.hidden = false;
 
     fetch("/api/problem?id=" + encodeURIComponent(PID))
       .then(function (r) {

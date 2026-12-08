@@ -65,6 +65,7 @@
   var LOCAL_EVENT = "liyang-local-change";
   var LOCAL_WRONG_KEY = "liyang-wrong-problems";  // 错题本（仅问题）
   var LOCAL_NOTE_PREFIX = "liyang-note-problem-"; // 题目笔记（每题一个 key）
+  var LOCAL_TAG_PREFIX = "liyang-tags-problem-";  // 本地标签（每题一个 key）
   var LOCAL_KINDS = {
     problem: { recent: "liyang-recent-problems", fav: "liyang-favorite-problems", prefix: "P", label: "问题" },
     lesson: { recent: "liyang-recent-lessons", fav: "liyang-favorite-lessons", prefix: "L", label: "课程" }
@@ -203,7 +204,22 @@
       } catch (e) {}
       document.dispatchEvent(new CustomEvent(LOCAL_EVENT, { detail: { key: key } }));
     },
-    hasNote: function (id) { return !!this.getNote(id); }
+    hasNote: function (id) { return !!this.getNote(id); },
+
+    // 本地标签（仅问题，每题一个 key，存字符串数组）
+    getTags: function (id) {
+      var key = LOCAL_TAG_PREFIX + String(id);
+      var list = readList(key);
+      return list.filter(function (x) { return typeof x === "string" && x; });
+    },
+    saveTags: function (id, tags) {
+      var key = LOCAL_TAG_PREFIX + String(id);
+      var list = Array.isArray(tags)
+        ? tags.filter(function (x) { return typeof x === "string" && x; })
+        : [];
+      writeList(key, list);
+    },
+    hasTags: function (id) { return this.getTags(id).length > 0; }
   };
 
   // FontAwesome fa-angle-down 图标（内联 SVG，无需引入 FontAwesome 样式文件）
