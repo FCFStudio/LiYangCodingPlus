@@ -560,12 +560,21 @@
     setTimeout(cleanup, 600);
   });
 
-  // ===== 站点访问埋点：每次页面加载记录一次 PV（排除管理页/错误页） =====
+  // ===== 站点访问埋点：一次会话只记一次（排除管理页/错误页） =====
+  // sessionStorage 在同一标签页内跨刷新/跳转保持；关闭标签页后自动清除，
+  // 下次打开算新会话、重新计数。
   (function () {
+    var SESSION_KEY = "liyang-visit-counted";
     try {
+      if (sessionStorage.getItem(SESSION_KEY) === "1") return;
+
       var p = window.location.pathname;
       if (p.indexOf("/admin/") === 0 || p.indexOf("/Error/") === 0) return;
       if (/\.(js|css|png|jpg|jpeg|gif|svg|ico|map|json|txt)$/i.test(p)) return;
+
+      // 先标记再发送，避免同一会话内并发触发重复计数
+      sessionStorage.setItem(SESSION_KEY, "1");
+
       var body = JSON.stringify({ path: p });
       if (navigator.sendBeacon) {
         navigator.sendBeacon("/api/track", new Blob([body], { type: "application/json" }));
