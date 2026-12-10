@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>课程修改 - 励洋辅助站</title>
+<link rel="icon" href="/favicon/favicon.ico">
+<link rel="stylesheet" href="/common.css">
+<link rel="stylesheet" href="/admin/admin.css">
+</head>
+<body>
+
+<div id="siteNav"></div>
+<script src="/nav.js"></script>
+
+<main class="admin-main">
+  <header class="admin-header">
+    <div>
+      <h1>课程修改</h1>
+      <p class="admin-sub">新增、编辑或删除课程。可修改课时名、课程名、状态、标签、简介、正文、课后作业与课堂讲义链接，保存后课程页读取最新数据。</p>
+    </div>
+    <div class="admin-header-actions">
+      <span class="admin-count" id="lessonCount">加载中…</span>
+      <a class="admin-btn" href="/admin/">管理首页</a>
+      <button class="admin-btn" id="logoutBtn" type="button">退出验证</button>
+    </div>
+  </header>
+
+  <div class="admin-grid">
+    <section class="admin-card admin-panel">
+      <div class="panel-head">
+        <h2>课程列表</h2>
+        <button class="admin-btn primary" id="quickCreateBtn" type="button">+ 新建默认课程</button>
+      </div>
+      <div class="admin-list" id="lessonList">
+        <div class="admin-empty">正在加载课程…</div>
+      </div>
+    </section>
+
+    <section class="admin-card admin-panel">
+      <div class="editor-empty" id="editorEmpty">
+        <h2>课程编辑</h2>
+        <p>请先在左侧“新建默认课程”，或点击某门课程的“编辑”。</p>
+      </div>
+      <div id="editorBody" hidden>
+        <h2 id="formTitle">新增课程</h2>
+        <form id="lessonForm" class="admin-form">
+          <div class="field-row">
+            <div class="field">
+              <label for="fId">课程编号 *</label>
+              <input id="fId" name="id" type="text" inputmode="numeric" pattern="[0-9]+" maxlength="40" placeholder="如 1" required>
+              <span class="field-hint">只能输入数字；编辑时也可修改，保存后会同步更新讲义归属</span>
+            </div>
+            <div class="field">
+              <label for="fTitle">课时名 *</label>
+              <input id="fTitle" name="title" type="text" maxlength="200" placeholder="如 第一课" required>
+            </div>
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="fName">课程名 *</label>
+              <input id="fName" name="name" type="text" maxlength="200" placeholder="如 初识C++" required>
+            </div>
+            <div class="field">
+              <label for="fStatus">状态</label>
+              <input id="fStatus" name="status" type="text" maxlength="100" placeholder="如 更新中 / 已完结">
+            </div>
+          </div>
+
+          <div class="field">
+            <label>课程标签</label>
+            <div class="tags-box" id="tagsBox"></div>
+            <button class="admin-btn" id="addTagBtn" type="button" style="margin-top:8px">+ 添加标签</button>
+            <span class="field-hint">最多 30 个，每个不超过 40 字符，不能包含逗号、顿号或竖线</span>
+          </div>
+
+          <div class="field">
+            <label for="fIntro">课程简介</label>
+            <textarea id="fIntro" name="intro" placeholder="可留空，支持 Markdown"></textarea>
+          </div>
+
+          <div class="field">
+            <label for="fContent">课程内容</label>
+            <textarea id="fContent" name="content" placeholder="可留空，支持 Markdown"></textarea>
+          </div>
+
+          <div class="field">
+            <label for="fHomework">课后作业</label>
+            <textarea id="fHomework" name="homework" placeholder="可留空，支持 Markdown"></textarea>
+          </div>
+
+          <div class="field">
+            <label>课堂讲义链接</label>
+            <div class="samples-box" id="handoutsBox"></div>
+            <button class="admin-btn" id="addHandoutBtn" type="button" style="margin-top:8px">+ 添加讲义</button>
+            <span class="field-hint">填写完整 http(s) 地址，或放在 /lesson/files/ 下的本地文件名；最多 30 条</span>
+          </div>
+
+          <div class="form-actions">
+            <button class="admin-btn primary" id="submitBtn" type="submit">新增课程</button>
+            <button class="admin-btn" id="resetBtn" type="button">关闭编辑</button>
+          </div>
+
+          <p class="status-bar" id="formStatus" role="status" aria-live="polite"></p>
+        </form>
+
+        <details class="field-guide">
+          <summary>字段结构说明</summary>
+          <ul>
+            <li><code>id</code>：课程编号（数字），对应课程页地址 <code>/lesson.html?id=1</code>。</li>
+            <li><code>title</code>：课时名；<code>name</code>：课程名；<code>status</code>：状态。</li>
+            <li><code>tags</code>：字符串数组，入库后以英文逗号分隔保存。</li>
+            <li><code>intro</code> / <code>content</code> / <code>homework</code>：Markdown 文本。</li>
+            <li><code>handouts</code>：对象数组，每项为 <code>{ label, url, tip }</code>，按顺序保存。</li>
+          </ul>
+        </details>
+      </div>
+    </section>
+  </div>
+</main>
+
+<div class="admin-modal" id="deleteModal" hidden>
+  <div class="admin-modal-card" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle">
+    <h3 id="deleteModalTitle">确认删除课程</h3>
+    <p id="deleteModalText"></p>
+    <div class="form-actions">
+      <button class="admin-btn danger" id="confirmDeleteBtn" type="button">确认删除</button>
+      <button class="admin-btn" id="cancelDeleteBtn" type="button">取消</button>
+    </div>
+  </div>
+</div>
+
+<script src="/admin/lesson/admin.js"></script>
+</body>
+</html>

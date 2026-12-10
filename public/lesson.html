@@ -51,7 +51,7 @@
 
   <!-- 关键字搜索：输入即过滤；右侧多选下拉控制过滤与回车匹配的范围 -->
   <div class="search-box">
-    <input type="text" id="searchInput" placeholder="输入课时号 / 课程名搜索，Enter 直接跳转" oninput="filterLessons()" autocomplete="off">
+    <input type="text" id="searchInput" placeholder="输入课时号 / 课程名 / 标签搜索，Enter 直接跳转" oninput="filterLessons()" autocomplete="off">
     <div class="ms" id="ms">
       <div role="button" tabindex="0" class="ms-btn" id="msBtn" aria-haspopup="true" aria-expanded="false">
         <span id="msBtnText">搜索范围</span>
@@ -60,6 +60,8 @@
       <div class="ms-panel" id="msPanel">
         <label class="ms-item"><input type="checkbox" data-opt="lidLive" checked> 课时号自动过滤</label>
         <label class="ms-item"><input type="checkbox" data-opt="lidEnter" checked> 课时号回车完全匹配</label>
+        <label class="ms-item"><input type="checkbox" data-opt="tagLive" checked> 标签自动过滤</label>
+        <label class="ms-item"><input type="checkbox" data-opt="tagEnter" checked> 标签回车完全匹配</label>
         <label class="ms-item"><input type="checkbox" data-opt="nameLive" checked> 课程自动过滤</label>
         <label class="ms-item"><input type="checkbox" data-opt="nameEnter" checked> 课程回车完全匹配</label>
       </div>
@@ -81,15 +83,33 @@
       <span id="dStatus"></span>
     </div>
 
+    <div class="lesson-tags" id="dTagWrap" hidden>
+      <span class="tags-label">标签：</span>
+      <!-- 服务器标签与本地标签由 JS 填充 -->
+    </div>
+
     <div class="detail-actions">
       <button class="fav-btn" id="favBtn" type="button" aria-pressed="false" aria-label="收藏该课程" title="收藏">
         <i class="fa-regular fa-star" aria-hidden="true"></i><span>收藏</span>
       </button>
+      <button class="fav-btn unmastered-btn" id="unmasteredBtn" type="button" aria-pressed="false" aria-label="标记未掌握" title="标记未掌握">
+        <i class="fa-regular fa-circle" aria-hidden="true"></i><span>标记未掌握</span>
+      </button>
     </div>
+
+    <section id="secIntro" hidden>
+      <h2>课程简介</h2>
+      <div id="dIntro" class="md-body"></div>
+    </section>
 
     <section id="secContent" hidden>
       <h2>课程内容</h2>
       <div id="dContent" class="md-body"></div>
+    </section>
+
+    <section id="secHomework" hidden>
+      <h2>课后作业</h2>
+      <div id="dHomework" class="md-body"></div>
     </section>
 
     <section id="secFiles" hidden>
@@ -106,26 +126,86 @@
   </div>
 </main>
 
+<!-- 悬浮工具：仅详情页显示（本地标签在笔记上方） -->
+<div id="fabStack" class="fab-stack" hidden>
+  <div id="tagWrap">
+    <button class="fab-btn" id="tagToggle" type="button" aria-expanded="false" aria-controls="tagPanel">
+      <i class="fa-solid fa-tags" aria-hidden="true"></i><span>本地标签</span>
+    </button>
+  </div>
+  <div id="noteWrap">
+    <button class="fab-btn" id="noteToggle" type="button" aria-expanded="false" aria-controls="notePanel">
+      <i class="fa-regular fa-note-sticky" aria-hidden="true"></i><span>记录本课时的笔记</span>
+    </button>
+  </div>
+</div>
+
+<!-- 课程本地标签面板 -->
+<div class="fab-panel" id="tagPanel" hidden>
+  <span class="note-status" id="tagStatus" hidden></span>
+  <div class="tag-input-row">
+    <input type="text" id="tagInput" placeholder="输入标签后回车或点添加" maxlength="20" aria-label="新标签">
+    <button class="fav-btn" id="tagAdd" type="button">添加</button>
+  </div>
+  <div class="tag-list" id="tagList"></div>
+  <div class="note-actions">
+    <span class="note-hint">仅保存在当前浏览器</span>
+  </div>
+</div>
+
+<!-- 课程笔记面板 -->
+<div class="fab-panel" id="notePanel" hidden>
+  <span class="note-status" id="noteStatus" hidden></span>
+  <textarea id="noteInput" placeholder="在这里记录本课时的问题、要点……输入内容会自动保存到本地浏览器。" aria-label="课程笔记"></textarea>
+  <div class="note-actions">
+    <span class="note-hint">仅保存在当前浏览器，自动保存</span>
+    <button class="fav-btn" id="noteClear" type="button" title="清空本课笔记">清空笔记</button>
+  </div>
+</div>
+
 <script>
   // ===== 列表：从接口加载 =====
+  var ALL_LESSONS = [];
+
+  function renderLessonList() {
+    var esc = window.LiYangEscape || function (s) { return String(s == null ? "" : s); };
+    var L = window.LiYangLocal;
+    var html = "";
+    ALL_LESSONS.forEach(function (l) {
+      var tags = (l.tags || []).map(function (t) {
+        return ' <span class="ltag">' + esc(t) + '</span>';
+      }).join("");
+      if (L) {
+        tags += L.getTags(l.id, "lesson").map(function (t) {
+          return ' <span class="ltag local-tag" title="本地标签">' + esc(t) + '</span>';
+        }).join("");
+      }
+      var marks = "";
+      if (L && L.isFavorite("lesson", l.id)) {
+        marks += '<i class="fa-solid fa-star list-mark fav-mark" title="已收藏" aria-label="已收藏"></i>';
+      }
+      if (L && L.isUnmastered("lesson", l.id)) {
+        marks += '<i class="fa-solid fa-circle list-mark unmastered-mark" title="未掌握" aria-label="未掌握"></i>';
+      }
+      html += '<a href="/lesson/' + encodeURIComponent(l.id) + '">'
+        + '<span class="lid">' + esc(l.title) + '</span>'
+        + '<span class="linfo"><span class="lname">' + esc(l.name) + tags + '</span></span>'
+        + marks
+        + '</a>';
+    });
+    var list = document.getElementById("lessonList");
+    var rows = list.querySelectorAll("a");
+    for (var i = 0; i < rows.length; i++) rows[i].remove();
+    list.insertAdjacentHTML("afterbegin", html);
+    filterLessons();
+  }
+
   function loadLessons() {
     fetch("/api/lessons")
       .then(function (r) { return r.json(); })
       .then(function (data) {
-        var items = data.items || [];
-        var esc = window.LiYangEscape || function (s) { return String(s == null ? "" : s); };
-        var html = "";
-        items.forEach(function (l) {
-          var status = l.status ? String(l.status) : "";
-          var done = status.indexOf("完结") !== -1;
-          html += '<a href="/lesson/' + encodeURIComponent(l.id) + '">'
-            + '<span class="lid">' + esc(l.title) + '</span>'
-            + '<span class="linfo"><span class="lname">' + esc(l.name) + '</span></span>'
-            + (status ? '<span class="status ' + (done ? "done" : "") + '">' + esc(status) + '</span>' : '')
-            + '</a>';
-        });
-        document.getElementById("lessonList").insertAdjacentHTML("afterbegin", html);
-        filterLessons();
+        ALL_LESSONS = data.items || [];
+        renderLessonList();
       })
       .catch(function () {
         document.getElementById("noResult").textContent = "课程加载失败，请刷新重试";
@@ -133,13 +213,54 @@
       });
   }
 
-  // 匹配前归一化：全部小写 + 去除空格与制表符（仅用于搜索比较，不影响页面显示）
-  function norm(s) {
-    return s.toLowerCase().replace(/[\s\t]/g, "");
+  // 收藏/未掌握/本地标签变化后，用已加载的数据重绘列表标记（无需重新请求接口）
+  function refreshListOnLocalChange() {
+    if (document.getElementById("listView").hidden) return;
+    renderLessonList();
+  }
+  if (window.LiYangLocal) {
+    document.addEventListener(window.LiYangLocal.eventName, refreshListOnLocalChange);
+    window.addEventListener("storage", refreshListOnLocalChange);
   }
 
-  // ===== 搜索范围选项（默认全选；课程无标签系统，不含标签项） =====
-  var OPT = { lidLive: true, lidEnter: true, nameLive: true, nameEnter: true };
+  // 匹配前归一化：全部小写 + 去除空格与制表符（仅用于搜索比较，不影响页面显示）
+  function norm(s) {
+    return String(s == null ? "" : s).toLowerCase().replace(/[\s\t]/g, "");
+  }
+
+  // 课程名文本（.lname 内含标签 span，这里只取纯文字，避免标签文字干扰课程名匹配）
+  function lnameText(row) {
+    var nodes = row.querySelector(".lname").childNodes;
+    var s = "";
+    for (var i = 0; i < nodes.length; i++) {
+      if (nodes[i].nodeType === 3) s += nodes[i].nodeValue;
+    }
+    return norm(s);
+  }
+
+  // 该行所有标签（服务器标签 + 本地标签）拼成一个可搜索字符串
+  function ltagText(row) {
+    var tags = row.querySelectorAll(".ltag");
+    var s = "";
+    for (var i = 0; i < tags.length; i++) s += " " + tags[i].textContent;
+    return norm(s);
+  }
+
+  // 标签回车完全匹配：任一标签与输入完全相同即命中
+  function ltagExact(row, q) {
+    var tags = row.querySelectorAll(".ltag");
+    for (var i = 0; i < tags.length; i++) {
+      if (norm(tags[i].textContent) === q) return true;
+    }
+    return false;
+  }
+
+  // ===== 搜索范围选项（默认全选） =====
+  var OPT = {
+    lidLive: true, lidEnter: true,
+    tagLive: true, tagEnter: true,
+    nameLive: true, nameEnter: true
+  };
 
   // 按钮文案：全选时显示「搜索范围」，否则显示已选数量
   function updateMsBtn() {
@@ -229,23 +350,24 @@
     window.addEventListener("pageshow", syncFromCheckboxes);
   })();
 
-  // 每输入一个字符即时过滤：按已开启的项（课时号 / 课程名）做归一化包含匹配
+  // 每输入一个字符即时过滤：按已开启的项（课时号 / 课程名 / 标签）做归一化包含匹配
   function filterLessons() {
     var q = norm(document.getElementById("searchInput").value);
-    var anyLive = OPT.lidLive || OPT.nameLive;
+    var anyLive = OPT.lidLive || OPT.nameLive || OPT.tagLive;
     var rows = document.querySelectorAll("#lessonList a");
     var visible = 0;
     rows.forEach(function (row) {
       var match = q === "" || !anyLive;
       if (!match && OPT.lidLive && norm(row.querySelector(".lid").textContent).indexOf(q) !== -1) match = true;
-      if (!match && OPT.nameLive && norm(row.querySelector(".lname").textContent).indexOf(q) !== -1) match = true;
+      if (!match && OPT.nameLive && lnameText(row).indexOf(q) !== -1) match = true;
+      if (!match && OPT.tagLive && ltagText(row).indexOf(q) !== -1) match = true;
       row.style.display = match ? "" : "none";
       if (match) visible++;
     });
     document.getElementById("noResult").style.display = visible === 0 ? "block" : "none";
   }
 
-  // 按 Enter：按已开启的项做完全匹配，命中即跳转（先课时号，后课程名）
+  // 按 Enter：按已开启的项做完全匹配，命中即跳转（先课时号，后课程名，再标签）
   document.getElementById("searchInput").addEventListener("keydown", function (e) {
     if (e.key !== "Enter") return;
     var q = norm(this.value);
@@ -253,13 +375,27 @@
     var rows = document.querySelectorAll("#lessonList a");
     for (var i = 0; i < rows.length; i++) {
       var lidHit = OPT.lidEnter && norm(rows[i].querySelector(".lid").textContent) === q;
-      var nameHit = OPT.nameEnter && norm(rows[i].querySelector(".lname").textContent) === q;
-      if (lidHit || nameHit) {
+      var nameHit = OPT.nameEnter && lnameText(rows[i]) === q;
+      var tagHit = OPT.tagEnter && ltagExact(rows[i], q);
+      if (lidHit || nameHit || tagHit) {
         window.location.href = rows[i].getAttribute("href");
         return;
       }
     }
   });
+
+  // 手机端缩短搜索框提示文案，避免中间文字被挤压
+  (function () {
+    var input = document.getElementById("searchInput");
+    if (!input) return;
+    var full = input.getAttribute("placeholder");
+    function update() {
+      input.setAttribute("placeholder", window.innerWidth <= 640
+        ? "课时号 / 课程名 / 标签" : full);
+    }
+    update();
+    window.addEventListener("resize", update);
+  })();
 
   // 按 / 聚焦搜索框（输入框内、带修饰键或详情页隐藏时不触发）
   document.addEventListener("keydown", function (e) {
@@ -282,6 +418,7 @@
     try { LID = decodeURIComponent(m[1]).replace(/\.html$/i, ""); } catch (e) { LID = ""; }
   }
   var CURRENT_LESSON = null;
+  var CURRENT_TAGS = [];
   var esc = window.LiYangEscape || function (s) { return String(s == null ? "" : s); };
   var safeURL = window.LiYangSafeURL || function (s) { return String(s == null ? "" : s); };
 
@@ -306,6 +443,202 @@
     });
   }
 
+  // 未掌握：不在列表里即默认已掌握，按钮默认未激活
+  function updateUnmasteredButton() {
+    var btn = document.getElementById("unmasteredBtn");
+    if (!btn || !CURRENT_LESSON || !window.LiYangLocal) return;
+    var on = window.LiYangLocal.isUnmastered("lesson", CURRENT_LESSON.id);
+    btn.classList.toggle("active", on);
+    btn.setAttribute("aria-pressed", on ? "true" : "false");
+    btn.setAttribute("aria-label", on ? "取消未掌握标记" : "标记未掌握");
+    btn.title = on ? "已标记为未掌握，点击恢复已掌握" : "标记为未掌握";
+    btn.innerHTML = '<i class="' + (on ? "fa-solid" : "fa-regular") + ' fa-circle" aria-hidden="true"></i><span>'
+      + (on ? "取消未掌握" : "标记未掌握") + '</span>';
+  }
+
+  var unmasteredBtn = document.getElementById("unmasteredBtn");
+  if (unmasteredBtn) {
+    unmasteredBtn.addEventListener("click", function () {
+      if (!CURRENT_LESSON || !window.LiYangLocal) return;
+      window.LiYangLocal.toggleUnmastered("lesson", CURRENT_LESSON.id, CURRENT_LESSON.name);
+      updateUnmasteredButton();
+    });
+  }
+
+  // ===== 悬浮工具：本地标签 + 课程笔记 =====
+  var fabStack = document.getElementById("fabStack");
+  var noteToggle = document.getElementById("noteToggle");
+  var notePanel = document.getElementById("notePanel");
+  var noteInput = document.getElementById("noteInput");
+  var noteStatus = document.getElementById("noteStatus");
+  var noteClear = document.getElementById("noteClear");
+  var noteTimer = null;
+
+  var tagToggle = document.getElementById("tagToggle");
+  var tagPanel = document.getElementById("tagPanel");
+  var tagInput = document.getElementById("tagInput");
+  var tagAdd = document.getElementById("tagAdd");
+  var tagList = document.getElementById("tagList");
+  var tagStatus = document.getElementById("tagStatus");
+
+  function showStatus(el, msg) {
+    if (!el) return;
+    el.textContent = msg;
+    el.hidden = false;
+    clearTimeout(el._timer);
+    el._timer = setTimeout(function () { el.hidden = true; }, 2500);
+  }
+
+  // 通用面板开关：同一时间只开一个
+  function togglePanel(btn, panel, otherBtn, otherPanel, onOpen) {
+    if (!btn || !panel) return;
+    btn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      var willOpen = panel.hidden;
+      if (otherPanel) otherPanel.hidden = true;
+      if (otherBtn) otherBtn.setAttribute("aria-expanded", "false");
+      panel.hidden = !willOpen;
+      btn.setAttribute("aria-expanded", willOpen ? "true" : "false");
+      if (willOpen && onOpen) onOpen();
+    });
+  }
+
+  // 点击面板/按钮外关闭全部
+  document.addEventListener("click", function (e) {
+    if (e.target.closest("#fabStack") || e.target.closest(".fab-panel")) return;
+    if (notePanel) notePanel.hidden = true;
+    if (tagPanel) tagPanel.hidden = true;
+    if (noteToggle) noteToggle.setAttribute("aria-expanded", "false");
+    if (tagToggle) tagToggle.setAttribute("aria-expanded", "false");
+  });
+
+  function updateNoteButton() {
+    if (!noteToggle || !CURRENT_LESSON || !window.LiYangLocal) return;
+    var has = window.LiYangLocal.hasNote(CURRENT_LESSON.id, "lesson");
+    noteToggle.classList.toggle("has-data", has);
+    var span = noteToggle.querySelector("span");
+    if (span) span.textContent = has ? "查看本课时的笔记" : "记录本课时的笔记";
+  }
+
+  togglePanel(noteToggle, notePanel, tagToggle, tagPanel, function () {
+    if (noteInput) noteInput.focus();
+  });
+
+  if (noteInput) {
+    noteInput.addEventListener("input", function () {
+      if (!CURRENT_LESSON || !window.LiYangLocal) return;
+      clearTimeout(noteTimer);
+      noteTimer = setTimeout(function () {
+        window.LiYangLocal.saveNote(CURRENT_LESSON.id, noteInput.value, "lesson");
+        updateNoteButton();
+        showStatus(noteStatus, "已自动保存");
+      }, 400);
+    });
+  }
+
+  if (noteClear) {
+    noteClear.addEventListener("click", function () {
+      if (!CURRENT_LESSON || !window.LiYangLocal) return;
+      if (noteInput.value && !confirm("确定清空这节课的笔记吗？")) return;
+      clearTimeout(noteTimer);
+      window.LiYangLocal.saveNote(CURRENT_LESSON.id, "", "lesson");
+      noteInput.value = "";
+      updateNoteButton();
+      showStatus(noteStatus, "已清空");
+    });
+  }
+
+  // ---------- 课程标签（服务器标签 + 本地标签） ----------
+  function renderDetailTags() {
+    var wrap = document.getElementById("dTagWrap");
+    if (!wrap) return;
+    var tags = CURRENT_TAGS.slice();
+    if (CURRENT_LESSON && window.LiYangLocal) {
+      tags = tags.concat(window.LiYangLocal.getTags(CURRENT_LESSON.id, "lesson"));
+    }
+    if (!tags.length) {
+      wrap.innerHTML = "";
+      wrap.hidden = true;
+      return;
+    }
+    var html = '<span class="tags-label">标签：</span>';
+    CURRENT_TAGS.forEach(function (t) {
+      html += '<span class="tag-item">' + esc(t) + '</span>';
+    });
+    if (CURRENT_LESSON && window.LiYangLocal) {
+      window.LiYangLocal.getTags(CURRENT_LESSON.id, "lesson").forEach(function (t) {
+        html += '<span class="tag-item local-tag" title="本地标签">' + esc(t) + '</span>';
+      });
+    }
+    wrap.innerHTML = html;
+    wrap.hidden = false;
+  }
+
+  function renderTags() {
+    if (!tagList || !CURRENT_LESSON || !window.LiYangLocal) return;
+    var tags = window.LiYangLocal.getTags(CURRENT_LESSON.id, "lesson");
+    tagList.innerHTML = tags.map(function (t) {
+      return '<span class="tag-pill">' + esc(t)
+        + '<button class="tag-remove" type="button" data-tag="' + esc(t)
+        + '" title="移除标签" aria-label="移除标签 ' + esc(t) + '">'
+        + '<i class="fa-solid fa-xmark" aria-hidden="true"></i></button></span>';
+    }).join("");
+    if (tagToggle) tagToggle.classList.toggle("has-data", tags.length > 0);
+    renderDetailTags();
+  }
+
+  function addTag() {
+    if (!tagInput || !CURRENT_LESSON || !window.LiYangLocal) return;
+    var value = tagInput.value.trim();
+    if (!value) return;
+    var tags = window.LiYangLocal.getTags(CURRENT_LESSON.id, "lesson");
+    if (tags.indexOf(value) !== -1) {
+      showStatus(tagStatus, "标签已存在");
+      tagInput.value = "";
+      return;
+    }
+    tags.push(value);
+    window.LiYangLocal.saveTags(CURRENT_LESSON.id, tags, "lesson");
+    tagInput.value = "";
+    renderTags();
+    showStatus(tagStatus, "已添加");
+  }
+
+  if (tagAdd) tagAdd.addEventListener("click", addTag);
+  if (tagInput) {
+    tagInput.addEventListener("keydown", function (e) {
+      if (e.key === "Enter") { e.preventDefault(); addTag(); }
+    });
+  }
+  if (tagList) {
+    tagList.addEventListener("click", function (e) {
+      var btn = e.target.closest(".tag-remove");
+      if (!btn || !CURRENT_LESSON || !window.LiYangLocal) return;
+      e.stopPropagation();  // 阻止冒泡，避免 renderTags 重建 DOM 后被误判为点击面板外
+      var tag = btn.getAttribute("data-tag");
+      var tags = window.LiYangLocal.getTags(CURRENT_LESSON.id, "lesson").filter(function (t) { return t !== tag; });
+      window.LiYangLocal.saveTags(CURRENT_LESSON.id, tags, "lesson");
+      renderTags();
+      showStatus(tagStatus, "已移除");
+    });
+  }
+  togglePanel(tagToggle, tagPanel, noteToggle, notePanel, function () {
+    if (tagInput) tagInput.focus();
+  });
+
+  // 收藏/未掌握/本地标签在其他位置或标签页变化时同步按钮与标签行
+  function syncLocalUI() {
+    if (!CURRENT_LESSON) return;
+    updateFavButton();
+    updateUnmasteredButton();
+    updateNoteButton();
+    renderTags();
+  }
+  if (window.LiYangLocal) {
+    document.addEventListener(window.LiYangLocal.eventName, syncLocalUI);
+    window.addEventListener("storage", syncLocalUI);
+  }
+
   function showError(msg) {
     document.getElementById("lessonCard").hidden = true;
     document.getElementById("detailError").hidden = false;
@@ -322,20 +655,38 @@
     document.getElementById("dLname").textContent = l.name;
 
     CURRENT_LESSON = { id: l.id, name: displayName };
+    CURRENT_TAGS = Array.isArray(l.tags) ? l.tags : [];
     if (window.LiYangLocal) {
       window.LiYangLocal.addRecent("lesson", l.id, displayName);
       updateFavButton();
+      updateUnmasteredButton();
+      if (noteInput) noteInput.value = window.LiYangLocal.getNote(l.id, "lesson");
+      updateNoteButton();
+      renderTags();
     }
+    renderDetailTags();
 
     if (l.status) {
       document.getElementById("dStatus").textContent = "状态：" + l.status;
       document.getElementById("dMeta").hidden = false;
     }
 
+    // 课程简介（Markdown，没填就不显示这一节）
+    if (l.intro && l.intro.trim()) {
+      document.getElementById("dIntro").innerHTML = renderMD(l.intro);
+      document.getElementById("secIntro").hidden = false;
+    }
+
     // 课程正文（Markdown，数据库里没填就不显示这一节）
     if (l.content && l.content.trim()) {
       document.getElementById("dContent").innerHTML = renderMD(l.content);
       document.getElementById("secContent").hidden = false;
+    }
+
+    // 课后作业（Markdown，没填就不显示这一节）
+    if (l.homework && l.homework.trim()) {
+      document.getElementById("dHomework").innerHTML = renderMD(l.homework);
+      document.getElementById("secHomework").hidden = false;
     }
 
     if (l.files && l.files.length) {
@@ -351,20 +702,56 @@
     }
   }
 
-  if (LID) {
-    document.getElementById("listView").hidden = true;
-    document.getElementById("detailView").hidden = false;
+  // 课程详情只缓存到当前会话：同一标签页刷新/再进入不重复请求，关闭标签页后自动失效。
+  var SESSION_LESSON_PREFIX = "liyang-lesson-detail:";
 
+  function readLessonSession() {
+    try {
+      var raw = sessionStorage.getItem(SESSION_LESSON_PREFIX + LID);
+      var cached = raw ? JSON.parse(raw) : null;
+      if (cached && String(cached.id) === LID && cached.name) return cached;
+    } catch (e) {}
+    return null;
+  }
+
+  function saveLessonSession(l) {
+    try {
+      sessionStorage.setItem(SESSION_LESSON_PREFIX + LID, JSON.stringify(l));
+    } catch (e) {}
+  }
+
+  function loadLessonRemote() {
     fetch("/api/lesson?id=" + encodeURIComponent(LID))
       .then(function (r) {
         if (!r.ok) throw new Error(r.status === 404 ? "课程不存在" : "课程加载失败，请刷新重试");
         return r.json();
       })
-      .then(renderDetail)
+      .then(function (l) {
+        saveLessonSession(l);
+        renderDetail(l);
+      })
       .catch(function (err) {
         showError(err.message || "课程加载失败，请刷新重试");
       });
+  }
+
+  if (LID) {
+    document.getElementById("listView").hidden = true;
+    document.getElementById("detailView").hidden = false;
+    if (fabStack) fabStack.hidden = false;
+
+    var cachedLesson = readLessonSession();
+    if (cachedLesson) {
+      try {
+        renderDetail(cachedLesson);
+      } catch (e) {
+        loadLessonRemote();
+      }
+    } else {
+      loadLessonRemote();
+    }
   } else {
+    if (fabStack) fabStack.hidden = true;
     loadLessons();
   }
 </script>

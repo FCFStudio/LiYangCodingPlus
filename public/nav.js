@@ -63,15 +63,20 @@
 
   // ===== 本地数据：问题/课程 的最近访问与收藏（分开存储，不混放） =====
   var LOCAL_EVENT = "liyang-local-change";
-  var LOCAL_WRONG_KEY = "liyang-wrong-problems";  // 错题本（仅问题）
-  var LOCAL_NOTE_PREFIX = "liyang-note-problem-"; // 题目笔记（每题一个 key）
-  var LOCAL_TAG_PREFIX = "liyang-tags-problem-";  // 本地标签（每题一个 key）
+  var LOCAL_WRONG_KEY = "liyang-wrong-problems";        // 错题本（仅问题）
+  var LOCAL_UNMASTERED_KEY = "liyang-unmastered-lessons"; // 未掌握点（仅课程）
+  var LOCAL_NOTE_PREFIX = "liyang-note-problem-";       // 题目笔记（每题一个 key）
+  var LOCAL_TAG_PREFIX = "liyang-tags-problem-";        // 题目本地标签（每题一个 key）
+  var LOCAL_LESSON_NOTE_PREFIX = "liyang-note-lesson-"; // 课程笔记（每课一个 key）
+  var LOCAL_LESSON_TAG_PREFIX = "liyang-tags-lesson-";  // 课程本地标签（每课一个 key）
   var LOCAL_KINDS = {
     problem: { recent: "liyang-recent-problems", fav: "liyang-favorite-problems", prefix: "P", label: "问题" },
     lesson: { recent: "liyang-recent-lessons", fav: "liyang-favorite-lessons", prefix: "L", label: "课程" }
   };
 
   function configOf(kind) { return LOCAL_KINDS[kind] || LOCAL_KINDS.problem; }
+  function notePrefix(kind) { return kind === "lesson" ? LOCAL_LESSON_NOTE_PREFIX : LOCAL_NOTE_PREFIX; }
+  function tagPrefix(kind) { return kind === "lesson" ? LOCAL_LESSON_TAG_PREFIX : LOCAL_TAG_PREFIX; }
 
   // 兼容旧调用：addRecent(id, title) 等价于 addRecent("problem", id, title)
   function targetOf(kind, id, title) {
@@ -192,34 +197,65 @@
     },
     clearWrongs: function () { writeList(LOCAL_WRONG_KEY, []); },
 
-    // 题目笔记（仅问题，每题一个 key，自动保存由页面控制）
-    getNote: function (id) {
-      try { return localStorage.getItem(LOCAL_NOTE_PREFIX + String(id)) || ""; } catch (e) { return ""; }
+    // 未掌握点（默认已掌握：不在列表里就是已掌握）
+    getUnmastered: function (kind) { return readList(LOCAL_UNMASTERED_KEY); },
+    isUnmastered: function (kind, id) {
+      var t = targetOf(kind, id);
+      return readList(LOCAL_UNMASTERED_KEY).some(function (x) { return x && x.id === t.id; });
     },
-    saveNote: function (id, text) {
-      var key = LOCAL_NOTE_PREFIX + String(id);
+    toggleUnmastered: function (kind, id, title) {
+      var t = targetOf(kind, id, title);
+      var cfg = configOf(t.kind);
+      var list = readList(LOCAL_UNMASTERED_KEY);
+      var index = -1;
+      for (var i = 0; i < list.length; i++) {
+        if (list[i] && list[i].id === t.id) { index = i; break; }
+      }
+      var added;
+      if (index >= 0) {
+        list.splice(index, 1);
+        added = false;
+      } else {
+        list.unshift({ id: t.id, title: String(t.title || (cfg.prefix + t.id)), ts: Date.now() });
+        added = true;
+      }
+      writeList(LOCAL_UNMASTERED_KEY, list);
+      return added;
+    },
+    removeUnmastered: function (kind, id) {
+      var t = targetOf(kind, id);
+      writeList(LOCAL_UNMASTERED_KEY, readList(LOCAL_UNMASTERED_KEY).filter(function (x) { return x && x.id !== t.id; }));
+    },
+    clearUnmastered: function (kind) { writeList(LOCAL_UNMASTERED_KEY, []); },
+
+    // 笔记：kind 默认为 problem；传 "lesson" 时存到课程笔记 key
+    getNote: function (id, kind) {
+      try { return localStorage.getItem(notePrefix(kind) + String(id)) || ""; } catch (e) { return ""; }
+    },
+    saveNote: function (id, text, kind) {
+      var key = notePrefix(kind) + String(id);
       try {
         if (text) localStorage.setItem(key, String(text));
         else localStorage.removeItem(key);
       } catch (e) {}
       document.dispatchEvent(new CustomEvent(LOCAL_EVENT, { detail: { key: key } }));
     },
-    hasNote: function (id) { return !!this.getNote(id); },
+    hasNote: function (id, kind) { return !!this.getNote(id, kind); },
 
-    // 本地标签（仅问题，每题一个 key，存字符串数组）
-    getTags: function (id) {
-      var key = LOCAL_TAG_PREFIX + String(id);
+    // 本地标签：kind 默认为 problem；传 "lesson" 时用课程标签 key
+    getTags: function (id, kind) {
+      var key = tagPrefix(kind) + String(id);
       var list = readList(key);
       return list.filter(function (x) { return typeof x === "string" && x; });
     },
-    saveTags: function (id, tags) {
-      var key = LOCAL_TAG_PREFIX + String(id);
+    saveTags: function (id, tags, kind) {
+      var key = tagPrefix(kind) + String(id);
       var list = Array.isArray(tags)
         ? tags.filter(function (x) { return typeof x === "string" && x; })
         : [];
       writeList(key, list);
     },
-    hasTags: function (id) { return this.getTags(id).length > 0; }
+    hasTags: function (id, kind) { return this.getTags(id, kind).length > 0; }
   };
 
   // FontAwesome fa-angle-down 图标（内联 SVG，无需引入 FontAwesome 样式文件）
@@ -273,7 +309,7 @@
     '      <button type="button" class="dropdown-btn" aria-haspopup="true" aria-expanded="false">本地设置 <span class="arrow">' + arrowSvg + '</span></button>',
     '      <div class="dropdown-menu local-menu">',
     '        <a href="/local/favorites/">我的收藏</a>',
-    '        <a href="/local/wrongs/">错题本</a>',
+    '        <a href="/local/wrongs/">错题与未掌握点</a>',
     '        <a href="/local/history/">历史记录</a>',
     '      </div>',
     '    </div>',
@@ -301,7 +337,7 @@
     '        <a href="https://www.luogu.com.cn/team/59785" target="_blank" rel="noopener">励洋编程洛谷</a>',
     '        <div class="menu-group-title">本地设置</div>',
     '        <a href="/local/favorites/">我的收藏</a>',
-    '        <a href="/local/wrongs/">错题本</a>',
+    '        <a href="/local/wrongs/">错题与未掌握点</a>',
     '        <a href="/local/history/">历史记录</a>',
     '      </div>',
     '    </div>',
