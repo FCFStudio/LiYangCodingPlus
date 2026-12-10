@@ -21,17 +21,22 @@ export async function onRequestGet({ request, env }) {
       "SELECT input, output FROM problem_samples WHERE problem_id = ? ORDER BY sort_order, id"
     ).bind(id).all();
 
-    return json({
-      id: p.id,
-      name: p.name,
-      description: p.description,
-      inputFormat: p.input_format,
-      outputFormat: p.output_format,
-      hint: p.hint,
-      solution: p.solution,
-      tags: tags.results.map((t) => t.tag),
-      samples: samples.results,
-    });
+    // 缓存由前端 sessionStorage 控制，接口本身不写入浏览器/CDN 缓存。
+    return json(
+      {
+        id: p.id,
+        name: p.name,
+        description: p.description,
+        inputFormat: p.input_format,
+        outputFormat: p.output_format,
+        hint: p.hint,
+        solution: p.solution,
+        tags: tags.results.map((t) => t.tag),
+        samples: samples.results,
+      },
+      200,
+      "no-store"
+    );
   } catch (err) {
     return serverError(err);
   }

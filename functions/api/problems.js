@@ -23,7 +23,7 @@ export async function onRequestGet({ env }) {
       tags: tagMap[p.id] || [],
     }));
 
-    return json({ items });
+    return json({ items }, 200, "no-store");
   } catch (err) {
     return serverError(err);
   }

@@ -1018,20 +1018,54 @@
     }
   }
 
-  if (PID) {
-    document.getElementById("listView").hidden = true;
-    document.getElementById("detailView").hidden = false;
-    if (fabStack) fabStack.hidden = false;
+  // 题目详情只缓存到当前会话：同一标签页刷新/再进入不重复请求，关闭标签页后自动失效。
+  var SESSION_PROBLEM_PREFIX = "liyang-problem-detail:";
 
+  function readProblemSession() {
+    try {
+      var raw = sessionStorage.getItem(SESSION_PROBLEM_PREFIX + PID);
+      var cached = raw ? JSON.parse(raw) : null;
+      if (cached && String(cached.id) === PID && cached.name) return cached;
+    } catch (e) {}
+    return null;
+  }
+
+  function saveProblemSession(p) {
+    try {
+      sessionStorage.setItem(SESSION_PROBLEM_PREFIX + PID, JSON.stringify(p));
+    } catch (e) {}
+  }
+
+  function loadProblemRemote() {
     fetch("/api/problem?id=" + encodeURIComponent(PID))
       .then(function (r) {
         if (!r.ok) throw new Error(r.status === 404 ? "问题不存在" : "问题加载失败，请刷新重试");
         return r.json();
       })
-      .then(renderDetail)
+      .then(function (p) {
+        saveProblemSession(p);
+        renderDetail(p);
+      })
       .catch(function (err) {
         showError(err.message || "问题加载失败，请刷新重试");
       });
+  }
+
+  if (PID) {
+    document.getElementById("listView").hidden = true;
+    document.getElementById("detailView").hidden = false;
+    if (fabStack) fabStack.hidden = false;
+
+    var cachedProblem = readProblemSession();
+    if (cachedProblem) {
+      try {
+        renderDetail(cachedProblem);
+      } catch (e) {
+        loadProblemRemote();
+      }
+    } else {
+      loadProblemRemote();
+    }
   } else {
     loadProblems();
   }
