@@ -129,6 +129,44 @@
     margin: 12px 0;
   }
   .md-body pre code { background: transparent; color: inherit; padding: 0; }
+
+  /* 任务列表：- [ ] / - [x] / - [/]（部分完成） */
+  .md-body .md-task {
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    margin-right: 4px;
+    border: 1px solid var(--border-strong);
+    border-radius: 3px;
+    vertical-align: -2px;
+    position: relative;
+  }
+  .md-body .md-task-done {
+    background: var(--primary);
+    border-color: var(--primary);
+  }
+  .md-body .md-task-done::after {
+    content: "✓";
+    position: absolute;
+    left: 2px;
+    top: -2px;
+    color: var(--white);
+    font-size: 12px;
+    font-weight: bold;
+  }
+  .md-body .md-task-partial {
+    background: var(--primary-light);
+    border-color: var(--primary);
+  }
+  .md-body .md-task-partial::after {
+    content: "/";
+    position: absolute;
+    left: 3px;
+    top: -2px;
+    color: var(--primary-dark);
+    font-size: 13px;
+    font-weight: bold;
+  }
   .md-body blockquote {
     border-left: 4px solid var(--primary);
     background: var(--primary-light);
