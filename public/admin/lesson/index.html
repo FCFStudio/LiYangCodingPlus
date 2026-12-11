@@ -18,7 +18,7 @@
   <header class="admin-header">
     <div>
       <h1>课程修改</h1>
-      <p class="admin-sub">新增、编辑或删除课程。可修改课时名、课程名、状态、标签、简介、正文、课后作业与课堂讲义链接，保存后课程页读取最新数据。</p>
+      <p class="admin-sub">新增、编辑或删除课程。课时名由课程编号自动生成；可修改课程名、状态、标签、简介、正文、课后作业与课堂讲义链接，保存后课程页读取最新数据。</p>
     </div>
     <div class="admin-header-actions">
       <span class="admin-count" id="lessonCount">加载中…</span>
@@ -54,7 +54,8 @@
             </div>
             <div class="field">
               <label for="fTitle">课时名 *</label>
-              <input id="fTitle" name="title" type="text" maxlength="200" placeholder="如 第一课" required>
+              <input id="fTitle" name="title" type="text" maxlength="200" placeholder="随课程编号自动生成" readonly>
+              <span class="field-hint">课时名根据课程编号自动生成，无需手动填写</span>
             </div>
           </div>
 
@@ -92,10 +93,9 @@
           </div>
 
           <div class="field">
-            <label>课堂讲义链接</label>
-            <div class="samples-box" id="handoutsBox"></div>
-            <button class="admin-btn" id="addHandoutBtn" type="button" style="margin-top:8px">+ 添加讲义</button>
-            <span class="field-hint">填写完整 http(s) 地址，或放在 /lesson/files/ 下的本地文件名；最多 30 条</span>
+            <label for="fHandoutUrl">课堂讲义链接</label>
+            <input id="fHandoutUrl" name="handoutUrl" type="text" maxlength="2000" placeholder="https://... 或 1.pdf">
+            <span class="field-hint">每门课程只支持一条讲义；填写完整 http(s) 地址，或放在 /lesson/files/ 下的本地文件名</span>
           </div>
 
           <div class="form-actions">
@@ -113,7 +113,7 @@
             <li><code>title</code>：课时名；<code>name</code>：课程名；<code>status</code>：状态。</li>
             <li><code>tags</code>：字符串数组，入库后以英文逗号分隔保存。</li>
             <li><code>intro</code> / <code>content</code> / <code>homework</code>：Markdown 文本。</li>
-            <li><code>handouts</code>：对象数组，每项为 <code>{ label, url, tip }</code>，按顺序保存。</li>
+            <li><code>handoutUrl</code>：课堂讲义链接；每门课程只保存一条，显示名称与说明由系统自动生成。</li>
           </ul>
         </details>
       </div>

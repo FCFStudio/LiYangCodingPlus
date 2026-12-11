@@ -102,7 +102,8 @@ export function normalizeLesson(data, idFromPath) {
       url: handoutUrl(item.url),
       tip: text(item.tip, "讲义说明", 500),
     });
-    if (handouts.length >= 30) break;
+    // 一课只保留一条讲义链接；后台表单也只提供单个链接输入。
+    if (handouts.length >= 1) break;
   }
 
   return {

@@ -5,11 +5,9 @@
   var formTitle = document.getElementById("formTitle");
   var statusBar = document.getElementById("formStatus");
   var tagsBox = document.getElementById("tagsBox");
-  var handoutsBox = document.getElementById("handoutsBox");
   var submitBtn = document.getElementById("submitBtn");
   var resetBtn = document.getElementById("resetBtn");
   var addTagBtn = document.getElementById("addTagBtn");
-  var addHandoutBtn = document.getElementById("addHandoutBtn");
   var logoutBtn = document.getElementById("logoutBtn");
   var quickCreateBtn = document.getElementById("quickCreateBtn");
   var deleteModal = document.getElementById("deleteModal");
@@ -27,6 +25,7 @@
     intro: document.getElementById("fIntro"),
     content: document.getElementById("fContent"),
     homework: document.getElementById("fHomework"),
+    handoutUrl: document.getElementById("fHandoutUrl"),
   };
 
   function escapeHTML(value) {
@@ -81,23 +80,41 @@
     tagsBox.innerHTML = "";
   }
 
-  function addHandoutRow(label, url, tip) {
-    var row = document.createElement("div");
-    row.className = "sample-row";
-    row.style.gridTemplateColumns = "minmax(0,1fr) minmax(0,2fr) minmax(0,1fr) auto";
-    row.innerHTML =
-      '<div class="field"><label>显示名称</label><input type="text" maxlength="200" data-handout-label placeholder="如 第一课-课堂讲义.pdf"></div>' +
-      '<div class="field"><label>链接地址</label><input type="text" maxlength="2000" data-handout-url placeholder="https://... 或 1.pdf"></div>' +
-      '<div class="field"><label>说明</label><input type="text" maxlength="500" data-handout-tip placeholder="可留空"></div>' +
-      '<button class="admin-btn danger" type="button" data-remove-handout>删除</button>';
-    row.querySelector("[data-handout-label]").value = label || "";
-    row.querySelector("[data-handout-url]").value = url || "";
-    row.querySelector("[data-handout-tip]").value = tip || "";
-    handoutsBox.appendChild(row);
+  function numberToChinese(n) {
+    var digits = ["零", "一", "二", "三", "四", "五", "六", "七", "八", "九"];
+    var num = Number(n);
+    if (!isFinite(num) || num <= 0 || num > 9999 || String(n).length > 4) return String(n);
+    if (num < 10) return digits[num];
+
+    var result = "";
+    if (num >= 1000) {
+      result += digits[Math.floor(num / 1000)] + "千";
+      num %= 1000;
+      if (num > 0 && num < 100) result += "零";
+    }
+    if (num >= 100) {
+      result += digits[Math.floor(num / 100)] + "百";
+      num %= 100;
+      if (num > 0 && num < 10) result += "零";
+    }
+    if (num >= 10) {
+      var tens = Math.floor(num / 10);
+      var ones = num % 10;
+      result += (!result && tens === 1 ? "" : digits[tens]) + "十";
+      if (ones) result += digits[ones];
+    } else if (num > 0) {
+      result += digits[num];
+    }
+    return result;
   }
 
-  function clearHandouts() {
-    handoutsBox.innerHTML = "";
+  function titleFromId(id) {
+    var value = String(id == null ? "" : id).replace(/\D/g, "");
+    return value ? "第" + numberToChinese(value) + "课" : "";
+  }
+
+  function syncTitle() {
+    fields.title.value = titleFromId(fields.id.value);
   }
 
   function nextDefaultId() {
@@ -117,7 +134,7 @@
     var id = nextDefaultId();
     var payload = {
       id: id,
-      title: "第" + id + "课",
+      title: titleFromId(id),
       name: "未命名课程",
       status: "更新中",
       tags: [],
@@ -192,8 +209,8 @@
     submitBtn.textContent = "新增课程";
     clearTags();
     addTagRow();
-    clearHandouts();
-    addHandoutRow();
+    fields.handoutUrl.value = "";
+    syncTitle();
     setStatus("");
   }
 
@@ -212,7 +229,7 @@
     showEditor();
     editingId = l.id;
     fields.id.value = l.id || "";
-    fields.title.value = l.title || "";
+    syncTitle();
     fields.name.value = l.name || "";
     fields.status.value = l.status || "";
     fields.intro.value = l.intro || "";
@@ -226,12 +243,7 @@
       addTagRow();
     }
 
-    clearHandouts();
-    if (l.handouts && l.handouts.length) {
-      l.handouts.forEach(function (h) { addHandoutRow(h.label, h.url, h.tip); });
-    } else {
-      addHandoutRow();
-    }
+    fields.handoutUrl.value = l.handouts && l.handouts[0] ? (l.handouts[0].url || "") : "";
 
     formTitle.textContent = "编辑课程 " + l.id;
     submitBtn.textContent = "保存修改";
@@ -277,6 +289,7 @@
   function collectPayload() {
     var id = fields.id.value.trim();
     if (!/^[0-9]{1,40}$/.test(id)) throw new Error("课程编号只能是数字，且不超过 40 位");
+    syncTitle();
     var title = fields.title.value.trim();
     if (!title) throw new Error("课时名不能为空");
     var name = fields.name.value.trim();
@@ -289,16 +302,10 @@
     });
     if (tags.length > 30) throw new Error("课程标签最多 30 个");
 
-    var handouts = [];
-    Array.prototype.forEach.call(handoutsBox.querySelectorAll(".sample-row"), function (row) {
-      var label = row.querySelector("[data-handout-label]").value.trim();
-      var url = row.querySelector("[data-handout-url]").value.trim();
-      var tip = row.querySelector("[data-handout-tip]").value.trim();
-      if (!label && !url && !tip) return;
-      if (!url) throw new Error("讲义链接不能为空");
-      handouts.push({ label: label, url: url, tip: tip });
-    });
-    if (handouts.length > 30) throw new Error("课堂讲义最多 30 条");
+    var handoutUrl = fields.handoutUrl.value.trim();
+    var handouts = handoutUrl
+      ? [{ label: title + "-课堂讲义", url: handoutUrl, tip: "" }]
+      : [];
 
     return {
       id: id,
@@ -373,13 +380,6 @@
     else openDeleteModal(id, btn.getAttribute("data-name"));
   });
 
-  handoutsBox.addEventListener("click", function (e) {
-    var btn = e.target.closest("[data-remove-handout]");
-    if (!btn) return;
-    var row = btn.closest(".sample-row");
-    if (row) row.remove();
-  });
-
   tagsBox.addEventListener("click", function (e) {
     var btn = e.target.closest("[data-remove-tag]");
     if (!btn) return;
@@ -387,12 +387,12 @@
     if (row) row.remove();
   });
 
-  addHandoutBtn.addEventListener("click", function () { addHandoutRow(); });
   addTagBtn.addEventListener("click", function () { addTagRow(); });
   quickCreateBtn.addEventListener("click", quickCreate);
 
   fields.id.addEventListener("input", function () {
     this.value = this.value.replace(/\D/g, "");
+    syncTitle();
   });
 
   confirmDeleteBtn.addEventListener("click", function () {
