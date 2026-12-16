@@ -225,19 +225,21 @@ function restoreBlocks(html, blocks) {
   });
 }
 
-function restoreContainers(html, containers) {
+function restoreContainers(html, containers, formulas) {
   return html.replace(/MDCONTAINERTOKEN\d+END/g, function (token) {
     var c = null;
     for (var i = 0; i < containers.length; i++) if (containers[i].token === token) { c = containers[i]; break; }
     if (!c) return "";
     var inner = renderMD(c.inner);
-    var title = c.arg ? '<div class="md-box-title">' + esc(c.arg) + '</div>' : '';
+    // 标题支持 LaTeX：标题里的公式在抽容器前已被换成 token，这里单独还原
+    var titleHtml = c.arg ? restoreFormulas(esc(c.arg), formulas || []) : '';
+    var title = c.arg ? '<div class="md-box-title">' + titleHtml + '</div>' : '';
     if (c.kind === "align") {
       var pos = c.arg === "right" ? "right" : (c.arg === "center" ? "center" : "left");
       return '<div class="md-align-' + pos + '">' + inner + '</div>';
     }
     if (c.kind === "epigraph") {
-      return '<blockquote class="md-epigraph">' + inner + (c.arg ? '<cite>' + esc(c.arg) + '</cite>' : '') + '</blockquote>';
+      return '<blockquote class="md-epigraph">' + inner + (c.arg ? '<cite>' + titleHtml + '</cite>' : '') + '</blockquote>';
     }
     var kindClass = /^(info|success|warning|error)$/.test(c.kind) ? c.kind : "info";
     return '<div class="md-box md-box-' + kindClass + (c.open ? ' open' : '') + '">' +
@@ -346,6 +348,10 @@ function renderMD(text) {
     try { html = marked.parse(t); } catch (e) { html = t; }
   }
 
+  // 8.5) 块级 token 独占一行时 marked 会用 <p> 包裹，导致 <p><div>/<p><pre> 无效嵌套。
+  // 这些 token 还原后本身是块级元素，这里提前剥掉多余 <p>。
+  html = html.replace(/<p>\s*((?:MDBLOCKTOKEN|MDCONTAINERTOKEN|MDTABLETOKEN|MDCUTETOKEN)\d+END)\s*<\/p>/g, "$1");
+
   // 9) 清洗：移除危险标签与属性（此时标记/公式仍是 token，不受影响）
   var out = sanitizeNoHTML(html);
 
@@ -357,7 +363,7 @@ function renderMD(text) {
     return d ? "<del>" + esc(d.inner) + "</del>" : "";
   });
   out = restoreTasks(out, tasks);
-  out = restoreContainers(out, store.containers);
+  out = restoreContainers(out, store.containers, formulas);
   out = restoreBlocks(out, store.blocks);
   out = out.replace(/MDTABLETOKEN\d+END/g, function (token) {
     var x = null;

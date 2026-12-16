@@ -83,7 +83,7 @@ export function normalizeLesson(data, idFromPath) {
   for (const item of raw.tags || []) {
     const tag = String(item == null ? "" : item).trim();
     if (!tag) continue;
-    if (tag.length > 40) throw new Error("单个标签不能超过 40 个字符");
+    if (tag.length > 60) throw new Error("单个标签不能超过 60 个字符");
     if (/[,，、|]/.test(tag)) throw new Error("标签不能包含逗号、顿号或竖线");
     if (seenTags.has(tag)) continue;
     seenTags.add(tag);

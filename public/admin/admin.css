@@ -106,9 +106,21 @@
 .tags-box { display: grid; gap: 8px; }
 .tag-row {
   display: grid;
-  grid-template-columns: 1fr auto;
+  grid-template-columns: minmax(0, 1fr) 150px auto;
   gap: 8px;
   align-items: end;
+}
+.tag-cat {
+  display: inline-block;
+  margin-right: 4px;
+  padding: 0 5px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--surface-soft);
+  color: var(--primary-dark);
+  font-size: 10px;
+  line-height: 16px;
+  vertical-align: 1px;
 }
 
 .admin-modal {
@@ -225,6 +237,7 @@
 }
 
 .field input,
+.field select,
 .field textarea {
   width: 100%;
   padding: 10px 12px;
@@ -239,6 +252,7 @@
 }
 
 .field input:focus,
+.field select:focus,
 .field textarea:focus {
   border-color: var(--primary);
   box-shadow: 0 0 0 2px var(--primary-light);

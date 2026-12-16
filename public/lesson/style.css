@@ -308,3 +308,31 @@
   cursor: pointer;
   font-size: 11px;
 }
+
+/* 标签分类：下拉框 + chip 上的分类小徽标（与标签风格一致） */
+.tag-cat-select {
+  flex: 0 0 auto;
+  max-width: 116px;
+  padding: 7px 6px;
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+  background: var(--surface-soft);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 12px;
+  outline: none;
+}
+.tag-cat-select:focus { border-color: var(--primary); }
+.tag-cat {
+  display: inline-block;
+  margin-right: 5px;
+  padding: 0 5px;
+  border-radius: 3px;
+  background: var(--primary);
+  color: var(--white);
+  font-size: 10px;
+  font-weight: normal;
+  line-height: 1.7;
+  vertical-align: 1px;
+}
+.tag-pill .tag-cat { background: var(--primary-dark); }

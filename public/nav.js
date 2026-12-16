@@ -258,6 +258,72 @@
     hasTags: function (id, kind) { return this.getTags(id, kind).length > 0; }
   };
 
+  // ===== 标签分类元数据：题目页 / 课程页共用的编码契约 =====
+  // 存储值仍是普通字符串：category + "\u0001" + label；无分类（或旧标签）就是原始 label。
+  // decode 的第二个参数 kind 可选（默认 problem），用于把分类码翻译成对应页面的分类名。
+  var TAG_SEP = "\u0001";
+  var TAG_OPTIONS = {
+    problem: [
+      { value: "L", label: "本地标签类别" },
+      { value: "D", label: "难度类别" },   // 难度类别暂未启用，先保留定义
+      { value: "S", label: "来源" },
+      { value: "A", label: "算法" },
+      { value: "N", label: "特殊提醒" },
+      { value: "O", label: "非原题标签" }
+    ],
+    lesson: [
+      { value: "L", label: "本地标签类别" },
+      { value: "O", label: "非原课程" },
+      { value: "N", label: "特殊提醒" },
+      { value: "D", label: "默认类别" }
+    ]
+  };
+
+  function tagOptions(kind) {
+    return (TAG_OPTIONS[kind] || TAG_OPTIONS.problem).slice();
+  }
+
+  function tagCategoryLabel(category, kind) {
+    if (!category) return "";
+    var list = TAG_OPTIONS[kind] || TAG_OPTIONS.problem;
+    var i;
+    for (i = 0; i < list.length; i++) {
+      if (list[i].value === category) return list[i].label;
+    }
+    // 未指定 kind 或跨页面分类码时，再查另一套定义，避免徽标丢失
+    var other = kind === "lesson" ? TAG_OPTIONS.problem : TAG_OPTIONS.lesson;
+    for (i = 0; i < other.length; i++) {
+      if (other[i].value === category) return other[i].label;
+    }
+    return "";
+  }
+
+  function tagEncode(label, category) {
+    var text = String(label == null ? "" : label);
+    var cat = String(category == null ? "" : category);
+    return cat ? cat + TAG_SEP + text : text;
+  }
+
+  function tagDecode(value, kind) {
+    var raw = String(value == null ? "" : value);
+    var at = raw.indexOf(TAG_SEP);
+    if (at < 0) return { label: raw, category: "", categoryLabel: "" };
+    var category = raw.slice(0, at);
+    return {
+      label: raw.slice(at + 1),
+      category: category,
+      categoryLabel: tagCategoryLabel(category, kind)
+    };
+  }
+
+  window.LiYangTagMeta = {
+    options: tagOptions,
+    encode: tagEncode,
+    decode: tagDecode,
+    label: function (value) { return tagDecode(value).label; },
+    categoryLabel: function (value, kind) { return tagDecode(value, kind).categoryLabel; }
+  };
+
   // FontAwesome fa-angle-down 图标（内联 SVG，无需引入 FontAwesome 样式文件）
   var arrowSvg = '<svg viewBox="0 0 320 512" aria-hidden="true" focusable="false"><path fill="currentColor" d="M143 352.3L7 216.3c-9.4-9.4-9.4-24.6 0-33.9l22.6-22.6c9.4-9.4 24.6-9.4 33.9 0l96.4 96.4 96.4-96.4c9.4-9.4 24.6-9.4 33.9 0l22.6 22.6c9.4 9.4 9.4 24.6 0 33.9l-136 136c-9.4 9.4-24.6 9.4-33.9 0z"/></svg>';
 

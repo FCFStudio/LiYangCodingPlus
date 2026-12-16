@@ -145,6 +145,7 @@
   <span class="note-status" id="tagStatus" hidden></span>
   <div class="tag-input-row">
     <input type="text" id="tagInput" placeholder="输入标签后回车或点添加" maxlength="20" aria-label="新标签">
+    <select class="tag-cat-select" id="tagCategory" aria-label="标签分类"></select>
     <button class="fav-btn" id="tagAdd" type="button">添加</button>
   </div>
   <div class="tag-list" id="tagList"></div>
@@ -167,17 +168,31 @@
   // ===== 列表：从接口加载 =====
   var ALL_LESSONS = [];
 
+  // 标签统一走 LiYangTagMeta.decode：显示解码后的 label，分类名只放进小徽标；
+  // 真正参与搜索的 label 写入 data-tag-label，避免分类名被误当成标签命中。
+  function tagChip(value, cls, title) {
+    var meta = window.LiYangTagMeta;
+    var d = meta ? meta.decode(value, "lesson") : { label: value, categoryLabel: "" };
+    var esc = window.LiYangEscape || function (s) { return String(s == null ? "" : s); };
+    var badge = d.categoryLabel
+      ? '<span class="tag-cat">' + esc(d.categoryLabel) + '</span>'
+      : "";
+    return ' <span class="' + cls + '" data-tag-label="' + esc(d.label) + '"'
+      + (title ? ' title="' + esc(title) + '"' : "")
+      + '>' + badge + esc(d.label) + '</span>';
+  }
+
   function renderLessonList() {
     var esc = window.LiYangEscape || function (s) { return String(s == null ? "" : s); };
     var L = window.LiYangLocal;
     var html = "";
     ALL_LESSONS.forEach(function (l) {
       var tags = (l.tags || []).map(function (t) {
-        return ' <span class="ltag">' + esc(t) + '</span>';
+        return tagChip(t, "ltag");
       }).join("");
       if (L) {
         tags += L.getTags(l.id, "lesson").map(function (t) {
-          return ' <span class="ltag local-tag" title="本地标签">' + esc(t) + '</span>';
+          return tagChip(t, "ltag local-tag", "本地标签");
         }).join("");
       }
       var marks = "";
@@ -238,11 +253,17 @@
     return norm(s);
   }
 
+  // 取标签解码后的 label：只读 data-tag-label，跳过分类徽标文字
+  function tagLabelOf(el) {
+    var label = el.getAttribute("data-tag-label");
+    return label === null ? el.textContent : label;
+  }
+
   // 该行所有标签（服务器标签 + 本地标签）拼成一个可搜索字符串
   function ltagText(row) {
     var tags = row.querySelectorAll(".ltag");
     var s = "";
-    for (var i = 0; i < tags.length; i++) s += " " + tags[i].textContent;
+    for (var i = 0; i < tags.length; i++) s += " " + tagLabelOf(tags[i]);
     return norm(s);
   }
 
@@ -250,7 +271,7 @@
   function ltagExact(row, q) {
     var tags = row.querySelectorAll(".ltag");
     for (var i = 0; i < tags.length; i++) {
-      if (norm(tags[i].textContent) === q) return true;
+      if (norm(tagLabelOf(tags[i])) === q) return true;
     }
     return false;
   }
@@ -477,9 +498,19 @@
   var tagToggle = document.getElementById("tagToggle");
   var tagPanel = document.getElementById("tagPanel");
   var tagInput = document.getElementById("tagInput");
+  var tagCategory = document.getElementById("tagCategory");
   var tagAdd = document.getElementById("tagAdd");
   var tagList = document.getElementById("tagList");
   var tagStatus = document.getElementById("tagStatus");
+
+  // 分类下拉框：选项来自公共契约，课程页默认 D（默认类别）
+  (function initTagCategory() {
+    if (!tagCategory || !window.LiYangTagMeta) return;
+    tagCategory.innerHTML = window.LiYangTagMeta.options("lesson").map(function (o) {
+      return '<option value="' + esc(o.value) + '">' + esc(o.label) + '</option>';
+    }).join("");
+    tagCategory.value = "D";
+  })();
 
   function showStatus(el, msg) {
     if (!el) return;
@@ -563,11 +594,11 @@
     }
     var html = '<span class="tags-label">标签：</span>';
     CURRENT_TAGS.forEach(function (t) {
-      html += '<span class="tag-item">' + esc(t) + '</span>';
+      html += tagChip(t, "tag-item");
     });
     if (CURRENT_LESSON && window.LiYangLocal) {
       window.LiYangLocal.getTags(CURRENT_LESSON.id, "lesson").forEach(function (t) {
-        html += '<span class="tag-item local-tag" title="本地标签">' + esc(t) + '</span>';
+        html += tagChip(t, "tag-item local-tag", "本地标签");
       });
     }
     wrap.innerHTML = html;
@@ -577,10 +608,14 @@
   function renderTags() {
     if (!tagList || !CURRENT_LESSON || !window.LiYangLocal) return;
     var tags = window.LiYangLocal.getTags(CURRENT_LESSON.id, "lesson");
+    var meta = window.LiYangTagMeta;
     tagList.innerHTML = tags.map(function (t) {
-      return '<span class="tag-pill">' + esc(t)
+      var d = meta ? meta.decode(t, "lesson") : { label: t, categoryLabel: "" };
+      var badge = d.categoryLabel ? '<span class="tag-cat">' + esc(d.categoryLabel) + '</span>' : "";
+      // data-tag 仍存编码原值，删除时按原值过滤，保证编码标签也能移除
+      return '<span class="tag-pill">' + badge + esc(d.label)
         + '<button class="tag-remove" type="button" data-tag="' + esc(t)
-        + '" title="移除标签" aria-label="移除标签 ' + esc(t) + '">'
+        + '" title="移除标签" aria-label="移除标签 ' + esc(d.label) + '">'
         + '<i class="fa-solid fa-xmark" aria-hidden="true"></i></button></span>';
     }).join("");
     if (tagToggle) tagToggle.classList.toggle("has-data", tags.length > 0);
@@ -591,13 +626,16 @@
     if (!tagInput || !CURRENT_LESSON || !window.LiYangLocal) return;
     var value = tagInput.value.trim();
     if (!value) return;
+    var category = tagCategory ? tagCategory.value : "";
+    var meta = window.LiYangTagMeta;
+    var encoded = meta ? meta.encode(value, category) : value;
     var tags = window.LiYangLocal.getTags(CURRENT_LESSON.id, "lesson");
-    if (tags.indexOf(value) !== -1) {
+    if (tags.indexOf(encoded) !== -1) {
       showStatus(tagStatus, "标签已存在");
       tagInput.value = "";
       return;
     }
-    tags.push(value);
+    tags.push(encoded);
     window.LiYangLocal.saveTags(CURRENT_LESSON.id, tags, "lesson");
     tagInput.value = "";
     renderTags();

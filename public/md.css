@@ -22,9 +22,9 @@
   border-right: 1px solid var(--border);
   padding-right: 8px;
 }
+/* 指定范围高亮：浅灰微变背景，横贯整行，不抢语法高亮 */
 .md-body pre.md-code code .md-code-line.hl {
-  background: rgba(249, 115, 22, 0.15);
-  box-shadow: inset 3px 0 0 var(--primary);
+  background: rgba(128, 128, 128, 0.14);
   margin: 0 -14px;
   padding: 0 17px;
 }
@@ -85,40 +85,63 @@
   color: var(--text);
 }
 
-/* ===== 折叠框 / 提示框 ===== */
+/* ===== 折叠框 / 提示框（洛谷风格） ===== */
 .md-body .md-box {
+  --box-accent: #3b82f6;
+  --box-soft: rgba(59, 130, 246, 0.10);
   margin: 14px 0;
   border: 1px solid var(--border);
-  border-left: 4px solid var(--primary);
+  border-left: 4px solid var(--box-accent);
   border-radius: 4px;
-  background: var(--surface-soft);
+  background: var(--surface);
   overflow: hidden;
 }
 .md-body .md-box-title {
-  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 14px;
   font-weight: bold;
-  color: var(--primary-dark);
-  background: var(--primary-light);
-  cursor: default;
+  color: var(--box-accent);
+  background: var(--surface);
+  cursor: pointer;
 }
-.md-body .md-box-body { padding: 12px 16px; }
+.md-body .md-box-title::before {
+  content: "";
+  flex: 0 0 auto;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: var(--box-accent);
+  color: #fff;
+  font-size: 11px;
+  line-height: 15px;
+  text-align: center;
+  font-family: sans-serif;
+}
+.md-body .md-box-title::after {
+  content: "▶";
+  margin-left: auto;
+  font-size: 10px;
+  color: var(--box-accent);
+}
+.md-body .md-box.open .md-box-title::after { content: "▼"; }
+.md-body .md-box-body { padding: 4px 16px 12px; }
 .md-body .md-box-body > :first-child { margin-top: 0; }
 .md-body .md-box-body > :last-child { margin-bottom: 0; }
+/* 嵌套折叠框：子框按层级缩进 */
+.md-body .md-box-body .md-box { margin-left: 18px; }
 
-.md-body .md-box-info { border-left-color: #3b82f6; }
-.md-body .md-box-info .md-box-title { background: rgba(59, 130, 246, 0.12); color: #3b82f6; }
-.md-body .md-box-success { border-left-color: #22c55e; }
-.md-body .md-box-success .md-box-title { background: rgba(34, 197, 94, 0.12); color: #22c55e; }
-.md-body .md-box-warning { border-left-color: #f59e0b; }
-.md-body .md-box-warning .md-box-title { background: rgba(245, 158, 11, 0.12); color: #f59e0b; }
-.md-body .md-box-error { border-left-color: #ef4444; }
-.md-body .md-box-error .md-box-title { background: rgba(239, 68, 68, 0.12); color: #ef4444; }
+/* 类型配色 + 图标字符（Info / Success / Warning / Error） */
+.md-body .md-box-info { --box-accent: #3b82f6; --box-soft: rgba(59, 130, 246, 0.10); }
+.md-body .md-box-info .md-box-title::before { content: "i"; }
+.md-body .md-box-success { --box-accent: #22c55e; --box-soft: rgba(34, 197, 94, 0.10); }
+.md-body .md-box-success .md-box-title::before { content: "✓"; }
+.md-body .md-box-warning { --box-accent: #f59e0b; --box-soft: rgba(245, 158, 11, 0.10); }
+.md-body .md-box-warning .md-box-title::before { content: "!"; }
+.md-body .md-box-error { --box-accent: #ef4444; --box-soft: rgba(239, 68, 68, 0.10); }
+.md-body .md-box-error .md-box-title::before { content: "×"; }
 
-/* 折叠：默认收起（有 title 时标题带 ▸，点击展开由 JS 控制） */
-.md-body .md-box:not(.open) .md-box-title::before {
-  content: "▸ ";
-}
-.md-body .md-box.open .md-box-title::before {
-  content: "▾ ";
-}
+/* 折叠：收起时隐藏内容；展开态标题保持纯色无底色块 */
 .md-body .md-box:not(.open) .md-box-body { display: none; }

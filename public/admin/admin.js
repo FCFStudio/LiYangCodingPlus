@@ -84,13 +84,83 @@
     samplesBox.innerHTML = "";
   }
 
-  function addTagRow(value) {
+  // 标签分类元数据由 /nav.js 提供；这里保留兜底实现，避免脚本加载顺序导致下拉为空。
+  var tagMeta = window.LiYangTagMeta || null;
+  var TAG_KIND = "problem";
+  var DEFAULT_CATEGORY = "L";
+  var FALLBACK_OPTIONS = [
+    { value: "L", label: "本地标签类别" },
+    { value: "D", label: "难度类别（暂未启用）" },
+    { value: "S", label: "来源" },
+    { value: "A", label: "算法" },
+    { value: "N", label: "特殊提醒" },
+    { value: "O", label: "非原题标签" },
+  ];
+
+  function tagOptions() {
+    if (tagMeta && typeof tagMeta.options === "function") {
+      var items = tagMeta.options(TAG_KIND);
+      if (items && items.length) return items;
+    }
+    return FALLBACK_OPTIONS;
+  }
+
+  function decodeTag(value) {
+    if (tagMeta && typeof tagMeta.decode === "function") {
+      var parsed = tagMeta.decode(value, TAG_KIND);
+      if (parsed && typeof parsed === "object") {
+        return {
+          label: parsed.label == null ? "" : String(parsed.label),
+          category: parsed.category == null ? "" : String(parsed.category),
+          categoryLabel: parsed.categoryLabel == null ? "" : String(parsed.categoryLabel),
+        };
+      }
+    }
+    var raw = String(value == null ? "" : value);
+    var at = raw.indexOf("\u0001");
+    if (at < 0) return { label: raw, category: "", categoryLabel: "" };
+    var category = raw.slice(0, at);
+    return { label: raw.slice(at + 1), category: category, categoryLabel: category };
+  }
+
+  function encodeTag(label, category) {
+    if (tagMeta && typeof tagMeta.encode === "function") return tagMeta.encode(label, category);
+    return category ? category + "\u0001" + label : label;
+  }
+
+  function categoryOptionsHTML(selected) {
+    var items = [{ value: "", label: "未分类" }].concat(tagOptions().slice());
+    if (selected && !items.some(function (opt) { return opt.value === selected; })) {
+      items.push({ value: selected, label: selected });
+    }
+    return items.map(function (opt) {
+      return '<option value="' + esc(opt.value) + '"' + (opt.value === selected ? " selected" : "") + ">" + esc(opt.label) + "</option>";
+    }).join("");
+  }
+
+  function tagListHTML(tags) {
+    return (tags || []).map(function (tag) {
+      var parsed = decodeTag(tag);
+      var label = esc(parsed.label || String(tag == null ? "" : tag));
+      return parsed.categoryLabel
+        ? '<span class="tag-cat">' + esc(parsed.categoryLabel) + "</span>" + label
+        : label;
+    }).join("、") || "无标签";
+  }
+
+  function addTagRow(value, category) {
+    var parsed;
+    if (arguments.length === 0) parsed = { label: "", category: DEFAULT_CATEGORY };
+    else if (category === undefined) parsed = decodeTag(value || "");
+    else parsed = { label: value || "", category: category };
+    var selected = parsed.category;
     var row = document.createElement("div");
     row.className = "tag-row";
     row.innerHTML =
-      '<div class="field"><input type="text" maxlength="40" data-tag-value placeholder="如 入门"></div>' +
+      '<div class="field"><input type="text" maxlength="60" data-tag-value placeholder="如 入门"></div>' +
+      '<div class="field"><select data-tag-category>' + categoryOptionsHTML(selected) + "</select></div>" +
       '<button class="admin-btn danger" type="button" data-remove-tag>删除</button>';
-    row.querySelector("[data-tag-value]").value = value || "";
+    row.querySelector("[data-tag-value]").value = parsed.label || "";
     tagsBox.appendChild(row);
   }
 
@@ -189,10 +259,10 @@
     list.innerHTML = problems.map(function (p) {
       var id = esc(p.id);
       var name = esc(p.name);
-      var tags = (p.tags || []).join("、") || "无标签";
+      var tagsHTML = tagListHTML(p.tags);
       return '<div class="admin-row">' +
         '<span class="pid">' + id + '</span>' +
-        '<span class="pname">' + name + '<small>' + esc(tags) + '</small></span>' +
+        '<span class="pname">' + name + '<small>' + tagsHTML + '</small></span>' +
         '<span class="admin-actions">' +
         '<button class="admin-btn" type="button" data-action="edit" data-id="' + id + '">编辑</button>' +
         '<button class="admin-btn danger" type="button" data-action="delete" data-id="' + id + '" data-name="' + name + '">删除</button>' +
@@ -259,7 +329,10 @@
 
     clearTags();
     if (p.tags && p.tags.length) {
-      p.tags.forEach(function (tag) { addTagRow(tag); });
+      p.tags.forEach(function (tag) {
+        var parsed = decodeTag(tag);
+        addTagRow(parsed.label, parsed.category);
+      });
     } else {
       addTagRow();
     }
@@ -309,8 +382,10 @@
   function collectPayload() {
     var tags = [];
     Array.prototype.forEach.call(tagsBox.querySelectorAll(".tag-row"), function (row) {
-      var tag = row.querySelector("[data-tag-value]").value.trim();
-      if (tag) tags.push(tag);
+      var label = row.querySelector("[data-tag-value]").value.trim();
+      var select = row.querySelector("[data-tag-category]");
+      var category = select ? select.value : "";
+      if (label) tags.push(encodeTag(label, category));
     });
 
     var samples = [];

@@ -53,7 +53,7 @@ export function normalizeProblem(data, idFromPath) {
   for (const item of raw.tags || []) {
     const tag = String(item == null ? "" : item).trim();
     if (!tag) continue;
-    if (tag.length > 40) throw new Error("单个标签不能超过 40 个字符");
+    if (tag.length > 60) throw new Error("单个标签不能超过 60 个字符");
     if (seen.has(tag)) continue;
     seen.add(tag);
     tags.push(tag);
