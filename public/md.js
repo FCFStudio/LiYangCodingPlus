@@ -368,7 +368,9 @@ function renderMD(text) {
   out = out.replace(/MDTABLETOKEN\d+END/g, function (token) {
     var x = null;
     for (var i = 0; i < store.tables.length; i++) if (store.tables[i].token === token) { x = store.tables[i]; break; }
-    return x ? x.html : "";
+    // 表格在步骤 7 就被抽成占位符，单元格里的公式 token 没经过步骤 10 的还原，
+    // 返回前必须再还原一次，否则会显示成 KATEXMDTOKEN…END 字面量。
+    return x ? restoreFormulas(x.html, formulas) : "";
   });
   // cute-table 标记移除（表格 class 已在 renderTables 中根据 cuteCount 添加）
   out = out.replace(/MDCUTETOKEN\d+END/g, "");
