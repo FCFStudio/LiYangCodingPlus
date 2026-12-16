@@ -102,7 +102,7 @@ function extractProtected(s, store) {
 function renderTables(s, store) {
   // 匹配整张表格：表头行 + 对齐行 + 若干数据行
   return s.replace(
-    /(^[ \t]*\|[^\n]*\|[ \t]*$\n^[ \t]*\|[ \t]*:[^\n]*\|[ \t]*$(?:\n^[ \t]*\|[^\n]*\|[ \t]*$)*)/gm,
+    /(^[ \t]*\|[^\n]*\|[ \t]*$\n^[ \t]*\|[ \t]*:?-+[^\n]*\|[ \t]*$(?:\n^[ \t]*\|[^\n]*\|[ \t]*$)*)/gm,
     function (whole) {
       var lines = whole.trim().split("\n");
       function cells(line) {
@@ -110,7 +110,6 @@ function renderTables(s, store) {
         return core.split("|").map(function (x) { return x.trim(); });
       }
       var head = cells(lines[0]);
-      var alignRaw = cells(lines[1]);
       var bodyLines = lines.slice(2);
       function findUp(grid, col) {
         for (var r = grid.length - 1; r >= 0; r--) {
@@ -121,13 +120,7 @@ function renderTables(s, store) {
         }
         return null;
       }
-      var aligns = alignRaw.map(function (a) {
-        if (/^:-+:$/.test(a)) return "center";
-        if (/^:-+/.test(a)) return "left";
-        if (/-+:$/.test(a)) return "right";
-        return "";
-      });
-
+      // 表格统一居中：不解析分隔行冒号对齐（洛谷表格默认居中，避免误产生左/中/右混排）
       // 用矩阵保存单元格：{ text, rowSpan, colSpan, skip }
       var grid = [];
       var rowSpans = {}; // 逻辑列 -> 被上方 ^ 合并的 td 对象
@@ -175,8 +168,8 @@ function renderTables(s, store) {
       });
 
       var html = '<table class="md-table' + (store.cuteCount ? ' cute-table' : '') + '"><thead><tr>';
-      head.forEach(function (h, idx) {
-        html += '<th' + (aligns[idx] ? ' style="text-align:' + aligns[idx] + '"' : '') + '>' + h + '</th>';
+      head.forEach(function (h) {
+        html += '<th>' + h + '</th>';
       });
       html += '</tr></thead><tbody>';
       grid.forEach(function (row) {
@@ -184,10 +177,8 @@ function renderTables(s, store) {
         row.forEach(function (c) {
           if (c.skip) return;
           var attr = '';
-          var idx = typeof c.col === "number" ? c.col : row.indexOf(c);
           if (c.rowSpan > 1) attr += ' rowspan="' + c.rowSpan + '"';
           if (c.colSpan > 1) attr += ' colspan="' + c.colSpan + '"';
-          if (aligns[idx]) attr += ' style="text-align:' + aligns[idx] + '"';
           html += '<td' + attr + '>' + c.text + '</td>';
         });
         html += '</tr>';
