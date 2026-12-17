@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>题解审核 - 励洋辅助站</title>
+<link rel="icon" href="/favicon/favicon.ico">
+<link rel="stylesheet" href="/common.css">
+<style>
+  /* 与 /admin/admin.css 的 .admin-btn 保持一致的按钮风格 */
+  .admin-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 8px 14px;
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    background: var(--surface);
+    color: var(--text);
+    font-size: 13px;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background 0.15s, border-color 0.15s, color 0.15s;
+  }
+  .admin-btn:hover { background: var(--surface-soft); border-color: var(--primary); }
+  .admin-btn.primary { background: var(--primary); border-color: var(--primary); color: #fff; font-weight: 600; }
+  .admin-btn.primary:hover { background: var(--primary-dark); border-color: var(--primary-dark); }
+  .admin-btn.danger { color: var(--danger); }
+  .admin-btn.danger:hover { border-color: var(--danger); }
+  .admin-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+  .open-main { max-width: 1000px; margin: 0 auto; padding: 32px 24px 64px; }
+  .open-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.08);
+    padding: 24px;
+  }
+  .open-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+  }
+  .open-header h1 { margin: 0 0 6px; color: var(--primary-dark); font-size: 24px; }
+  .open-sub { margin: 0; color: var(--text-light); font-size: 14px; line-height: 1.7; }
+  .open-header-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .open-count { color: var(--text-light); font-size: 13px; }
+
+  .review-list { display: grid; gap: 12px; }
+  .review-item { border: 1px solid var(--border); border-radius: 6px; background: var(--surface-soft); padding: 14px 16px; }
+  .review-meta { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; font-size: 13px; color: var(--text-light); margin-bottom: 10px; }
+  .review-meta strong { color: var(--primary-dark); font-size: 15px; }
+  .review-code {
+    margin: 0 0 10px;
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    background: var(--surface);
+    color: var(--text);
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 12px;
+    line-height: 1.6;
+    white-space: pre-wrap;
+    word-break: break-word;
+    max-height: 320px;
+    overflow: auto;
+  }
+  .review-note { margin: 0 0 10px; font-size: 13px; color: var(--text); line-height: 1.6; white-space: pre-wrap; word-break: break-word; }
+  .review-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .review-empty { padding: 32px 16px; text-align: center; border: 1px dashed var(--border); border-radius: 6px; color: var(--text-light); font-size: 14px; }
+  .status-bar { min-height: 20px; margin-top: 12px; font-size: 13px; line-height: 1.6; }
+  .status-bar.error { color: var(--danger); }
+
+  @media (max-width: 600px) {
+    .open-main { padding: 24px 14px 48px; }
+    .open-card { padding: 18px 14px; }
+  }
+</style>
+</head>
+<body>
+
+<div id="siteNav"></div>
+<script src="/nav.js"></script>
+
+<main class="open-main">
+  <section class="open-card">
+    <div class="open-header">
+      <div>
+        <h1>题解审核</h1>
+        <p class="open-sub">审核用户提交的推荐题解。通过后状态变为 approved，并移交开发者处理。</p>
+      </div>
+      <div class="open-header-actions">
+        <a class="admin-btn" href="/open/admin/feedback.html">反馈管理</a>
+        <a class="admin-btn" href="/open/">OPEN 首页</a>
+      </div>
+    </div>
+
+    <p class="open-count" id="openCount">加载中…</p>
+    <div class="review-list" id="reviewList"></div>
+    <p class="status-bar" id="pageStatus" role="alert" aria-live="polite"></p>
+  </section>
+</main>
+
+<script>
+(function () {
+  var count = document.getElementById("openCount");
+  var list = document.getElementById("reviewList");
+  var pageStatus = document.getElementById("pageStatus");
+  var esc = window.LiYangEscape || function (s) { return String(s == null ? "" : s); };
+  var LANG = { cpp: "C++", python: "Python", java: "Java", c: "C" };
+
+  function setStatus(text, type) {
+    pageStatus.textContent = text;
+    pageStatus.className = "status-bar" + (type ? " " + type : "");
+  }
+
+  function langLabel(key) { return LANG[key] || key || "-"; }
+
+  function render(items) {
+    if (!items.length) {
+      count.textContent = "暂无待审核的题解";
+      list.innerHTML = '<div class="review-empty">当前没有待审核的提交。</div>';
+      return;
+    }
+    count.textContent = "待审核 " + items.length + " 条";
+    list.innerHTML = items.map(function (item) {
+      return '<article class="review-item" data-id="' + esc(item.id) + '">' +
+        '<div class="review-meta">' +
+          '<strong>题号 ' + esc(item.problem_id) + '</strong>' +
+          '<span>语言：' + esc(langLabel(item.language)) + '</span>' +
+          '<span>IP：' + esc(item.ip || "-") + '</span>' +
+          '<span>时间：' + esc(item.created_at || "-") + '</span>' +
+          '<span>状态：' + esc(item.status || "-") + '</span>' +
+        '</div>' +
+        (item.note ? '<p class="review-note">备注：' + esc(item.note) + '</p>' : '') +
+        '<pre class="review-code">' + esc(item.code) + '</pre>' +
+        '<div class="review-actions">' +
+          '<button type="button" class="admin-btn primary" data-action="approve">通过并移交开发者</button>' +
+          '<button type="button" class="admin-btn danger" data-action="reject">拒绝</button>' +
+        '</div>' +
+      '</article>';
+    }).join("");
+  }
+
+  function load() {
+    setStatus("", "");
+    fetch("/api/open/admin/solutions", { credentials: "same-origin" })
+      .then(function (r) {
+        if (r.status === 401) { location.replace("/admin/"); return null; }
+        return r.ok ? r.json() : null;
+      })
+      .then(function (data) {
+        if (!data) return;
+        var items = (data.items || []).filter(function (x) { return x && x.status === "pending"; });
+        render(items);
+      })
+      .catch(function () {
+        count.textContent = "";
+        list.innerHTML = '<div class="review-empty">加载失败，请刷新重试。</div>';
+      });
+  }
+
+  list.addEventListener("click", function (e) {
+    var btn = e.target.closest("button[data-action]");
+    if (!btn) return;
+    var box = btn.closest(".review-item");
+    if (!box || btn.disabled) return;
+
+    var id = box.getAttribute("data-id");
+    var action = btn.getAttribute("data-action");
+    var label = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = "处理中…";
+    setStatus("", "");
+
+    fetch("/api/open/admin/solution/" + encodeURIComponent(id), {
+      method: "POST",
+      credentials: "same-origin",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ action: action })
+    })
+      .then(function (r) {
+        if (r.status === 401) { location.replace("/admin/"); return null; }
+        return r.json().catch(function () { return null; }).then(function (d) {
+          return { ok: r.ok, data: d };
+        });
+      })
+      .then(function (res) {
+        if (res && res.ok && res.data && res.data.ok) {
+          load();
+        } else {
+          setStatus((res && res.data && res.data.error) || "操作失败，请稍后重试", "error");
+          btn.disabled = false;
+          btn.textContent = label;
+        }
+      })
+      .catch(function () {
+        setStatus("网络异常，请稍后重试", "error");
+        btn.disabled = false;
+        btn.textContent = label;
+      });
+  });
+
+  // 沿用现有管理员鉴权：未登录跳转 /admin/ 登录页
+  fetch("/api/admin/session", { credentials: "same-origin" })
+    .then(function (r) { return r.json(); })
+    .then(function (d) {
+      if (!d || !d.authenticated) { location.replace("/admin/"); return; }
+      load();
+    })
+    .catch(function () { location.replace("/admin/"); });
+})();
+</script>
+
+</body>
+</html>

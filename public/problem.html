@@ -295,6 +295,37 @@
     .fab-panel { right: 72px; bottom: 16%; }
     .list-sort-btn { top: 16px; right: 16px; }
   }
+
+  /* 题解语言标签页：与题解按钮同一风格，选中态用主题主色 */
+  .solution-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 12px;
+  }
+  .solution-tabs:empty { display: none; }
+  .solution-tabs .lang-tab {
+    padding: 4px 12px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background: var(--surface-soft);
+    color: var(--text-light);
+    font-family: inherit;
+    font-size: 13px;
+    line-height: 1.5;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s, color 0.15s;
+  }
+  .solution-tabs .lang-tab:hover {
+    border-color: var(--primary);
+    color: var(--primary-dark);
+  }
+  .solution-tabs .lang-tab.active {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+    font-weight: bold;
+  }
 </style>
 </head>
 <body>
@@ -385,6 +416,7 @@
     <section id="secSolution" hidden>
       <h2>题解</h2>
       <button class="solution-btn" onclick="toggleSolution()">显示题解</button>
+      <div class="solution-tabs" id="solutionTabs"></div>
       <div class="solution-box" id="solutionBox">
         <div class="code-row">
           <div class="code-area">
@@ -449,6 +481,80 @@
 
 <script>
   // ===== 题解交互 =====
+  // SOLUTIONS: [{key, label, code}]，由接口 solutions 生成；CURRENT_SOLUTION 为当前选中项
+  var SOLUTIONS = [];
+  var CURRENT_SOLUTION = null;
+  var LANG_LABELS = { cpp: "C++", python: "Python", java: "Java", c: "C" };
+
+  // 语言键归一化：兼容 cpp / c++ / C++ / cxx / py / 显示名等写法
+  function normalizeSolutionLang(value) {
+    var s = String(value == null ? "" : value).toLowerCase().replace(/[^a-z0-9+#]/g, "");
+    if (s === "c++" || s === "cpp" || s === "cxx" || s === "cc" || s === "cplusplus") return "cpp";
+    if (s === "c") return "c";
+    if (s === "python" || s === "py") return "python";
+    if (s === "java") return "java";
+    return "cpp";
+  }
+
+  // 按接口数据生成标签页并默认选中第一段；无可用题解时隐藏整个 section
+  function setupSolutions(list) {
+    SOLUTIONS = (list || []).map(function (item) {
+      var key = normalizeSolutionLang(item && item.language);
+      return {
+        key: key,
+        label: LANG_LABELS[key] || (item && item.language) || key,
+        code: String((item && item.code) || "").replace(/\r\n?/g, "\n")
+      };
+    });
+
+    var tabs = document.getElementById("solutionTabs");
+    var section = document.getElementById("secSolution");
+    tabs.innerHTML = "";
+
+    if (!SOLUTIONS.length) {
+      CURRENT_SOLUTION = null;
+      section.hidden = true;
+      return;
+    }
+
+    section.hidden = false;
+    SOLUTIONS.forEach(function (item, idx) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "lang-tab" + (idx === 0 ? " active" : "");
+      btn.textContent = item.label;
+      btn.addEventListener("click", function () { selectSolution(idx); });
+      tabs.appendChild(btn);
+    });
+    selectSolution(0);
+  }
+
+  // 切换语言：写入 solutionSource，再按对应语言重绘高亮与行号
+  function selectSolution(index) {
+    var item = SOLUTIONS[index];
+    if (!item) return;
+    CURRENT_SOLUTION = item;
+    var tabs = document.getElementById("solutionTabs");
+    Array.prototype.forEach.call(tabs.querySelectorAll(".lang-tab"), function (btn, i) {
+      btn.classList.toggle("active", i === index);
+    });
+    document.getElementById("solutionSource").textContent = item.code;
+    if (typeof renderSolution === "function") renderSolution(item.code, item.key);
+  }
+
+  // 数据填充：优先 solutions；为空但旧 solution 非空时回退为一条 cpp；都没有则隐藏
+  function applySolutions(p) {
+    var list = Array.isArray(p.solutions) && p.solutions.length ? p.solutions : [];
+    if (!list.length && p.solution) list = [{ language: "cpp", code: p.solution }];
+    setupSolutions(list);
+  }
+
+  // highlight.js 在 DOMContentLoaded 时会无参按 cpp 重绘一次；
+  // 该监听注册在 highlight.js 之后，因此在其后重新应用当前语言，避免覆盖非 cpp 的高亮。
+  document.addEventListener("DOMContentLoaded", function () {
+    if (CURRENT_SOLUTION) selectSolution(SOLUTIONS.indexOf(CURRENT_SOLUTION));
+  });
+
   function toggleSolution() {
     var box = document.getElementById("solutionBox");
     var btn = document.querySelector(".solution-btn");
@@ -1102,12 +1208,8 @@
       document.getElementById("secSample").hidden = false;
     }
 
-    if (p.solution) {
-      // 统一换行符，避免源码里的 CRLF 影响行号与复制
-      document.getElementById("solutionSource").textContent = p.solution.replace(/\r\n?/g, "\n");
-      renderSolution();
-      document.getElementById("secSolution").hidden = false;
-    }
+    // 题解：优先多语言 solutions，回退旧 solution，都没有则隐藏题解区
+    applySolutions(p);
 
     // 提交链接带上题号（示例题 0000 不带）
     if (p.id !== "0000") {

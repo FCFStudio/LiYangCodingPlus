@@ -15,6 +15,41 @@ CREATE TABLE IF NOT EXISTS problems (
     updated_at    TEXT DEFAULT (datetime('now', 'localtime'))
 );
 
+-- 题解（一题多题解，每条带语言；language 取 cpp/python/java/c 等稳定键）
+CREATE TABLE IF NOT EXISTS problem_solutions (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    problem_id TEXT NOT NULL,
+    language   TEXT NOT NULL DEFAULT 'cpp',
+    code       TEXT DEFAULT '',
+    sort_order INTEGER DEFAULT 0,
+    created_at TEXT DEFAULT (datetime('now', 'localtime'))
+);
+CREATE INDEX IF NOT EXISTS idx_problem_solutions_pid ON problem_solutions (problem_id);
+
+-- 用户提交的推荐题解（匿名，记录 IP 防刷；status: pending/approved/rejected）
+CREATE TABLE IF NOT EXISTS user_solutions (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    problem_id TEXT NOT NULL,
+    language   TEXT NOT NULL DEFAULT 'cpp',
+    code       TEXT NOT NULL,
+    note       TEXT DEFAULT '',
+    ip         TEXT DEFAULT '',
+    status     TEXT NOT NULL DEFAULT 'pending',
+    created_at TEXT DEFAULT (datetime('now', 'localtime'))
+);
+CREATE INDEX IF NOT EXISTS idx_user_solutions_status ON user_solutions (status);
+
+-- 用户反馈与疑问（匿名，记录 IP 防刷）
+CREATE TABLE IF NOT EXISTS feedbacks (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    content    TEXT NOT NULL,
+    contact    TEXT DEFAULT '',
+    ip         TEXT DEFAULT '',
+    status     TEXT NOT NULL DEFAULT 'pending',
+    created_at TEXT DEFAULT (datetime('now', 'localtime'))
+);
+CREATE INDEX IF NOT EXISTS idx_feedbacks_status ON feedbacks (status);
+
 -- 题目标签（一题多标签）
 CREATE TABLE IF NOT EXISTS problem_tags (
     problem_id TEXT NOT NULL,

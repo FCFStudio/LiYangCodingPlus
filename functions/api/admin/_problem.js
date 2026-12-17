@@ -1,4 +1,5 @@
 // 题目管理：请求校验与 D1 写入语句（下划线开头，不作为路由）
+import { isLanguage } from "../_solution-lang.js";
 
 export async function readJson(request) {
   try {
@@ -71,6 +72,24 @@ export function normalizeProblem(data, idFromPath) {
     if (samples.length >= 30) break;
   }
 
+  // 多语言题解：优先使用 solutions 数组；未提供时把旧 solution 当作一条 cpp 题解。
+  const legacySolution = text(raw.solution, "题解源码", 200000);
+  let rawSolutions = raw.solutions;
+  if (rawSolutions == null) {
+    rawSolutions = legacySolution ? [{ language: "cpp", code: legacySolution }] : [];
+  }
+  if (!Array.isArray(rawSolutions)) throw new Error("题解必须是数组");
+  const solutions = [];
+  for (const item of rawSolutions) {
+    if (!item || typeof item !== "object") throw new Error("题解格式不正确");
+    const language = String(item.language == null ? "" : item.language);
+    if (!isLanguage(language)) throw new Error("题解语言不支持：" + language);
+    const code = text(item.code, "题解源码", 200000);
+    if (!code) continue;
+    solutions.push({ language, code });
+    if (solutions.length >= 30) break;
+  }
+
   return {
     id,
     name,
@@ -78,15 +97,24 @@ export function normalizeProblem(data, idFromPath) {
     inputFormat: text(raw.inputFormat, "输入格式", 200000),
     outputFormat: text(raw.outputFormat, "输出格式", 200000),
     hint: text(raw.hint, "提示", 200000),
-    solution: text(raw.solution, "题解源码", 200000),
+    solution: solutions.length ? solutions[0].code : legacySolution,
     sortOrder: sortOrder(raw.sortOrder, id),
     tags,
     samples,
+    solutions,
   };
 }
 
 function mainValues(v) {
   return [v.id, v.name, v.description, v.inputFormat, v.outputFormat, v.hint, v.solution, v.sortOrder];
+}
+
+function solutionInsertStatements(db, v, problemId) {
+  return v.solutions.map((s, index) =>
+    db.prepare(
+      "INSERT INTO problem_solutions (problem_id, language, code, sort_order) VALUES (?, ?, ?, ?)"
+    ).bind(problemId, s.language, s.code, index)
+  );
 }
 
 const MAIN_COLUMNS =
@@ -109,6 +137,7 @@ export function problemInsertStatements(db, v) {
         .bind(v.id, sample.input, sample.output, index)
     );
   });
+  solutionInsertStatements(db, v, v.id).forEach((s) => statements.push(s));
   return statements;
 }
 
@@ -119,8 +148,10 @@ export function problemUpdateStatements(db, v, oldId) {
   if (targetId !== v.id) {
     statements.push(db.prepare("DELETE FROM problem_tags WHERE problem_id = ?").bind(v.id));
     statements.push(db.prepare("DELETE FROM problem_samples WHERE problem_id = ?").bind(v.id));
+    statements.push(db.prepare("DELETE FROM problem_solutions WHERE problem_id = ?").bind(v.id));
     statements.push(db.prepare("DELETE FROM problem_tags WHERE problem_id = ?").bind(targetId));
     statements.push(db.prepare("DELETE FROM problem_samples WHERE problem_id = ?").bind(targetId));
+    statements.push(db.prepare("DELETE FROM problem_solutions WHERE problem_id = ?").bind(targetId));
     statements.push(
       db.prepare(
         `UPDATE problems SET id = ?, name = ?, description = ?, input_format = ?, output_format = ?, hint = ?, solution = ?, sort_order = ?, updated_at = datetime('now','localtime') WHERE id = ?`
@@ -134,6 +165,7 @@ export function problemUpdateStatements(db, v, oldId) {
     );
     statements.push(db.prepare("DELETE FROM problem_tags WHERE problem_id = ?").bind(v.id));
     statements.push(db.prepare("DELETE FROM problem_samples WHERE problem_id = ?").bind(v.id));
+    statements.push(db.prepare("DELETE FROM problem_solutions WHERE problem_id = ?").bind(v.id));
   }
 
   v.tags.forEach((tag, index) => {
@@ -147,6 +179,7 @@ export function problemUpdateStatements(db, v, oldId) {
         .bind(v.id, sample.input, sample.output, index)
     );
   });
+  solutionInsertStatements(db, v, v.id).forEach((s) => statements.push(s));
   return statements;
 }
 
@@ -154,6 +187,7 @@ export function problemDeleteStatements(db, id) {
   return [
     db.prepare("DELETE FROM problem_tags WHERE problem_id = ?").bind(id),
     db.prepare("DELETE FROM problem_samples WHERE problem_id = ?").bind(id),
+    db.prepare("DELETE FROM problem_solutions WHERE problem_id = ?").bind(id),
     db.prepare("DELETE FROM problems WHERE id = ?").bind(id),
   ];
 }

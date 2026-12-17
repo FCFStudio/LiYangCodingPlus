@@ -35,7 +35,7 @@
   async function api(path, options) {
     var response = await fetch(path, Object.assign({ credentials: "same-origin" }, options || {}));
     if (response.status === 401) {
-      window.location.replace("/admin/");
+      window.location.replace("/open/developer/");
       return null;
     }
     return response;
@@ -212,14 +212,14 @@
 
   logoutBtn.addEventListener("click", function () {
     fetch("/api/admin/logout", { method: "POST", credentials: "same-origin" })
-      .finally(function () { window.location.replace("/admin/"); });
+      .finally(function () { window.location.replace("/open/developer/"); });
   });
 
   fetch("/api/admin/session", { credentials: "same-origin" })
     .then(function (r) { return r.json(); })
     .then(function (d) {
       if (!d || !d.authenticated) {
-        window.location.replace("/admin/");
+        window.location.replace("/open/developer/");
         return;
       }
       return loadAnnouncements();

@@ -12,6 +12,7 @@
 <link rel="stylesheet" href="/admin/admin.css">
 </head>
 <body>
+<script>location.replace("/open/developer/problems/");</script>
 
 <div id="siteNav"></div>
 <script src="/nav.js"></script>
@@ -95,8 +96,10 @@
         </div>
 
         <div class="field">
-          <label for="fSolution">题解源码</label>
-          <textarea id="fSolution" name="solution" class="code" placeholder="可留空；保存后问题页会生成高亮代码"></textarea>
+          <label>题解源码</label>
+          <div class="solutions-box" id="solutionsBox" style="display:grid; gap:10px"></div>
+          <button class="admin-btn" id="addSolutionBtn" type="button" style="margin-top:8px">+ 添加题解</button>
+          <span class="field-hint">可添加多条题解，每条指定语言（C++ / Python / Java / C）与代码；留空的题解不会被保存</span>
         </div>
 
         <div class="form-actions">
@@ -141,7 +144,7 @@
           <li><code>description</code> / <code>inputFormat</code> / <code>outputFormat</code> / <code>hint</code>：Markdown 文本。</li>
           <li><code>tags</code>：字符串数组，按顺序保存；每项为“分类 + 标签名”（分类以编码前缀写入字符串，旧标签无前缀也能正常读取）。</li>
           <li><code>samples</code>：对象数组，每项为 <code>{ input, output }</code>，按顺序保存。</li>
-          <li><code>solution</code>：题解源码文本。</li>
+          <li><code>solutions</code>：对象数组，每项为 <code>{ language, code }</code>，<code>language</code> 为 <code>cpp</code> / <code>python</code> / <code>java</code> / <code>c</code>；旧的单条 <code>solution</code> 文本仍可读取（按 cpp 处理）。</li>
         </ul>
       </details>
       </div>

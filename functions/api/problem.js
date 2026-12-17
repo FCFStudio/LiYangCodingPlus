@@ -21,6 +21,14 @@ export async function onRequestGet({ request, env }) {
       "SELECT input, output FROM problem_samples WHERE problem_id = ? ORDER BY sort_order, id"
     ).bind(id).all();
 
+    // 多语言题解；无记录时用旧 solution 字段回退为一条 cpp 题解
+    const solRows = await env.DB.prepare(
+      "SELECT id, language, code FROM problem_solutions WHERE problem_id = ? ORDER BY sort_order, id"
+    ).bind(id).all();
+    const solutions = solRows.results.length
+      ? solRows.results
+      : p.solution ? [{ id: 0, language: "cpp", code: p.solution }] : [];
+
     // 缓存由前端 sessionStorage 控制，接口本身不写入浏览器/CDN 缓存。
     return json(
       {
@@ -31,6 +39,7 @@ export async function onRequestGet({ request, env }) {
         outputFormat: p.output_format,
         hint: p.hint,
         solution: p.solution,
+        solutions,
         tags: tags.results.map((t) => t.tag),
         samples: samples.results,
       },

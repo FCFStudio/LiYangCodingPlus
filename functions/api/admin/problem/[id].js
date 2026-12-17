@@ -32,6 +32,12 @@ async function readProblem(db, id) {
   const sampleRows = await db.prepare(
     "SELECT input, output FROM problem_samples WHERE problem_id = ? ORDER BY sort_order, id"
   ).bind(id).all();
+  const solRows = await db.prepare(
+    "SELECT id, language, code FROM problem_solutions WHERE problem_id = ? ORDER BY sort_order, id"
+  ).bind(id).all();
+  const solutions = solRows.results.length
+    ? solRows.results
+    : p.solution ? [{ id: 0, language: "cpp", code: p.solution }] : [];
 
   return {
     id: p.id,
@@ -41,6 +47,7 @@ async function readProblem(db, id) {
     outputFormat: p.output_format,
     hint: p.hint,
     solution: p.solution,
+    solutions,
     sortOrder: p.sort_order,
     updatedAt: p.updated_at,
     tags: tagRows.results.map((row) => row.tag),

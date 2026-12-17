@@ -27,8 +27,19 @@
     inputFormat: document.getElementById("fInputFormat"),
     outputFormat: document.getElementById("fOutputFormat"),
     hint: document.getElementById("fHint"),
-    solution: document.getElementById("fSolution"),
+    solutionsBox: document.getElementById("solutionsBox"),
+    addSolutionBtn: document.getElementById("addSolutionBtn"),
   };
+  var solutionsBox = fields.solutionsBox;
+  var addSolutionBtn = fields.addSolutionBtn;
+
+  var SOLUTION_LANGUAGES = [
+    { value: "cpp", label: "C++" },
+    { value: "python", label: "Python" },
+    { value: "java", label: "Java" },
+    { value: "c", label: "C" },
+  ];
+  var DEFAULT_SOLUTION_LANGUAGE = "cpp";
 
   function escapeHTML(value) {
     return String(value == null ? "" : value).replace(/[&<>"']/g, function (c) {
@@ -53,7 +64,7 @@
   async function api(path, options) {
     var response = await fetch(path, Object.assign({ credentials: "same-origin" }, options || {}));
     if (response.status === 401) {
-      window.location.replace("/admin/");
+      window.location.replace("/open/developer/");
       return null;
     }
     return response;
@@ -82,6 +93,73 @@
 
   function clearSamples() {
     samplesBox.innerHTML = "";
+  }
+
+  function addSolutionRow(language, code) {
+    var lang = SOLUTION_LANGUAGES.some(function (item) { return item.value === language; })
+      ? language
+      : DEFAULT_SOLUTION_LANGUAGE;
+
+    var row = document.createElement("div");
+    row.className = "solution-row";
+    row.style.display = "flex";
+    row.style.flexWrap = "wrap";
+    row.style.gap = "10px";
+    row.style.alignItems = "flex-start";
+
+    var langField = document.createElement("div");
+    langField.className = "field";
+    langField.style.flex = "0 0 110px";
+    var select = document.createElement("select");
+    select.setAttribute("data-sol-lang", "");
+    SOLUTION_LANGUAGES.forEach(function (item) {
+      var option = document.createElement("option");
+      option.value = item.value;
+      option.textContent = item.label;
+      if (item.value === lang) option.selected = true;
+      select.appendChild(option);
+    });
+    langField.appendChild(select);
+
+    var codeField = document.createElement("div");
+    codeField.className = "field";
+    codeField.style.flex = "1 1 320px";
+    codeField.style.minWidth = "0";
+    var textarea = document.createElement("textarea");
+    textarea.className = "code";
+    textarea.style.minHeight = "120px";
+    textarea.setAttribute("data-sol-code", "");
+    textarea.placeholder = "可留空；留空的题解不会保存";
+    textarea.value = code == null ? "" : String(code);
+    codeField.appendChild(textarea);
+
+    var removeBtn = document.createElement("button");
+    removeBtn.className = "admin-btn danger";
+    removeBtn.type = "button";
+    removeBtn.setAttribute("data-remove-solution", "");
+    removeBtn.textContent = "删除";
+
+    row.appendChild(langField);
+    row.appendChild(codeField);
+    row.appendChild(removeBtn);
+    solutionsBox.appendChild(row);
+    return row;
+  }
+
+  function clearSolutions() {
+    solutionsBox.innerHTML = "";
+  }
+
+  function currentSolutionCode() {
+    var rows = solutionsBox.querySelectorAll(".solution-row");
+    var firstCode = "";
+    for (var i = 0; i < rows.length; i += 1) {
+      var textarea = rows[i].querySelector("[data-sol-code]");
+      if (!textarea) continue;
+      if (i === 0) firstCode = textarea.value;
+      if (textarea.value.trim()) return textarea.value;
+    }
+    return firstCode;
   }
 
   // 标签分类元数据由 /nav.js 提供；这里保留兜底实现，避免脚本加载顺序导致下拉为空。
@@ -187,7 +265,7 @@
       }
     });
 
-    var code = fields.solution.value;
+    var code = currentSolutionCode();
     if (solutionSource) solutionSource.textContent = code;
     if (code.trim() && typeof renderSolution === "function") {
       renderSolution();
@@ -223,6 +301,7 @@
       outputFormat: "",
       hint: "",
       solution: "",
+      solutions: [],
       tags: [],
       samples: [],
     };
@@ -293,6 +372,8 @@
     addSampleRow();
     clearTags();
     addTagRow();
+    clearSolutions();
+    addSolutionRow();
     setStatus("");
     updatePreview();
   }
@@ -318,7 +399,15 @@
     fields.inputFormat.value = p.inputFormat || "";
     fields.outputFormat.value = p.outputFormat || "";
     fields.hint.value = p.hint || "";
-    fields.solution.value = p.solution || "";
+
+    clearSolutions();
+    if (p.solutions && p.solutions.length) {
+      p.solutions.forEach(function (s) { addSolutionRow(s.language, s.code); });
+    } else if (p.solution) {
+      addSolutionRow(DEFAULT_SOLUTION_LANGUAGE, p.solution);
+    } else {
+      addSolutionRow();
+    }
 
     clearSamples();
     if (p.samples && p.samples.length) {
@@ -395,6 +484,15 @@
       if (input || output) samples.push({ input: input, output: output });
     });
 
+    var solutions = [];
+    Array.prototype.forEach.call(solutionsBox.querySelectorAll(".solution-row"), function (row) {
+      var code = row.querySelector("[data-sol-code]").value;
+      if (!code.trim()) return;
+      var select = row.querySelector("[data-sol-lang]");
+      var language = select ? select.value : DEFAULT_SOLUTION_LANGUAGE;
+      solutions.push({ language: language, code: code });
+    });
+
     return {
       id: fields.id.value.trim(),
       name: fields.name.value.trim(),
@@ -404,7 +502,8 @@
       outputFormat: fields.outputFormat.value,
       hint: fields.hint.value,
       samples: samples,
-      solution: fields.solution.value,
+      solutions: solutions,
+      solution: solutions.length ? solutions[0].code : "",
     };
   }
 
@@ -477,6 +576,22 @@
 
   addSampleBtn.addEventListener("click", function () { addSampleRow(); });
   addTagBtn.addEventListener("click", function () { addTagRow(); });
+  addSolutionBtn.addEventListener("click", function () { addSolutionRow(); });
+
+  solutionsBox.addEventListener("click", function (e) {
+    var btn = e.target.closest("[data-remove-solution]");
+    if (!btn) return;
+    var row = btn.closest(".solution-row");
+    if (row) row.remove();
+    updatePreview();
+  });
+
+  solutionsBox.addEventListener("input", function (e) {
+    if (e.target && e.target.matches("[data-sol-code]")) updatePreview();
+  });
+  solutionsBox.addEventListener("change", function (e) {
+    if (e.target && e.target.matches("[data-sol-lang]")) updatePreview();
+  });
 
   quickCreateBtn.addEventListener("click", quickCreate);
 
@@ -484,9 +599,10 @@
     this.value = this.value.replace(/\D/g, "");
   });
 
-  ["description", "inputFormat", "outputFormat", "hint", "solution"].forEach(function (key) {
+  ["description", "inputFormat", "outputFormat", "hint"].forEach(function (key) {
     fields[key].addEventListener("input", updatePreview);
   });
+  // solution 相关输入由 solutionsBox 上的代理监听处理（data-sol-code / data-sol-lang）。
 
   document.querySelectorAll("[data-preview-tab]").forEach(function (btn) {
     btn.addEventListener("click", function () {
@@ -515,14 +631,14 @@
 
   logoutBtn.addEventListener("click", function () {
     fetch("/api/admin/logout", { method: "POST", credentials: "same-origin" })
-      .finally(function () { window.location.replace("/admin/"); });
+      .finally(function () { window.location.replace("/open/developer/"); });
   });
 
   fetch("/api/admin/session", { credentials: "same-origin" })
     .then(function (r) { return r.json(); })
     .then(function (d) {
       if (!d || !d.authenticated) {
-        window.location.replace("/admin/");
+        window.location.replace("/open/developer/");
         return;
       }
       hideEditor();

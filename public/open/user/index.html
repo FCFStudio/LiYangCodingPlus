@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>使用者的OPEN - 励洋辅助站</title>
+<link rel="icon" href="/favicon/favicon.ico">
+<link rel="stylesheet" href="/common.css">
+<style>
+  /* 与 /admin/admin.css 的 .admin-btn 保持一致的按钮风格 */
+  .admin-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 12px 20px;
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    background: var(--surface);
+    color: var(--text);
+    font-size: 15px;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background 0.15s, border-color 0.15s, color 0.15s;
+  }
+  .admin-btn:hover { background: var(--surface-soft); border-color: var(--primary); }
+  .admin-btn.primary { background: var(--primary); border-color: var(--primary); color: #fff; font-weight: 600; }
+  .admin-btn.primary:hover { background: var(--primary-dark); border-color: var(--primary-dark); }
+  .admin-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+  .open-hero { text-align: center; padding: 20px 0 8px; }
+  .open-hero h1 { margin: 0 0 10px; font-size: 30px; color: var(--primary-dark); }
+  .open-hero p { margin: 0; font-size: 15px; color: var(--text-light); line-height: 1.7; }
+
+  .open-user-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 14px;
+    margin-top: 28px;
+  }
+  .open-user-actions .admin-btn { min-width: 180px; }
+</style>
+</head>
+<body>
+
+<div id="siteNav"></div>
+<script src="/nav.js"></script>
+
+<main class="main">
+  <section class="open-hero">
+    <h1>使用者的OPEN</h1>
+    <p>分享你的推荐题解，或向我们反馈问题与疑问。</p>
+  </section>
+
+  <nav class="open-user-actions" aria-label="使用者功能">
+    <a class="admin-btn primary" href="/open/user/sulotion">提交题解</a>
+    <a class="admin-btn" href="/open/user/feedback">反馈与疑问</a>
+  </nav>
+</main>
+
+</body>
+</html>
