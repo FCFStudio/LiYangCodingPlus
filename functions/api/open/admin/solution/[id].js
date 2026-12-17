@@ -2,11 +2,11 @@
 //   { action: "approve" } → status = approved（通过并移交开发者）
 //   { action: "reject"  } → status = rejected
 import { json, badRequest, notFound, serverError } from "../../../_lib.js";
-import { currentSession, unauthorized } from "../../../admin/_auth.js";
+import { currentAdminSession, unauthorized } from "../../../admin/_auth.js";
 
 export async function onRequestPost({ request, env, params }) {
   try {
-    if (!(await currentSession(request, env))) return unauthorized();
+    if (!(await currentAdminSession(request, env))) return unauthorized();
 
     const id = Number(String(params.id == null ? "" : params.id));
     if (!Number.isInteger(id) || id <= 0) return badRequest("提交编号不合法");

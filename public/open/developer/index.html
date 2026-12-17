@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
-<title>管理验证 - 励洋辅助站</title>
+<title>开发者验证 - 励洋辅助站</title>
 <link rel="icon" href="/favicon/favicon.ico">
 <link rel="stylesheet" href="/common.css">
 <link rel="stylesheet" href="/admin/admin.css">
@@ -16,13 +16,13 @@
 
 <main class="admin-main">
   <section class="admin-card login-wrap" id="loginCard">
-    <h1>管理入口验证</h1>
-    <p class="login-sub">请输入管理密钥。验证成功后进入管理首页；密钥只在服务端校验，登录状态仅在当前浏览器会话有效，关闭浏览器后需要重新验证。</p>
+    <h1>开发者入口验证</h1>
+    <p class="login-sub">请输入开发者密钥。验证成功后进入开发者首页；密钥只在服务端校验，登录状态仅在当前浏览器会话有效，关闭浏览器后需要重新验证。</p>
 
     <form id="keyForm" class="admin-form" autocomplete="on">
       <div class="field">
-        <label for="adminKey">管理密钥</label>
-        <input id="adminKey" name="key" type="password" autocomplete="current-password" placeholder="请输入管理密钥" required>
+        <label for="adminKey">开发者密钥</label>
+        <input id="adminKey" name="key" type="password" autocomplete="current-password" placeholder="请输入开发者密钥" required>
       </div>
       <div class="form-actions">
         <button id="verifyBtn" class="admin-btn primary" type="submit">验证并进入</button>
@@ -32,7 +32,7 @@
   </section>
 
   <section class="admin-card login-wrap" id="adminHub" hidden>
-    <h1>管理首页</h1>
+    <h1>开发者首页</h1>
     <p class="login-sub">验证通过。请选择要管理的内容。</p>
 
     <div class="hub-links">
@@ -47,6 +47,10 @@
       <a class="hub-link" href="/open/developer/announcement/">
         <strong>公告管理</strong>
         <span>在列表中直接编辑首页公告内容和日期。</span>
+      </a>
+      <a class="hub-link" href="/open/developer/sulotion.html">
+        <strong>用户题解</strong>
+        <span>查看用户提交的推荐题解，以及管理员一审通过、移交开发者的题解。</span>
       </a>
     </div>
 
@@ -106,7 +110,7 @@
     }, 1000);
   }
 
-  fetch("/api/admin/session", { credentials: "same-origin" })
+  fetch("/api/developer/session", { credentials: "same-origin" })
     .then(function (r) { return r.json(); })
     .then(function (d) {
       if (d && d.authenticated) showHub();
@@ -115,7 +119,7 @@
     .catch(function () {});
 
   hubLogoutBtn.addEventListener("click", function () {
-    fetch("/api/admin/logout", { method: "POST", credentials: "same-origin" })
+    fetch("/api/developer/logout", { method: "POST", credentials: "same-origin" })
       .finally(showLogin);
   });
 
@@ -127,7 +131,7 @@
     button.disabled = true;
     button.textContent = "验证中…";
 
-    fetch("/api/admin/login", {
+    fetch("/api/developer/login", {
       method: "POST",
       credentials: "same-origin",
       headers: { "content-type": "application/json" },

@@ -1,4 +1,8 @@
 (function () {
+  var devMode = !!window.LIYANG_DEV_MODE;
+  var authSessionUrl = devMode ? "/api/developer/session" : "/api/" + "admin/session";
+  var authLogoutUrl = devMode ? "/api/developer/logout" : "/api/" + "admin/logout";
+
   var form = document.getElementById("lessonForm");
   var list = document.getElementById("lessonList");
   var count = document.getElementById("lessonCount");
@@ -484,11 +488,11 @@
   resetBtn.addEventListener("click", hideEditor);
 
   logoutBtn.addEventListener("click", function () {
-    fetch("/api/admin/logout", { method: "POST", credentials: "same-origin" })
+    fetch(authLogoutUrl, { method: "POST", credentials: "same-origin" })
       .finally(function () { window.location.replace("/open/developer/"); });
   });
 
-  fetch("/api/admin/session", { credentials: "same-origin" })
+  fetch(authSessionUrl, { credentials: "same-origin" })
     .then(function (r) { return r.json(); })
     .then(function (d) {
       if (!d || !d.authenticated) {

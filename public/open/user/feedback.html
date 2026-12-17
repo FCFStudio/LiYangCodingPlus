@@ -6,65 +6,13 @@
 <title>反馈与疑问 - 励洋辅助站</title>
 <link rel="icon" href="/favicon/favicon.ico">
 <link rel="stylesheet" href="/common.css">
+<link rel="stylesheet" href="/admin/admin.css">
 <style>
-  /* 与 /admin/admin.css 的 .admin-btn 保持一致的按钮风格 */
-  .admin-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    padding: 8px 14px;
-    border: 1px solid var(--border);
-    border-radius: 5px;
-    background: var(--surface);
-    color: var(--text);
-    font-size: 14px;
-    cursor: pointer;
-    text-decoration: none;
-    transition: background 0.15s, border-color 0.15s, color 0.15s;
-  }
-  .admin-btn:hover { background: var(--surface-soft); border-color: var(--primary); }
-  .admin-btn.primary { background: var(--primary); border-color: var(--primary); color: #fff; font-weight: 600; }
-  .admin-btn.primary:hover { background: var(--primary-dark); border-color: var(--primary-dark); }
-  .admin-btn:disabled { opacity: 0.55; cursor: not-allowed; }
-
-  .open-card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    box-shadow: 0 2px 10px rgba(249, 115, 22, 0.08);
-    padding: 24px;
-  }
-  .open-card h1 { margin: 0 0 8px; color: var(--primary-dark); font-size: 24px; }
-  .open-sub { margin: 0 0 22px; color: var(--text-light); font-size: 14px; line-height: 1.7; }
-
-  .open-form { display: grid; gap: 14px; }
-  .field label { display: block; margin-bottom: 6px; font-size: 13px; font-weight: 600; color: var(--text); }
-  .field input,
-  .field textarea {
-    width: 100%;
-    padding: 10px 12px;
-    border: 1px solid var(--border);
-    border-radius: 5px;
-    background: var(--surface);
-    color: var(--text);
-    font-family: inherit;
-    font-size: 14px;
-    outline: none;
-    transition: border-color 0.15s, box-shadow 0.15s;
-  }
-  .field input:focus,
-  .field textarea:focus { border-color: var(--primary); box-shadow: 0 0 0 2px var(--primary-light); }
-  .field textarea { min-height: 160px; resize: vertical; line-height: 1.6; }
-  .field-hint { display: block; margin-top: 4px; color: var(--text-light); font-size: 11px; }
-  .form-actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
-  .status-bar { min-height: 20px; font-size: 13px; line-height: 1.6; }
-  .status-bar.success { color: var(--success); }
-  .status-bar.error { color: var(--danger); }
+  /* 卡片、表单、按钮、状态栏、窄屏布局均来自 /admin/admin.css */
+  .admin-card h1 { margin: 0 0 8px; color: var(--primary-dark); font-size: 24px; }
+  .submit-tip { margin: 8px 0 0; color: var(--text-light); font-size: 12px; line-height: 1.6; }
   .open-back { display: inline-block; margin-top: 18px; color: var(--text-light); font-size: 13px; text-decoration: none; }
   .open-back:hover { color: var(--primary-dark); }
-
-  @media (max-width: 600px) { .open-card { padding: 18px 14px; } }
 </style>
 </head>
 <body>
@@ -72,12 +20,12 @@
 <div id="siteNav"></div>
 <script src="/nav.js"></script>
 
-<main class="main">
-  <section class="open-card">
+<main class="admin-main">
+  <section class="admin-card">
     <h1>反馈与疑问</h1>
-    <p class="open-sub">遇到错误或有问题想问？留下内容和联系方式（可选），我们会尽快处理。</p>
+    <p class="login-sub">遇到错误或有问题想问？可以选择站内直接提交（仅管理员可见），或前往 GitHub Issues 公开发布。</p>
 
-    <form id="feedbackForm" class="open-form">
+    <form id="feedbackForm" class="admin-form">
       <div class="field">
         <label for="content">反馈内容</label>
         <textarea id="content" name="content" maxlength="20000" placeholder="请描述你遇到的问题或疑问" required></textarea>
@@ -91,9 +39,11 @@
       </div>
 
       <div class="form-actions">
-        <button id="submitBtn" class="admin-btn primary" type="submit">提交反馈</button>
+        <button id="submitBtn" class="admin-btn primary" type="submit">直接提交</button>
+        <button id="githubBtn" class="admin-btn" type="button">去 GitHub Issue 提交</button>
         <p id="submitStatus" class="status-bar" role="alert" aria-live="polite"></p>
       </div>
+      <p class="submit-tip">直接提交仅管理员可见；GitHub Issue 是公开页面，跳转时会带上已填写的反馈内容（最多 500 字），不会带上联系方式，请勿填写隐私信息。</p>
     </form>
 
     <a class="open-back" href="/open/user/">← 返回使用者的OPEN</a>
@@ -104,12 +54,29 @@
 (function () {
   var form = document.getElementById("feedbackForm");
   var button = document.getElementById("submitBtn");
+  var githubBtn = document.getElementById("githubBtn");
+  var contentInput = document.getElementById("content");
   var status = document.getElementById("submitStatus");
 
   function setStatus(text, type) {
     status.textContent = text;
     status.className = "status-bar" + (type ? " " + type : "");
   }
+
+  githubBtn.addEventListener("click", function () {
+    var content = contentInput.value.trim();
+    if (!content) {
+      setStatus("请先填写反馈内容", "error");
+      contentInput.focus();
+      return;
+    }
+    var title = content.replace(/\s+/g, " ").slice(0, 60);
+    var body = content.slice(0, 500);
+    var url = "https://github.com/FCFstudio/LiYangCodingPlus/issues/new?title=" +
+      encodeURIComponent("站点反馈：" + title) + "&body=" + encodeURIComponent(body);
+    var opened = window.open(url, "_blank", "noopener,noreferrer");
+    if (!opened) window.location.href = url;
+  });
 
   form.addEventListener("submit", function (e) {
     e.preventDefault();

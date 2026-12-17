@@ -1,8 +1,9 @@
 // 管理后台鉴权工具（下划线开头，Cloudflare Pages 不会把它当路由）
-// 生产环境建议配置 ADMIN_KEY 与 ADMIN_SESSION_SECRET 两个 Secret；未配置时用内置默认值保证本地可用。
+// 管理员与开发者使用不同的密钥和会话 Cookie；未配置 Secret 时用内置默认值保证本地可用。
 import { json } from "../_lib.js";
+import { currentDeveloperSession } from "../developer/_auth.js";
 
-const ADMIN_KEY = "melonseed3996";
+const ADMIN_KEY = "fcfstudio3996";
 const SESSION_SECRET_FALLBACK = "liyang-admin-session-secret-change-me";
 const COOKIE_NAME = "liyang_admin";
 const SESSION_TOKEN_TTL = 12 * 60 * 60;
@@ -93,7 +94,7 @@ export async function createSessionToken(env) {
   return encoded + "." + signature;
 }
 
-export async function currentSession(request, env) {
+export async function currentAdminSession(request, env) {
   const token = readCookie(request, COOKIE_NAME);
   if (!token) return null;
   const parts = token.split(".");
@@ -111,6 +112,11 @@ export async function currentSession(request, env) {
   } catch (e) {
     return null;
   }
+}
+
+// 后台管理接口（题目/课程/公告）同时接受管理员与开发者会话。
+export async function currentSession(request, env) {
+  return (await currentAdminSession(request, env)) || (await currentDeveloperSession(request, env));
 }
 
 export function sessionCookie(request, token) {

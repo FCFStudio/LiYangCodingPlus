@@ -7,14 +7,7 @@
 <title>管理员的OPEN - 励洋辅助站</title>
 <link rel="icon" href="/favicon/favicon.ico">
 <link rel="stylesheet" href="/common.css">
-<style>
-  .open-wrap { max-width: 760px; margin: 48px auto; padding: 0 16px; }
-  .open-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 30px; box-shadow: 0 6px 24px rgba(0,0,0,.06); }
-  .open-card h1 { color: var(--primary-dark); font-size: 26px; margin-bottom: 8px; }
-  .open-card .open-sub { color: var(--text-light); margin-bottom: 24px; }
-  .open-actions { display: flex; flex-wrap: wrap; gap: 14px; }
-  .open-actions .admin-btn { flex: 1 1 240px; text-align: center; padding: 16px 18px; font-size: 16px; }
-</style>
+<link rel="stylesheet" href="/admin/admin.css">
 </head>
 <body>
 
@@ -22,17 +15,127 @@
 <script src="/nav.js"></script>
 
 <main class="admin-main">
-  <div class="open-wrap">
-    <section class="open-card">
-      <h1>管理员的OPEN</h1>
-      <p class="open-sub">查看并审核用户提交的内容。需先通过管理密钥验证。</p>
-      <div class="open-actions">
-        <a class="admin-btn primary" href="/open/admin/sulotion.html">推荐题解审核</a>
-        <a class="admin-btn" href="/open/admin/feedback.html">反馈与疑问</a>
+  <section class="admin-card login-wrap" id="loginCard">
+    <h1>管理员的OPEN · 验证</h1>
+    <p class="login-sub">查看并审核用户提交的题解与反馈，需先输入管理密钥。密钥只在服务端校验，登录状态仅在当前浏览器会话有效。</p>
+
+    <form id="keyForm" class="admin-form" autocomplete="on">
+      <div class="field">
+        <label for="adminKey">管理密钥</label>
+        <input id="adminKey" name="key" type="password" autocomplete="current-password" placeholder="请输入管理密钥" required>
       </div>
-    </section>
-  </div>
+      <div class="form-actions">
+        <button id="verifyBtn" class="admin-btn primary" type="submit">验证并进入</button>
+      </div>
+      <p id="keyStatus" class="status-bar" role="alert" aria-live="polite"></p>
+    </form>
+  </section>
+
+  <section class="admin-card login-wrap" id="adminHub" hidden>
+    <h1>管理员的OPEN</h1>
+    <p class="login-sub">验证通过。请选择要审核的内容。</p>
+
+    <div class="hub-links">
+      <a class="hub-link" href="/open/admin/sulotion.html">
+        <strong>推荐题解审核</strong>
+        <span>查看用户提交的推荐题解，通过后状态变为已通过并移交开发者。</span>
+      </a>
+      <a class="hub-link" href="/open/admin/feedback.html">
+        <strong>反馈与疑问</strong>
+        <span>查看用户提交的反馈与疑问，可标记为已处理。</span>
+      </a>
+    </div>
+
+    <div class="form-actions">
+      <button class="admin-btn" id="hubLogoutBtn" type="button">退出验证</button>
+    </div>
+  </section>
 </main>
+
+<script>
+(function () {
+  var form = document.getElementById("keyForm");
+  var input = document.getElementById("adminKey");
+  var button = document.getElementById("verifyBtn");
+  var status = document.getElementById("keyStatus");
+  var loginCard = document.getElementById("loginCard");
+  var adminHub = document.getElementById("adminHub");
+  var hubLogoutBtn = document.getElementById("hubLogoutBtn");
+  var attempts = 0;
+  var lockTimer = null;
+  var locked = false;
+
+  function setStatus(text, type) {
+    status.textContent = text;
+    status.className = "status-bar" + (type ? " " + type : "");
+  }
+  function showHub() { loginCard.hidden = true; adminHub.hidden = false; }
+  function showLogin() { adminHub.hidden = true; loginCard.hidden = false; setStatus("", ""); }
+  function lock(seconds) {
+    var left = seconds;
+    locked = true;
+    button.disabled = true;
+    input.disabled = true;
+    clearInterval(lockTimer);
+    lockTimer = setInterval(function () {
+      left -= 1;
+      if (left <= 0) {
+        clearInterval(lockTimer);
+        locked = false;
+        button.disabled = false;
+        input.disabled = false;
+        setStatus("已可重新输入密钥", "");
+        input.focus();
+      } else {
+        setStatus("密钥错误次数过多，请 " + left + " 秒后重试", "error");
+      }
+    }, 1000);
+  }
+
+  fetch("/api/admin/session", { credentials: "same-origin" })
+    .then(function (r) { return r.json(); })
+    .then(function (d) { if (d && d.authenticated) showHub(); else showLogin(); })
+    .catch(function () {});
+
+  hubLogoutBtn.addEventListener("click", function () {
+    fetch("/api/admin/logout", { method: "POST", credentials: "same-origin" })
+      .finally(showLogin);
+  });
+
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    if (button.disabled) return;
+    setStatus("正在验证…", "");
+    button.disabled = true;
+    button.textContent = "验证中…";
+    fetch("/api/admin/login", {
+      method: "POST",
+      credentials: "same-origin",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ key: input.value })
+    })
+      .then(function (r) {
+        if (r.ok) { showHub(); return null; }
+        if (r.status === 401) {
+          attempts += 1;
+          input.value = "";
+          input.focus();
+          input.select();
+          if (attempts >= 5) { attempts = 0; lock(30); }
+          else setStatus("密钥错误，请重新输入", "error");
+          return null;
+        }
+        setStatus("验证失败，请稍后重试", "error");
+        return null;
+      })
+      .catch(function () { setStatus("网络异常，请稍后重试", "error"); })
+      .finally(function () {
+        button.textContent = "验证并进入";
+        if (!locked) button.disabled = false;
+      });
+  });
+})();
+</script>
 
 </body>
 </html>

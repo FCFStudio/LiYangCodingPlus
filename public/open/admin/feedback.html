@@ -135,7 +135,7 @@
     setStatus("", "");
     fetch("/api/open/admin/feedbacks", { credentials: "same-origin" })
       .then(function (r) {
-        if (r.status === 401) { location.replace("/admin/"); return null; }
+        if (r.status === 401) { location.replace("/open/admin/"); return null; }
         return r.ok ? r.json() : null;
       })
       .then(function (data) {
@@ -166,7 +166,7 @@
       body: JSON.stringify({ id: Number(id), action: "resolve" })
     })
       .then(function (r) {
-        if (r.status === 401) { location.replace("/admin/"); return null; }
+        if (r.status === 401) { location.replace("/open/admin/"); return null; }
         return r.json().catch(function () { return null; }).then(function (d) {
           return { ok: r.ok, data: d };
         });
@@ -191,10 +191,10 @@
   fetch("/api/admin/session", { credentials: "same-origin" })
     .then(function (r) { return r.json(); })
     .then(function (d) {
-      if (!d || !d.authenticated) { location.replace("/admin/"); return; }
+      if (!d || !d.authenticated) { location.replace("/open/admin/"); return; }
       load();
     })
-    .catch(function () { location.replace("/admin/"); });
+    .catch(function () { location.replace("/open/admin/"); });
 })();
 </script>
 

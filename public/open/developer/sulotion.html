@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>用户题解 - 励洋辅助站</title>
+<link rel="icon" href="/favicon/favicon.ico">
+<link rel="stylesheet" href="/common.css">
+<style>
+  .admin-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 8px 14px; border: 1px solid var(--border); border-radius: 5px;
+    background: var(--surface); color: var(--text); font-size: 13px; cursor: pointer;
+    text-decoration: none; transition: background .15s, border-color .15s;
+  }
+  .admin-btn:hover { background: var(--surface-soft); border-color: var(--primary); }
+  .open-main { max-width: 1000px; margin: 0 auto; padding: 32px 24px 64px; }
+  .open-card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 4px 18px rgba(0,0,0,.08); padding: 24px; }
+  .open-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 18px; }
+  .open-header h1 { margin: 0 0 6px; color: var(--primary-dark); font-size: 24px; }
+  .open-sub { margin: 0; color: var(--text-light); font-size: 14px; line-height: 1.7; }
+  .open-header-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+  .filter-btn { padding: 6px 14px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); color: var(--text); font-size: 13px; cursor: pointer; }
+  .filter-btn.active { background: var(--primary); border-color: var(--primary); color: #fff; font-weight: 600; }
+  .open-count { color: var(--text-light); font-size: 13px; margin: 0 0 12px; }
+  .review-list { display: grid; gap: 12px; }
+  .review-item { border: 1px solid var(--border); border-radius: 6px; background: var(--surface-soft); padding: 14px 16px; }
+  .review-meta { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; font-size: 13px; color: var(--text-light); margin-bottom: 10px; }
+  .review-meta strong { color: var(--primary-dark); font-size: 15px; }
+  .badge { padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+  .badge.pending { background: rgba(245,158,11,.16); color: #b45309; }
+  .badge.approved { background: rgba(34,197,94,.16); color: #15803d; }
+  .badge.rejected { background: rgba(239,68,68,.16); color: #b91c1c; }
+  .review-code { margin: 0 0 10px; padding: 12px; border: 1px solid var(--border); border-radius: 5px; background: var(--surface); color: var(--text); font-family: Consolas, "Courier New", monospace; font-size: 12px; line-height: 1.6; white-space: pre-wrap; word-break: break-word; max-height: 320px; overflow: auto; }
+  .review-note { margin: 0 0 10px; font-size: 13px; color: var(--text); line-height: 1.6; white-space: pre-wrap; word-break: break-word; }
+  .review-empty { padding: 32px 16px; text-align: center; border: 1px dashed var(--border); border-radius: 6px; color: var(--text-light); font-size: 14px; }
+  .status-bar { min-height: 20px; margin-top: 12px; font-size: 13px; line-height: 1.6; }
+  .status-bar.error { color: var(--danger); }
+  @media (max-width: 600px) { .open-main { padding: 24px 14px 48px; } .open-card { padding: 18px 14px; } }
+</style>
+</head>
+<body>
+
+<div id="siteNav"></div>
+<script src="/nav.js"></script>
+
+<main class="open-main">
+  <section class="open-card">
+    <div class="open-header">
+      <div>
+        <h1>用户题解</h1>
+        <p class="open-sub">开发者可查看全部用户提交的推荐题解，包括管理员一审通过、移交开发者的题解。</p>
+      </div>
+      <div class="open-header-actions">
+        <a class="admin-btn" href="/open/admin/sulotion.html">题解审核</a>
+        <a class="admin-btn" href="/open/developer/">开发者首页</a>
+      </div>
+    </div>
+
+    <div class="filters" id="filters">
+      <button class="filter-btn active" data-status="all">全部</button>
+      <button class="filter-btn" data-status="pending">待审核</button>
+      <button class="filter-btn" data-status="approved">一审通过</button>
+      <button class="filter-btn" data-status="rejected">已拒绝</button>
+    </div>
+    <p class="open-count" id="openCount">加载中…</p>
+    <div class="review-list" id="reviewList"></div>
+    <p class="status-bar" id="pageStatus" role="alert" aria-live="polite"></p>
+  </section>
+</main>
+
+<script>
+(function () {
+  var count = document.getElementById("openCount");
+  var list = document.getElementById("reviewList");
+  var pageStatus = document.getElementById("pageStatus");
+  var esc = window.LiYangEscape || function (s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  };
+  var langLabels = { cpp: "C++", python: "Python", java: "Java", c: "C" };
+  var statusLabels = { pending: "待审核", approved: "一审通过", rejected: "已拒绝" };
+  var items = [];
+  var filter = "all";
+
+  function setStatus(text, type) {
+    pageStatus.textContent = text;
+    pageStatus.className = "status-bar" + (type ? " " + type : "");
+  }
+
+  function render() {
+    var shown = filter === "all" ? items : items.filter(function (x) { return x.status === filter; });
+    count.textContent = "共 " + shown.length + " 条" + (filter === "all" ? "" : "（" + (statusLabels[filter] || filter) + "）");
+    if (!shown.length) {
+      list.innerHTML = '<div class="review-empty">暂无记录</div>';
+      return;
+    }
+    list.innerHTML = shown.map(function (x) {
+      var lang = langLabels[x.language] || x.language;
+      var st = statusLabels[x.status] || x.status;
+      var stCls = /^(pending|approved|rejected)$/.test(x.status) ? x.status : "pending";
+      return '<article class="review-item">' +
+        '<div class="review-meta">' +
+          '<strong>#' + esc(x.id) + ' · 题 ' + esc(x.problem_id) + '</strong>' +
+          '<span>语言：' + esc(lang) + '</span>' +
+          '<span class="badge ' + stCls + '">' + esc(st) + '</span>' +
+          '<span>IP：' + esc(x.ip || "未知") + '</span>' +
+          '<span>' + esc(x.created_at || "") + '</span>' +
+        '</div>' +
+        (x.note ? '<p class="review-note">备注：' + esc(x.note) + '</p>' : "") +
+        '<pre class="review-code">' + esc(x.code) + '</pre>' +
+      '</article>';
+    }).join("");
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll("#filters .filter-btn"), function (btn) {
+    btn.addEventListener("click", function () {
+      Array.prototype.forEach.call(document.querySelectorAll("#filters .filter-btn"), function (b) { b.classList.remove("active"); });
+      btn.classList.add("active");
+      filter = btn.getAttribute("data-status") || "all";
+      render();
+    });
+  });
+
+  fetch("/api/developer/session", { credentials: "same-origin" })
+    .then(function (r) { return r.json(); })
+    .then(function (d) {
+      if (!d || !d.authenticated) { location.replace("/open/developer/"); return null; }
+      return fetch("/api/open/developer/solutions", { credentials: "same-origin" });
+    })
+    .then(function (r) { return r && r.ok ? r.json() : null; })
+    .then(function (d) {
+      if (!d) { setStatus("加载失败", "error"); return; }
+      items = d.items || [];
+      render();
+    })
+    .catch(function () { setStatus("网络异常，请稍后重试", "error"); });
+})();
+</script>
+
+</body>
+</html>
