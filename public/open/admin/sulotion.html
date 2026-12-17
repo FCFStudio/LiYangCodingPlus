@@ -7,6 +7,7 @@
 <title>题解审核 - 励洋辅助站</title>
 <link rel="icon" href="/favicon/favicon.ico">
 <link rel="stylesheet" href="/common.css">
+<link rel="stylesheet" href="/problem/style.css">
 <style>
   /* 与 /admin/admin.css 的 .admin-btn 保持一致的按钮风格 */
   .admin-btn {
@@ -93,7 +94,7 @@
     <div class="open-header">
       <div>
         <h1>题解审核</h1>
-        <p class="open-sub">审核用户提交的推荐题解。通过后状态变为 approved，并移交开发者处理。</p>
+        <p class="open-sub">管理员与开发者均可审核用户提交的推荐题解。管理员通过后状态变为审核通过，移交开发者查看。</p>
       </div>
       <div class="open-header-actions">
         <a class="admin-btn" href="/open/admin/feedback.html">反馈管理</a>
@@ -107,6 +108,7 @@
   </section>
 </main>
 
+<script src="/problem/highlight.js"></script>
 <script>
 (function () {
   var count = document.getElementById("openCount");
@@ -139,9 +141,9 @@
           '<span>状态：' + esc(item.status || "-") + '</span>' +
         '</div>' +
         (item.note ? '<p class="review-note">备注：' + esc(item.note) + '</p>' : '') +
-        '<pre class="review-code">' + esc(item.code) + '</pre>' +
+        '<pre class="review-code"><code>' + (window.highlightByLanguage ? window.highlightByLanguage(item.code, item.language) : esc(item.code)) + '</code></pre>' +
         '<div class="review-actions">' +
-          '<button type="button" class="admin-btn primary" data-action="approve">通过并移交开发者</button>' +
+          '<button type="button" class="admin-btn primary" data-action="approve">通过</button>' +
           '<button type="button" class="admin-btn danger" data-action="reject">拒绝</button>' +
         '</div>' +
       '</article>';
@@ -207,7 +209,7 @@
       });
   });
 
-  // 沿用现有管理员鉴权：未登录跳转 /admin/ 登录页
+  // 管理员与开发者均可审核：未登录跳转对应 OPEN 登录页
   fetch("/api/admin/session", { credentials: "same-origin" })
     .then(function (r) { return r.json(); })
     .then(function (d) {

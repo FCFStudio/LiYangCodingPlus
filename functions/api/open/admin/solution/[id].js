@@ -1,12 +1,12 @@
-// POST /api/open/admin/solution/:id —— 审核用户提交的题解
-//   { action: "approve" } → status = approved（通过并移交开发者）
+// POST /api/open/admin/solution/:id —— 管理员或开发者审核用户提交的题解
+//   { action: "approve" } → status = approved（审核通过）
 //   { action: "reject"  } → status = rejected
 import { json, badRequest, notFound, serverError } from "../../../_lib.js";
-import { currentAdminSession, unauthorized } from "../../../admin/_auth.js";
+import { currentSession, unauthorized } from "../../../admin/_auth.js";
 
 export async function onRequestPost({ request, env, params }) {
   try {
-    if (!(await currentAdminSession(request, env))) return unauthorized();
+    if (!(await currentSession(request, env))) return unauthorized();
 
     const id = Number(String(params.id == null ? "" : params.id));
     if (!Number.isInteger(id) || id <= 0) return badRequest("提交编号不合法");

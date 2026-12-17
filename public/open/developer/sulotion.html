@@ -7,6 +7,7 @@
 <title>用户题解 - 励洋辅助站</title>
 <link rel="icon" href="/favicon/favicon.ico">
 <link rel="stylesheet" href="/common.css">
+<link rel="stylesheet" href="/problem/style.css">
 <style>
   .admin-btn {
     display: inline-flex; align-items: center; justify-content: center; gap: 6px;
@@ -15,6 +16,12 @@
     text-decoration: none; transition: background .15s, border-color .15s;
   }
   .admin-btn:hover { background: var(--surface-soft); border-color: var(--primary); }
+  .admin-btn.primary { background: var(--primary); border-color: var(--primary); color: #fff; font-weight: 600; }
+  .admin-btn.primary:hover { background: var(--primary-dark); border-color: var(--primary-dark); }
+  .admin-btn.danger { color: var(--danger); }
+  .admin-btn.danger:hover { border-color: var(--danger); }
+  .admin-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+  .review-actions { display: flex; gap: 8px; flex-wrap: wrap; }
   .open-main { max-width: 1000px; margin: 0 auto; padding: 32px 24px 64px; }
   .open-card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 4px 18px rgba(0,0,0,.08); padding: 24px; }
   .open-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 18px; }
@@ -37,6 +44,7 @@
   .review-note { margin: 0 0 10px; font-size: 13px; color: var(--text); line-height: 1.6; white-space: pre-wrap; word-break: break-word; }
   .review-empty { padding: 32px 16px; text-align: center; border: 1px dashed var(--border); border-radius: 6px; color: var(--text-light); font-size: 14px; }
   .status-bar { min-height: 20px; margin-top: 12px; font-size: 13px; line-height: 1.6; }
+  .status-bar.success { color: var(--success); }
   .status-bar.error { color: var(--danger); }
   @media (max-width: 600px) { .open-main { padding: 24px 14px 48px; } .open-card { padding: 18px 14px; } }
 </style>
@@ -51,10 +59,10 @@
     <div class="open-header">
       <div>
         <h1>用户题解</h1>
-        <p class="open-sub">开发者可查看全部用户提交的推荐题解，包括管理员一审通过、移交开发者的题解。</p>
+        <p class="open-sub">管理员与开发者均可审核全部用户提交的推荐题解，包括管理员通过并移交查看的题解。</p>
       </div>
       <div class="open-header-actions">
-        <a class="admin-btn" href="/open/admin/sulotion.html">题解审核</a>
+        <a class="admin-btn" href="/open/admin/sulotion.html">管理员审核页</a>
         <a class="admin-btn" href="/open/developer/">开发者首页</a>
       </div>
     </div>
@@ -62,7 +70,7 @@
     <div class="filters" id="filters">
       <button class="filter-btn active" data-status="all">全部</button>
       <button class="filter-btn" data-status="pending">待审核</button>
-      <button class="filter-btn" data-status="approved">一审通过</button>
+      <button class="filter-btn" data-status="approved">审核通过</button>
       <button class="filter-btn" data-status="rejected">已拒绝</button>
     </div>
     <p class="open-count" id="openCount">加载中…</p>
@@ -71,6 +79,7 @@
   </section>
 </main>
 
+<script src="/problem/highlight.js"></script>
 <script>
 (function () {
   var count = document.getElementById("openCount");
@@ -82,7 +91,7 @@
     });
   };
   var langLabels = { cpp: "C++", python: "Python", java: "Java", c: "C" };
-  var statusLabels = { pending: "待审核", approved: "一审通过", rejected: "已拒绝" };
+  var statusLabels = { pending: "待审核", approved: "审核通过", rejected: "已拒绝" };
   var items = [];
   var filter = "all";
 
@@ -102,7 +111,7 @@
       var lang = langLabels[x.language] || x.language;
       var st = statusLabels[x.status] || x.status;
       var stCls = /^(pending|approved|rejected)$/.test(x.status) ? x.status : "pending";
-      return '<article class="review-item">' +
+      return '<article class="review-item" data-id="' + esc(x.id) + '">' +
         '<div class="review-meta">' +
           '<strong>#' + esc(x.id) + ' · 题 ' + esc(x.problem_id) + '</strong>' +
           '<span>语言：' + esc(lang) + '</span>' +
@@ -111,10 +120,67 @@
           '<span>' + esc(x.created_at || "") + '</span>' +
         '</div>' +
         (x.note ? '<p class="review-note">备注：' + esc(x.note) + '</p>' : "") +
-        '<pre class="review-code">' + esc(x.code) + '</pre>' +
+        '<pre class="review-code"><code>' + (window.highlightByLanguage ? window.highlightByLanguage(x.code, x.language) : esc(x.code)) + '</code></pre>' +
+        (x.status === 'pending'
+          ? '<div class="review-actions">' +
+              '<button type="button" class="admin-btn primary" data-action="approve">通过</button>' +
+              '<button type="button" class="admin-btn danger" data-action="reject">拒绝</button>' +
+            '</div>'
+          : '') +
       '</article>';
     }).join("");
   }
+
+  function loadItems() {
+    return fetch("/api/open/developer/solutions", { credentials: "same-origin" })
+      .then(function (r) { return r && r.ok ? r.json() : null; })
+      .then(function (d) {
+        if (!d) { setStatus("加载失败", "error"); return; }
+        items = d.items || [];
+        render();
+      });
+  }
+
+  list.addEventListener("click", function (e) {
+    var btn = e.target.closest("button[data-action]");
+    if (!btn) return;
+    var box = btn.closest(".review-item");
+    if (!box || btn.disabled) return;
+
+    var id = box.getAttribute("data-id");
+    var action = btn.getAttribute("data-action");
+    var label = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = "处理中…";
+    setStatus("", "");
+
+    fetch("/api/open/admin/solution/" + encodeURIComponent(id), {
+      method: "POST",
+      credentials: "same-origin",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ action: action })
+    })
+      .then(function (r) {
+        if (r.status === 401) { location.replace("/open/developer/"); return null; }
+        return r.json().catch(function () { return null; }).then(function (d) {
+          return { ok: r.ok, data: d };
+        });
+      })
+      .then(function (res) {
+        if (res && res.ok && res.data && res.data.ok) {
+          setStatus("审核已更新", "success");
+          return loadItems();
+        }
+        setStatus((res && res.data && res.data.error) || "操作失败，请稍后重试", "error");
+        btn.disabled = false;
+        btn.textContent = label;
+      })
+      .catch(function () {
+        setStatus("网络异常，请稍后重试", "error");
+        btn.disabled = false;
+        btn.textContent = label;
+      });
+  });
 
   Array.prototype.forEach.call(document.querySelectorAll("#filters .filter-btn"), function (btn) {
     btn.addEventListener("click", function () {
@@ -129,13 +195,7 @@
     .then(function (r) { return r.json(); })
     .then(function (d) {
       if (!d || !d.authenticated) { location.replace("/open/developer/"); return null; }
-      return fetch("/api/open/developer/solutions", { credentials: "same-origin" });
-    })
-    .then(function (r) { return r && r.ok ? r.json() : null; })
-    .then(function (d) {
-      if (!d) { setStatus("加载失败", "error"); return; }
-      items = d.items || [];
-      render();
+      return loadItems();
     })
     .catch(function () { setStatus("网络异常，请稍后重试", "error"); });
 })();
