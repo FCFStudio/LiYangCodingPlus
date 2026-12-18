@@ -10,3 +10,9 @@
 /problem/1001.html  /problem/1001  301
 /lesson/1.html      /lesson/1      301
 /lesson/2.html      /lesson/2      301
+
+# 管理员编辑页已迁到 /open/admin/ 下，旧目录地址跳转过去避免 404
+# 只匹配目录页本身，不匹配其下的 admin.js（脚本仍留在 /admin/ 供两个页面共用）
+/admin/problems/   /open/admin/problems/  301
+/admin/lesson/     /open/admin/lesson/    301
+/admin/announcement/  /open/admin/announcement/  301
