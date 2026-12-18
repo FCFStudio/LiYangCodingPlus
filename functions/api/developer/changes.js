@@ -7,7 +7,7 @@ export async function onRequestGet({ request, env }) {
     if (!(await currentDeveloperSession(request, env))) return developerUnauthorized();
 
     const rows = await env.DB.prepare(
-      "SELECT id, method, path, body, status, created_at, applied_at " +
+      "SELECT id, method, path, body, before_body, status, created_at, applied_at " +
       "FROM admin_changes ORDER BY (status = 'pending') DESC, id DESC"
     ).all();
 

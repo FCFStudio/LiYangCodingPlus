@@ -125,6 +125,7 @@ CREATE TABLE IF NOT EXISTS admin_changes (
     method     TEXT NOT NULL,
     path       TEXT NOT NULL,
     body       TEXT DEFAULT '',
+    before_body TEXT DEFAULT '',
     status     TEXT NOT NULL DEFAULT 'pending',
     created_at TEXT DEFAULT (datetime('now', 'localtime')),
     applied_at TEXT

@@ -24,7 +24,22 @@
   .badge.pending { background: rgba(245,158,11,.16); color: #b45309; }
   .badge.applied { background: rgba(34,197,94,.16); color: #15803d; }
   .badge.rejected { background: rgba(239,68,68,.16); color: #b91c1c; }
-  .change-body { margin: 0 0 10px; padding: 12px; border: 1px solid var(--border); border-radius: 5px; background: var(--surface); color: var(--text); font-family: Consolas, "Courier New", monospace; font-size: 12px; line-height: 1.6; white-space: pre-wrap; word-break: break-word; max-height: 320px; overflow: auto; }
+  .diff-summary { margin: 0 0 12px; color: var(--text-light); font-size: 13px; }
+  .diff-list { display: grid; gap: 10px; }
+  .diff-row { border: 1px solid var(--border); border-radius: 6px; overflow: hidden; background: var(--surface); }
+  .diff-head { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-bottom: 1px solid var(--border); background: var(--surface-soft); }
+  .diff-head strong { color: var(--primary-dark); font-size: 13px; }
+  .diff-tag { padding: 1px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; }
+  .diff-tag.changed { background: rgba(245,158,11,.16); color: #b45309; }
+  .diff-tag.added { background: rgba(34,197,94,.16); color: #15803d; }
+  .diff-tag.removed { background: rgba(239,68,68,.16); color: #b91c1c; }
+  .diff-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .diff-col { min-width: 0; padding: 10px 12px; }
+  .diff-col + .diff-col { border-left: 1px solid var(--border); }
+  .diff-col-title { display: block; margin-bottom: 6px; color: var(--text-light); font-size: 11px; font-weight: 600; }
+  .diff-value { margin: 0; padding: 8px 10px; border-radius: 4px; background: var(--surface-soft); color: var(--text); font-family: Consolas, "Courier New", monospace; font-size: 12px; line-height: 1.6; white-space: pre-wrap; word-break: break-word; max-height: 260px; overflow: auto; }
+  .diff-empty { padding: 28px 16px; text-align: center; border: 1px dashed var(--border); border-radius: 6px; color: var(--text-light); font-size: 13px; line-height: 1.7; }
+  @media (max-width: 640px) { .diff-cols { grid-template-columns: 1fr; } .diff-col + .diff-col { border-left: none; border-top: 1px solid var(--border); } }
   .review-actions { display: flex; gap: 8px; flex-wrap: wrap; }
   .review-empty { padding: 32px 16px; text-align: center; border: 1px dashed var(--border); border-radius: 6px; color: var(--text-light); font-size: 14px; }
   .status-bar { min-height: 20px; margin-top: 12px; font-size: 13px; line-height: 1.6; }
@@ -74,8 +89,126 @@
     pageStatus.className = "status-bar" + (type ? " " + type : "");
   }
 
-  function pretty(body) {
-    try { return JSON.stringify(JSON.parse(body || "{}"), null, 2); } catch (e) { return body || ""; }
+  function parseJSON(text) {
+    if (!text) return null;
+    try { return JSON.parse(text); } catch (e) { return null; }
+  }
+
+  function display(value) {
+    if (value === null || value === undefined) return "（无）";
+    if (typeof value === "string") return value;
+    if (typeof value === "object") {
+      try { return JSON.stringify(value); } catch (e) { return String(value); }
+    }
+    return String(value);
+  }
+
+  function tagText(value) {
+    var text = String(value == null ? "" : value);
+    var meta = window.LiYangTagMeta;
+    if (meta && typeof meta.decode === "function") {
+      var d = meta.decode(text);
+      return (d.categoryLabel ? d.categoryLabel + "：" : "") + d.label;
+    }
+    return text;
+  }
+
+  function resourceOf(path) {
+    if (/\/problem/.test(path)) return "problem";
+    if (/\/lesson/.test(path)) return "lesson";
+    if (/\/announcement/.test(path)) return "announcement";
+    return "other";
+  }
+
+  var FIELD_LABELS = {
+    problem: {
+      id: "题目编号", name: "题目标题", tags: "标签", description: "题目描述",
+      inputFormat: "输入格式", outputFormat: "输出格式", hint: "提示",
+      samples: "样例", solutions: "多语言题解", sortOrder: "排序值", updatedAt: "更新时间"
+    },
+    lesson: {
+      id: "课程编号", title: "课时名", name: "课程名", status: "状态", tags: "标签",
+      intro: "课程简介", content: "课程内容", homework: "课后作业",
+      handouts: "课堂讲义", sortOrder: "排序值", updatedAt: "更新时间"
+    },
+    announcement: {
+      id: "公告编号", content: "公告内容", date: "日期"
+    }
+  };
+  var SUB_LABELS = { input: "输入", output: "输出", language: "语言", code: "代码", label: "名称", url: "链接", tip: "提示" };
+
+  function fieldLabel(resource, key) {
+    return (FIELD_LABELS[resource] || {})[key] || key;
+  }
+
+  function flatten(value, prefix, resource, label, out) {
+    var key = prefix;
+    var title = label || fieldLabel(resource, prefix);
+    if (value === null || typeof value !== "object") {
+      out[key] = { label: title, value: display(value) };
+      return;
+    }
+    if (Array.isArray(value)) {
+      // 空数组不生成伪行，否则「[] → [一项]」会多出一行误导性的「（空）→（无）」。
+      if (!value.length) return;
+      value.forEach(function (item, i) {
+        var itemPrefix = key + "." + i;
+        var itemLabel = title + " " + (i + 1);
+        if (item && typeof item === "object" && !Array.isArray(item)) {
+          flatten(item, itemPrefix, resource, itemLabel, out);
+        } else {
+          out[itemPrefix] = { label: itemLabel, value: key === "tags" ? tagText(item) : display(item) };
+        }
+      });
+      return;
+    }
+    Object.keys(value).forEach(function (k) {
+      if (k === "id" && key !== "") return;
+      if (k === "updatedAt" || k === "created_at") return;
+      if (k === "id" && resource === "announcement") return;
+      var childKey = key ? key + "." + k : k;
+      var baseLabel = SUB_LABELS[k] || fieldLabel(resource, k);
+      var childLabel = key && label ? label + " · " + baseLabel : baseLabel;
+      flatten(value[k], childKey, resource, key ? childLabel : undefined, out);
+    });
+  }
+
+  function diffRows(change) {
+    var resource = resourceOf(change.path);
+    var before = parseJSON(change.before_body);
+    var after = parseJSON(change.body);
+    var beforeMap = {};
+    var afterMap = {};
+    if (before) flatten(before, "", resource, "", beforeMap);
+    if (after) flatten(after, "", resource, "", afterMap);
+
+    // 多语言题解已逐条展开，旧的单条 solution 字段不再重复展示。
+    Object.keys(beforeMap).forEach(function (k) { if (k === "solution") delete beforeMap[k]; });
+    Object.keys(afterMap).forEach(function (k) { if (k === "solution") delete afterMap[k]; });
+
+    var keys = [];
+    function addKeys(map) {
+      Object.keys(map).forEach(function (k) { if (keys.indexOf(k) === -1) keys.push(k); });
+    }
+    addKeys(afterMap);
+    addKeys(beforeMap);
+
+    var method = String(change.method || "").toUpperCase();
+    var rows = [];
+    keys.forEach(function (k) {
+      var b = beforeMap[k] ? beforeMap[k].value : undefined;
+      var a = afterMap[k] ? afterMap[k].value : undefined;
+      var label = (afterMap[k] || beforeMap[k]).label;
+      var type = "changed";
+      if (method === "POST" || (b === undefined && a !== undefined)) type = "added";
+      else if (method === "DELETE" || (b !== undefined && a === undefined)) type = "removed";
+      if (b !== a) rows.push({ label: label, before: b, after: a, type: type });
+    });
+    return rows;
+  }
+
+  function methodLabel(method) {
+    return { POST: "新增", PUT: "修改", DELETE: "删除" }[String(method || "").toUpperCase()] || method;
   }
 
   function render(items) {
@@ -88,13 +221,26 @@
     list.innerHTML = items.map(function (x) {
       var st = statusLabels[x.status] || x.status;
       var cls = /^(pending|applied|rejected)$/.test(x.status) ? x.status : "pending";
+      var rows = diffRows(x);
+      var typeLabels = { changed: "修改", added: "新增", removed: "删除" };
+      var diffHtml = rows.length
+        ? '<p class="diff-summary">共 ' + rows.length + ' 项字段变化</p><div class="diff-list">' + rows.map(function (r) {
+            return '<div class="diff-row">' +
+              '<div class="diff-head"><strong>' + esc(r.label) + '</strong><span class="diff-tag ' + r.type + '">' + typeLabels[r.type] + '</span></div>' +
+              '<div class="diff-cols">' +
+                '<div class="diff-col"><span class="diff-col-title">修改前</span><pre class="diff-value">' + esc(r.before === undefined ? "（无）" : r.before) + '</pre></div>' +
+                '<div class="diff-col"><span class="diff-col-title">修改后</span><pre class="diff-value">' + esc(r.after === undefined ? "（无）" : r.after) + '</pre></div>' +
+              '</div>' +
+            '</div>';
+          }).join("") + '</div>'
+        : '<div class="diff-empty">未检测到字段变化，或该记录未保存修改前内容。</div>';
       return '<article class="change-item" data-id="' + esc(x.id) + '">' +
         '<div class="change-meta">' +
-          '<strong>#' + esc(x.id) + ' · ' + esc(x.method) + ' ' + esc(x.path) + '</strong>' +
+          '<strong>#' + esc(x.id) + ' · ' + esc(methodLabel(x.method)) + ' · ' + esc(x.path) + '</strong>' +
           '<span class="badge ' + cls + '">' + esc(st) + '</span>' +
           '<span>' + esc(x.created_at || "") + '</span>' +
         '</div>' +
-        '<pre class="change-body">' + esc(pretty(x.body)) + '</pre>' +
+        diffHtml +
         (x.status === "pending"
           ? '<div class="review-actions">' +
               '<button type="button" class="admin-btn primary" data-action="apply">应用改动</button>' +
