@@ -178,9 +178,10 @@
   // 标签分类元数据由 /nav.js 提供；这里保留兜底实现，避免脚本加载顺序导致下拉为空。
   var tagMeta = window.LiYangTagMeta || null;
   var TAG_KIND = "problem";
-  var DEFAULT_CATEGORY = "L";
+  // 本地标签类别（L）只用于用户在自己浏览器加的标签，不出现在管理端选项里。
+  var LOCAL_CATEGORY = "L";
+  var DEFAULT_CATEGORY = "";
   var FALLBACK_OPTIONS = [
-    { value: "L", label: "本地标签类别" },
     { value: "D", label: "难度类别（暂未启用）" },
     { value: "S", label: "来源" },
     { value: "A", label: "算法" },
@@ -189,11 +190,12 @@
   ];
 
   function tagOptions() {
+    var items = [];
     if (tagMeta && typeof tagMeta.options === "function") {
-      var items = tagMeta.options(TAG_KIND);
-      if (items && items.length) return items;
+      items = tagMeta.options(TAG_KIND) || [];
     }
-    return FALLBACK_OPTIONS;
+    if (!items.length) items = FALLBACK_OPTIONS.slice();
+    return items.filter(function (o) { return o.value !== LOCAL_CATEGORY; });
   }
 
   function decodeTag(value) {
@@ -245,6 +247,8 @@
     else if (category === undefined) parsed = decodeTag(value || "");
     else parsed = { label: value || "", category: category };
     var selected = parsed.category;
+    // 历史数据里若有 L 分类的服务器标签，打开时归为未分类，避免管理端继续管理本地标签类别。
+    if (selected === LOCAL_CATEGORY) selected = "";
     var row = document.createElement("div");
     row.className = "tag-row";
     row.innerHTML =
