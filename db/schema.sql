@@ -118,3 +118,15 @@ CREATE INDEX IF NOT EXISTS idx_site_visits_date ON site_visits (visit_date);
 CREATE INDEX IF NOT EXISTS idx_problem_tags_pid ON problem_tags (problem_id);
 CREATE INDEX IF NOT EXISTS idx_problem_samples_pid ON problem_samples (problem_id);
 CREATE INDEX IF NOT EXISTS idx_lesson_files_lid ON lesson_files (lesson_id);
+
+-- 管理员提交的变更申请：保存后不直接生效，由开发者确认后应用到正式数据
+CREATE TABLE IF NOT EXISTS admin_changes (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    method     TEXT NOT NULL,
+    path       TEXT NOT NULL,
+    body       TEXT DEFAULT '',
+    status     TEXT NOT NULL DEFAULT 'pending',
+    created_at TEXT DEFAULT (datetime('now', 'localtime')),
+    applied_at TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_admin_changes_status ON admin_changes (status);

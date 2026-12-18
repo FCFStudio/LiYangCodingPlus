@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>管理员改动确认 - 励洋辅助站</title>
+<link rel="icon" href="/favicon/favicon.ico">
+<link rel="stylesheet" href="/common.css">
+<link rel="stylesheet" href="/admin/admin.css">
+<style>
+  .open-main { max-width: 1100px; margin: 0 auto; padding: 32px 24px 64px; }
+  .open-card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 4px 18px rgba(0,0,0,.08); padding: 24px; }
+  .open-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 18px; }
+  .open-header h1 { margin: 0 0 6px; color: var(--primary-dark); font-size: 24px; }
+  .open-sub { margin: 0; color: var(--text-light); font-size: 14px; line-height: 1.7; }
+  .open-header-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .open-count { color: var(--text-light); font-size: 13px; }
+  .change-list { display: grid; gap: 12px; }
+  .change-item { border: 1px solid var(--border); border-radius: 6px; background: var(--surface-soft); padding: 14px 16px; }
+  .change-meta { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; font-size: 13px; color: var(--text-light); margin-bottom: 10px; }
+  .change-meta strong { color: var(--primary-dark); font-size: 15px; }
+  .badge { padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+  .badge.pending { background: rgba(245,158,11,.16); color: #b45309; }
+  .badge.applied { background: rgba(34,197,94,.16); color: #15803d; }
+  .badge.rejected { background: rgba(239,68,68,.16); color: #b91c1c; }
+  .change-body { margin: 0 0 10px; padding: 12px; border: 1px solid var(--border); border-radius: 5px; background: var(--surface); color: var(--text); font-family: Consolas, "Courier New", monospace; font-size: 12px; line-height: 1.6; white-space: pre-wrap; word-break: break-word; max-height: 320px; overflow: auto; }
+  .review-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .review-empty { padding: 32px 16px; text-align: center; border: 1px dashed var(--border); border-radius: 6px; color: var(--text-light); font-size: 14px; }
+  .status-bar { min-height: 20px; margin-top: 12px; font-size: 13px; line-height: 1.6; }
+  .status-bar.success { color: var(--success); }
+  .status-bar.error { color: var(--danger); }
+  @media (max-width: 600px) { .open-main { padding: 24px 14px 48px; } .open-card { padding: 18px 14px; } }
+</style>
+</head>
+<body>
+
+<div id="siteNav"></div>
+<script src="/nav.js"></script>
+
+<main class="open-main">
+  <section class="open-card">
+    <div class="open-header">
+      <div>
+        <h1>管理员改动确认</h1>
+        <p class="open-sub">管理员对题目、课程与公告的改动会先保存在这里，确认后才会写入正式数据。</p>
+      </div>
+      <div class="open-header-actions">
+        <a class="admin-btn" href="/open/developer/">开发者首页</a>
+        <a class="admin-btn" href="/open/">OPEN 首页</a>
+      </div>
+    </div>
+
+    <p class="open-count" id="openCount">加载中…</p>
+    <div class="change-list" id="changeList"></div>
+    <p class="status-bar" id="pageStatus" role="alert" aria-live="polite"></p>
+  </section>
+</main>
+
+<script>
+(function () {
+  var count = document.getElementById("openCount");
+  var list = document.getElementById("changeList");
+  var pageStatus = document.getElementById("pageStatus");
+  var esc = window.LiYangEscape || function (s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  };
+  var statusLabels = { pending: "待确认", applied: "已应用", rejected: "已拒绝" };
+
+  function setStatus(text, type) {
+    pageStatus.textContent = text;
+    pageStatus.className = "status-bar" + (type ? " " + type : "");
+  }
+
+  function pretty(body) {
+    try { return JSON.stringify(JSON.parse(body || "{}"), null, 2); } catch (e) { return body || ""; }
+  }
+
+  function render(items) {
+    var pending = items.filter(function (x) { return x.status === "pending"; });
+    count.textContent = "共 " + items.length + " 条，待确认 " + pending.length + " 条";
+    if (!items.length) {
+      list.innerHTML = '<div class="review-empty">暂无管理员移交的改动。</div>';
+      return;
+    }
+    list.innerHTML = items.map(function (x) {
+      var st = statusLabels[x.status] || x.status;
+      var cls = /^(pending|applied|rejected)$/.test(x.status) ? x.status : "pending";
+      return '<article class="change-item" data-id="' + esc(x.id) + '">' +
+        '<div class="change-meta">' +
+          '<strong>#' + esc(x.id) + ' · ' + esc(x.method) + ' ' + esc(x.path) + '</strong>' +
+          '<span class="badge ' + cls + '">' + esc(st) + '</span>' +
+          '<span>' + esc(x.created_at || "") + '</span>' +
+        '</div>' +
+        '<pre class="change-body">' + esc(pretty(x.body)) + '</pre>' +
+        (x.status === "pending"
+          ? '<div class="review-actions">' +
+              '<button type="button" class="admin-btn primary" data-action="apply">应用改动</button>' +
+              '<button type="button" class="admin-btn danger" data-action="reject">拒绝</button>' +
+            '</div>'
+          : '') +
+      '</article>';
+    }).join("");
+  }
+
+  function load() {
+    setStatus("", "");
+    fetch("/api/developer/changes", { credentials: "same-origin" })
+      .then(function (r) {
+        if (r.status === 401) { location.replace("/open/developer/"); return null; }
+        return r.ok ? r.json() : null;
+      })
+      .then(function (d) { if (d) render(d.items || []); })
+      .catch(function () { setStatus("加载失败，请刷新重试", "error"); });
+  }
+
+  list.addEventListener("click", function (e) {
+    var btn = e.target.closest("button[data-action]");
+    if (!btn) return;
+    var box = btn.closest(".change-item");
+    if (!box || btn.disabled) return;
+    var id = box.getAttribute("data-id");
+    var action = btn.getAttribute("data-action");
+    var label = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = "处理中…";
+    setStatus("", "");
+
+    fetch("/api/developer/change/" + encodeURIComponent(id), {
+      method: "POST",
+      credentials: "same-origin",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ action: action })
+    })
+      .then(function (r) {
+        if (r.status === 401) { location.replace("/open/developer/"); return null; }
+        return r.json().catch(function () { return null; }).then(function (d) { return { ok: r.ok, data: d }; });
+      })
+      .then(function (res) {
+        if (res && res.ok && res.data && res.data.ok) {
+          setStatus(action === "apply" ? "改动已应用到正式数据" : "已拒绝该改动", "success");
+          load();
+          return;
+        }
+        setStatus((res && res.data && res.data.error) || "操作失败，请稍后重试", "error");
+        btn.disabled = false;
+        btn.textContent = label;
+      })
+      .catch(function () {
+        setStatus("网络异常，请稍后重试", "error");
+        btn.disabled = false;
+        btn.textContent = label;
+      });
+  });
+
+  fetch("/api/developer/session", { credentials: "same-origin" })
+    .then(function (r) { return r.json(); })
+    .then(function (d) {
+      if (!d || !d.authenticated) { location.replace("/open/developer/"); return; }
+      load();
+    })
+    .catch(function () { location.replace("/open/developer/"); });
+})();
+</script>
+
+</body>
+</html>

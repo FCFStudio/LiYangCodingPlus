@@ -2,6 +2,8 @@
   var devMode = !!window.LIYANG_DEV_MODE;
   var authSessionUrl = devMode ? "/api/developer/session" : "/api/" + "admin/session";
   var authLogoutUrl = devMode ? "/api/developer/logout" : "/api/" + "admin/logout";
+  var authLoginUrl = devMode ? "/open/developer/" : "/open/admin/";
+  var lastWriteTransferred = false;
 
   var form = document.getElementById("lessonForm");
   var list = document.getElementById("lessonList");
@@ -43,6 +45,10 @@
   var pendingDelete = null;
 
   function setStatus(text, type) {
+    if (type === "success" && lastWriteTransferred) {
+      text = "已移交开发者确认：" + text;
+      lastWriteTransferred = false;
+    }
     statusBar.textContent = text;
     statusBar.className = "status-bar" + (type ? " " + type : "");
   }
@@ -53,9 +59,12 @@
   }
 
   async function api(path, options) {
-    var response = await fetch(path, Object.assign({ credentials: "same-origin" }, options || {}));
+    var opts = Object.assign({ credentials: "same-origin" }, options || {});
+    opts.headers = Object.assign({}, opts.headers || {}, { "x-liyang-role": devMode ? "developer" : "admin" });
+    var response = await fetch(path, opts);
+    if (response.headers.get("x-liyang-transferred") === "1") lastWriteTransferred = true;
     if (response.status === 401) {
-      window.location.replace("/open/developer/");
+      window.location.replace(authLoginUrl);
       return null;
     }
     return response;
@@ -489,14 +498,14 @@
 
   logoutBtn.addEventListener("click", function () {
     fetch(authLogoutUrl, { method: "POST", credentials: "same-origin" })
-      .finally(function () { window.location.replace("/open/developer/"); });
+      .finally(function () { window.location.replace(authLoginUrl); });
   });
 
   fetch(authSessionUrl, { credentials: "same-origin" })
     .then(function (r) { return r.json(); })
     .then(function (d) {
       if (!d || !d.authenticated) {
-        window.location.replace("/open/developer/");
+        window.location.replace(authLoginUrl);
         return;
       }
       hideEditor();
