@@ -95,17 +95,30 @@
   background: rgba(241, 76, 76, 0.15);
 }
 
-/* 详情标签区 */
+/* 详情标签区：一个分类一行，行首显示「分类名：」 */
 .lesson-tags {
   display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
   margin: 18px 0 26px;
   font-size: 14px;
 }
 .lesson-tags[hidden] { display: none; }
-.lesson-tags .tags-label { color: var(--text-light); }
+.lesson-tags .tags-label,
+.lesson-tags .tag-group-name { color: var(--text-light); }
+.lesson-tags .tag-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.lesson-tags .tag-group-items {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
 .lesson-tags .tag-item {
   display: inline-block;
   padding: 3px 12px;

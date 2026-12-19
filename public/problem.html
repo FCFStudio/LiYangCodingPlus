@@ -1079,19 +1079,57 @@
   // ---------- 本地标签 ----------
   var CURRENT_TAGS = [];  // 服务器标签，用于详情标签行重绘
 
-  // 详情页标签行：服务器标签 + 本地标签
+  // 详情页标签：按分类分组，一个分类一行，行首写「分类名：」；服务器标签 + 本地标签。
   function renderDetailTags() {
     var wrap = document.getElementById("dTagWrap");
     if (!wrap) return;
-    var html = '<span class="tags-label">标签：</span>';
-    CURRENT_TAGS.forEach(function (t) {
-      html += tagChip(t, "tag-item");
-    });
-    if (CURRENT_PROBLEM && window.LiYangLocal) {
-      window.LiYangLocal.getTags(CURRENT_PROBLEM.id).forEach(function (t) {
-        html += tagChip(t, "tag-item local-tag", "本地标签");
-      });
+    var meta = window.LiYangTagMeta;
+    var escFn = window.LiYangEscape || function (s) { return String(s == null ? "" : s); };
+    var groups = {};
+    var order = [];
+
+    function addItem(value, isLocal) {
+      var d = meta ? meta.decode(value, "problem") : { label: value, category: "", categoryLabel: "" };
+      var key = d.category || "";
+      if (!groups[key]) {
+        groups[key] = {
+          label: d.categoryLabel || (d.category ? d.category : "未分类"),
+          items: []
+        };
+        order.push(key);
+      }
+      groups[key].items.push({ label: d.label, local: isLocal });
     }
+
+    CURRENT_TAGS.forEach(function (t) { addItem(t, false); });
+    if (CURRENT_PROBLEM && window.LiYangLocal) {
+      window.LiYangLocal.getTags(CURRENT_PROBLEM.id).forEach(function (t) { addItem(t, true); });
+    }
+
+    // 已知分类按定义顺序排，未分类或未知分类排在最后。
+    var known = meta && typeof meta.options === "function"
+      ? meta.options("problem").map(function (o) { return o.value; })
+      : [];
+    var ordered = [];
+    known.forEach(function (code) {
+      if (groups[code]) { ordered.push(groups[code]); delete groups[code]; }
+    });
+    order.forEach(function (code) {
+      if (groups[code]) { ordered.push(groups[code]); delete groups[code]; }
+    });
+
+    var html = '<span class="tags-label">标签：</span>';
+    ordered.forEach(function (g) {
+      html += '<div class="tag-group">' +
+        '<span class="tag-group-name">' + escFn(g.label) + '：</span>' +
+        '<span class="tag-group-items">' +
+        g.items.map(function (it) {
+          return '<span class="tag-item' + (it.local ? " local-tag" : "") +
+            '" data-tag-label="' + escFn(it.label) + '"' +
+            (it.local ? ' title="本地标签"' : "") + '>' + escFn(it.label) + '</span>';
+        }).join("") +
+        '</span></div>';
+    });
     wrap.innerHTML = html;
     wrap.hidden = false;
   }
