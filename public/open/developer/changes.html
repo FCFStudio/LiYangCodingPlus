@@ -165,6 +165,8 @@
     Object.keys(value).forEach(function (k) {
       if (k === "id" && key !== "") return;
       if (k === "updatedAt" || k === "created_at") return;
+      // 排序值不由管理端表单维护（列表已按题号/课程编号排序），不参与差异对比。
+      if (k === "sortOrder") return;
       if (k === "id" && resource === "announcement") return;
       var childKey = key ? key + "." + k : k;
       var baseLabel = SUB_LABELS[k] || fieldLabel(resource, k);
