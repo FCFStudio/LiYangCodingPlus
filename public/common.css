@@ -1127,24 +1127,24 @@
       linear-gradient(135deg, rgba(30, 30, 46, 0.9), rgba(59, 45, 43, 0.55) 50%, rgba(42, 42, 61, 0.85)),
       url("/background/background.png");
   }
-  /* 大圆角：统一放大，再对组合形状与圆形按钮单独校正 */
-  :root[data-style="ai"] * {
-    border-radius: 14px;
-  }
+  /* 大圆角只加在主要卡片/弹层上，导航与小控件保留原有圆角，不做全局放大 */
   :root[data-style="ai"] :is(
     .notice-card, .about-card, .lesson-card, .problem-card,
     .lesson-list, .problem-list, .err-card, .status-card, .user-card,
     .detail-error, .admin-card, .open-card, .login-wrap,
-    .ms-panel, .dropdown-menu, .soon-notice, .change-item, .review-item
+    .change-item, .review-item
   ) {
     border-radius: 22px;
   }
+  :root[data-style="ai"] :is(.ms-panel, .dropdown-menu, .soon-notice) {
+    border-radius: 12px;
+  }
+  /* 导航栏稍微收小圆角，避免整条导航被大圆角包裹 */
+  :root[data-style="ai"] .navbar { border-radius: 0; }
+  :root[data-style="ai"] .nav-menus .dropdown-btn { border-radius: 8px; }
   :root[data-style="ai"] :is(.theme-toggle, .style-toggle, .ms-item input[type="checkbox"]) {
     border-radius: 50%;
   }
-  :root[data-style="ai"] .search-box input[type="text"] { border-radius: 14px 0 0 14px; }
-  :root[data-style="ai"] .search-box .ms-btn { border-radius: 0 14px 14px 0; }
-  :root[data-style="ai"] .md-body blockquote { border-radius: 0 14px 14px 0; }
   /* 卡片/弹层渐变底色 + 加强阴影 */
   :root[data-style="ai"] :is(
     .notice-card, .about-card, .lesson-card, .problem-card,
@@ -1189,34 +1189,34 @@
   }
   :root[data-style="ai"] .ripple-host .ripple { background: rgba(249, 115, 22, 0.18); }
 
-  /* ---------- 扁平风：无圆角 + 加粗边框（按钮仅描边）+ 无动画 + 纯色背景 ---------- */
+  /* ---------- 扁平风：无圆角 + 细边框 + 无动画 + 纯色背景（克制，不做卡通风） ---------- */
   /* 背景纯色：亮色纯白 / 夜间纯黑 / 深色藏蓝，去掉背景图与模糊 */
   :root[data-style="flat"] {
     --bg: #ffffff;
     --bg-page: #ffffff;
     --surface: #ffffff;
     --surface-soft: #f2f2f2;
-    --border: #111111;
-    --border-strong: #111111;
-    --checkbox-border: #111111;
+    --border: #d4d4d8;
+    --border-strong: #a1a1aa;
+    --checkbox-border: #a1a1aa;
   }
   :root[data-style="flat"][data-theme="dark"] {
     --bg: #000000;
     --bg-page: #000000;
     --surface: #000000;
     --surface-soft: #1a1a1a;
-    --border: #e5e5e5;
-    --border-strong: #e5e5e5;
-    --checkbox-border: #e5e5e5;
+    --border: #3f3f46;
+    --border-strong: #71717a;
+    --checkbox-border: #71717a;
   }
   :root[data-style="flat"][data-theme="deep"] {
     --bg: #0b1324;
     --bg-page: #0b1324;
     --surface: #0b1324;
     --surface-soft: #16223d;
-    --border: #cbd5e1;
-    --border-strong: #cbd5e1;
-    --checkbox-border: #cbd5e1;
+    --border: #334155;
+    --border-strong: #64748b;
+    --checkbox-border: #64748b;
   }
   :root[data-style="flat"],
   :root[data-style="flat"] body::before {
@@ -1234,44 +1234,37 @@
     border-radius: 0 !important;
     box-shadow: none !important;
   }
-  /* 容器/输入框边框加粗到 2px */
+  /* 容器/输入框统一 1px 细边框（沿用各页面原边框宽度即可，这里只补齐无边框的弹层） */
   :root[data-style="flat"] :is(
-    .notice-card, .about-card, .lesson-card, .problem-card,
-    .lesson-list, .problem-list, .err-card, .status-card, .user-card,
-    .detail-error, .admin-card, .open-card, .login-wrap,
-    .change-item, .diff-row, .review-item, .review-code, .diff-value,
-    .review-empty, .diff-empty, .local-empty-block, .soon-notice,
-    .dropdown-menu, .theme-menu, .style-menu, .ms-panel,
-    .form-row input, .form-row select, #userName,
-    .search-box input[type="text"], textarea, select,
-    .md-body pre, .md-body table, .md-body th, .md-body td
+    .dropdown-menu, .theme-menu, .style-menu, .ms-panel, .soon-notice
   ) {
-    border: 2px solid var(--border) !important;
+    border: 1px solid var(--border) !important;
   }
   :root[data-style="flat"] .dropdown-menu::before,
   :root[data-style="flat"] .ms-panel::before { display: none; }
-  /* 按钮仅描一圈 1px 边框，无填充、无过渡、无波纹动画 */
+  /* 按钮取消多余边框，无填充、无过渡、无波纹动画 */
   :root[data-style="flat"] :is(
     button, .quick-links a, .err-actions a, .fav-btn, .admin-btn,
     .dropdown-btn, .ms-btn, .handout-btn, .solution-btn, .copy-btn,
     .filter-btn, .theme-toggle, .style-toggle, .row-remove
   ) {
-    border: 1px solid var(--border-strong) !important;
+    border: none !important;
     background: transparent !important;
     background-image: none !important;
     transition: none !important;
     animation: none !important;
   }
+  /* 当前/主要按钮用文字色与淡底色区分，不加边框 */
   :root[data-style="flat"] :is(
     .admin-btn.primary, .err-actions a.primary, #goBtn,
     .quick-links a.current, .theme-toggle, .style-toggle
   ) {
     color: var(--primary-dark) !important;
-    border-color: var(--primary) !important;
+    background: var(--surface-soft) !important;
   }
   :root[data-style="flat"] :is(button, .quick-links a, .err-actions a, .fav-btn, .admin-btn, .dropdown-btn, .ms-btn):hover {
-    border-color: var(--primary) !important;
     color: var(--primary-dark) !important;
+    background: var(--surface-soft) !important;
   }
   :root[data-style="flat"] .ripple { display: none !important; }
   :root[data-style="flat"] html.theme-transition,
