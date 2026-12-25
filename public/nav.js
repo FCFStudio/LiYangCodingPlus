@@ -61,6 +61,31 @@
   var initialTheme = resolveTheme(themePreference);
   document.documentElement.setAttribute("data-theme", initialTheme);
 
+  // 页面风格初始化：classic=经典风，ai=AI风，flat=扁平风
+  // 风格只改圆角/阴影/边框/背景等视觉语言，随 data-theme 自动适配，不改动橙色主题色 --primary
+  var STYLE_KEY = "liyang-style";
+  var STYLE_VALUES = ["classic", "ai", "flat"];
+  var STYLE_LABELS = {
+    classic: "经典风",
+    ai: "AI风",
+    flat: "扁平风"
+  };
+  var STYLE_ICONS = {
+    classic: "fa-solid fa-border-all",
+    ai: "fa-solid fa-wand-magic-sparkles",
+    flat: "fa-solid fa-square-full"
+  };
+
+  function readStylePreference() {
+    var saved = null;
+    try { saved = localStorage.getItem(STYLE_KEY); } catch (e) {}
+    if (STYLE_VALUES.indexOf(saved) !== -1) return saved;
+    return "classic";
+  }
+
+  var stylePreference = readStylePreference();
+  document.documentElement.setAttribute("data-style", stylePreference);
+
   // ===== 本地数据：问题/课程 的最近访问与收藏（分开存储，不混放） =====
   var LOCAL_EVENT = "liyang-local-change";
   var LOCAL_WRONG_KEY = "liyang-wrong-problems";        // 错题本（仅问题）
@@ -423,6 +448,18 @@
     '        <button type="button" class="theme-option" data-theme-value="system"><i class="fa-solid fa-desktop" aria-hidden="true"></i><span>跟随系统</span></button>',
     '      </div>',
     '    </div>',
+    '',
+    '    <!-- 页面风格选择：经典风 / AI风 / 扁平风 -->',
+    '    <div class="dropdown style-dropdown">',
+    '      <button type="button" class="style-toggle" id="styleToggle" aria-label="选择页面风格" title="选择页面风格" aria-haspopup="true" aria-expanded="false">',
+    '        <i class="fa-solid fa-palette" aria-hidden="true"></i>',
+    '      </button>',
+    '      <div class="dropdown-menu style-menu">',
+    '        <button type="button" class="style-option" data-style-value="classic"><i class="fa-solid fa-border-all" aria-hidden="true"></i><span>经典风</span></button>',
+    '        <button type="button" class="style-option" data-style-value="ai"><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i><span>AI风</span></button>',
+    '        <button type="button" class="style-option" data-style-value="flat"><i class="fa-solid fa-square-full" aria-hidden="true"></i><span>扁平风</span></button>',
+    '      </div>',
+    '    </div>',
     '  </div>',
     '</nav>'
   ].join("\n");
@@ -548,12 +585,73 @@
     }
   }, 60000);
 
+  // ===== 经典风 / AI风 / 扁平风 选择 =====
+  var styleBtn = document.getElementById("styleToggle");
+  var styleMenu = document.querySelector(".style-menu");
+
+  function updateStyleButton(pref) {
+    if (!styleBtn) return;
+    var label = STYLE_LABELS[pref] || STYLE_LABELS.classic;
+    var icon = styleBtn.querySelector("i");
+    if (icon) icon.className = STYLE_ICONS[pref] || STYLE_ICONS.classic;
+    styleBtn.setAttribute("aria-label", "当前" + label + "，选择页面风格");
+    styleBtn.title = "当前" + label + "，点击选择页面风格";
+
+    Array.prototype.forEach.call(document.querySelectorAll(".style-option"), function (opt) {
+      var on = opt.getAttribute("data-style-value") === pref;
+      opt.classList.toggle("active", on);
+      if (on) opt.setAttribute("aria-current", "true");
+      else opt.removeAttribute("aria-current");
+    });
+  }
+
+  function applyStyle(pref, persist) {
+    if (STYLE_VALUES.indexOf(pref) === -1) return;
+    document.documentElement.classList.add("theme-transition");
+    document.documentElement.setAttribute("data-style", pref);
+    updateStyleButton(pref);
+    if (persist) {
+      try { localStorage.setItem(STYLE_KEY, pref); } catch (e) {}
+    }
+    setTimeout(function () { document.documentElement.classList.remove("theme-transition"); }, 300);
+  }
+
+  updateStyleButton(stylePreference);
+  if (styleMenu) {
+    styleMenu.addEventListener("click", function (e) {
+      var opt = e.target.closest(".style-option");
+      if (!opt) return;
+      applyStyle(opt.getAttribute("data-style-value"), true);
+      closeDropdown(styleBtn ? styleBtn.closest(".dropdown") : null, true);
+    });
+  }
+
+  // AI风：按钮点击后短暂上移一下，营造互动感
+  function triggerAiPop(el) {
+    if (!el || el.disabled || document.documentElement.getAttribute("data-style") !== "ai") return;
+    if (el.classList.contains("style-option") || el.classList.contains("theme-option")) return;
+    el.classList.remove("ai-pop");
+    void el.offsetWidth;
+    el.classList.add("ai-pop");
+    setTimeout(function () { el.classList.remove("ai-pop"); }, 280);
+  }
+  document.addEventListener("click", function (e) {
+    if (!e.target || typeof e.target.closest !== "function") return;
+    var el;
+    try {
+      el = e.target.closest("button, .quick-links a, .err-actions a, .handout-btn, .solution-btn, .message-btn");
+    } catch (err) {
+      return;
+    }
+    triggerAiPop(el);
+  });
+
   // 下拉菜单：点击 / Enter / Space 切换，Esc 关闭并把焦点还给按钮
   var dropdowns = Array.prototype.slice.call(document.querySelectorAll(".dropdown"));
   function closeDropdown(dropdown, restoreFocus) {
     if (!dropdown) return;
     dropdown.classList.remove("open");
-    var btn = dropdown.querySelector(".dropdown-btn, .theme-toggle");
+    var btn = dropdown.querySelector(".dropdown-btn, .theme-toggle, .style-toggle");
     if (btn) btn.setAttribute("aria-expanded", "false");
     if (restoreFocus && btn) btn.focus();
   }
@@ -563,10 +661,11 @@
     });
   }
   dropdowns.forEach(function (dropdown) {
-    var btn = dropdown.querySelector(".dropdown-btn, .theme-toggle");
+    var btn = dropdown.querySelector(".dropdown-btn, .theme-toggle, .style-toggle");
     if (!btn) return;
     btn.addEventListener("click", function (e) {
       e.stopPropagation();
+      triggerAiPop(btn);
       var willOpen = !dropdown.classList.contains("open");
       closeAllDropdowns(dropdown);
       dropdown.classList.toggle("open", willOpen);

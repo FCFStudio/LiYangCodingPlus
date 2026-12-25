@@ -299,6 +299,46 @@
   .theme-option.active { background: var(--primary-light); color: var(--primary-dark); font-weight: bold; }
   .theme-option:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 
+  /* 页面风格按钮（与主题按钮并排，同样式语言） */
+  .style-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    border: none;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--text);
+    font-size: 16px;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s, transform 0.2s;
+  }
+  .style-toggle:hover { background: var(--surface-soft); color: var(--primary-dark); }
+  .style-toggle:active { transform: scale(0.94); }
+  .style-toggle:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+  .style-toggle i { line-height: 1; }
+
+  .style-menu { min-width: 168px; padding: 6px; }
+  .style-option {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 8px 12px;
+    border: none;
+    border-radius: 4px;
+    background: transparent;
+    color: var(--text);
+    font-size: 13px;
+    text-align: left;
+    cursor: pointer;
+  }
+  .style-option i { width: 16px; text-align: center; color: var(--primary-dark); }
+  .style-option:hover { background: var(--surface-soft); }
+  .style-option.active { background: var(--primary-light); color: var(--primary-dark); font-weight: bold; }
+  .style-option:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
   .dropdown { position: relative; }
 
   .dropdown-btn {
@@ -966,7 +1006,7 @@
     .navbar .logo img { height: 28px; }
     .navbar .logo span { font-size: 15px; }
     .nav-menus { gap: 2px; }
-    .nav-menus > .dropdown:not(.theme-dropdown):not(.mobile-all-dropdown) { display: none; }
+    .nav-menus > .dropdown:not(.theme-dropdown):not(.style-dropdown):not(.mobile-all-dropdown) { display: none; }
     .mobile-all-dropdown { display: block; }
     .mobile-all-dropdown .dropdown-btn { padding: 8px 10px; font-size: 14px; }
     .mobile-all-dropdown .dropdown-menu {
@@ -983,7 +1023,8 @@
       overscroll-behavior: contain;
       touch-action: pan-y;
     }
-    .theme-menu {
+    .theme-menu,
+    .style-menu {
       max-height: min(50vh, 320px);
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
@@ -1020,4 +1061,220 @@
   /* 极窄屏（≤380px）额外收紧 */
   @media (max-width: 380px) {
     .navbar .logo span { display: none; }
+  }
+
+  /* =========================================================================
+     页面风格系统（html[data-style]）
+     经典风 / AI风 / 扁平风 均随 data-theme（light / dark / deep）自动适配，
+     橙色主题色 --primary / --primary-dark / --primary-light 保持原样不变。
+     全部以 :root[data-style] 开头（选择器权重高于页面普通类），因此可覆盖
+     各页面自带的圆角 / 阴影 / 边框声明，无需改动每个页面文件。
+     ========================================================================= */
+
+  /* ---------- 经典风：当前样式，去除 AI 感的橙光渐变，收敛为中性阴影与克制动效 ---------- */
+  :root[data-style="classic"] .navbar {
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  }
+  :root[data-style="classic"] .err-card,
+  :root[data-style="classic"] .status-card,
+  :root[data-style="classic"] .user-card,
+  :root[data-style="classic"] .admin-card,
+  :root[data-style="classic"] .open-card {
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+  }
+  :root[data-style="classic"] .notice-card,
+  :root[data-style="classic"] .about-card,
+  :root[data-style="classic"] .lesson-card,
+  :root[data-style="classic"] .problem-card,
+  :root[data-style="classic"] .lesson-list,
+  :root[data-style="classic"] .problem-list,
+  :root[data-style="classic"] .detail-error {
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  }
+  :root[data-style="classic"] .ms-panel,
+  :root[data-style="classic"] .soon-notice {
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+  }
+  :root[data-style="classic"] .dropdown-menu {
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+  }
+  /* 经典风：卡片轻量入场淡入（借鉴 uxui 的克制过渡，不用夸张位移） */
+  @keyframes classic-fade-in {
+    from { opacity: 0; transform: translateY(5px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  :root[data-style="classic"] .main > .notice-card,
+  :root[data-style="classic"] .main > .about-card,
+  :root[data-style="classic"] .main > .lesson-card,
+  :root[data-style="classic"] .main > .problem-card {
+    animation: classic-fade-in 0.26s ease-out both;
+  }
+
+  /* ---------- AI风：大圆角 + 渐变背景 + 柔和阴影 + 按钮点击上浮 ---------- */
+  /* 页面背景渐变（按主题取色，仅改变底色层次，不动橙色 --primary） */
+  :root[data-style="ai"] body::before {
+    background-image:
+      linear-gradient(135deg, rgba(255, 224, 190, 0.8), rgba(255, 247, 237, 0.35) 48%, rgba(254, 215, 170, 0.65)),
+      url("/background/background.png");
+  }
+  :root[data-style="ai"][data-theme="dark"] body::before {
+    background-image:
+      linear-gradient(135deg, rgba(48, 36, 28, 0.85), rgba(20, 20, 22, 0.55) 50%, rgba(38, 30, 42, 0.8)),
+      url("/background/background.png");
+  }
+  :root[data-style="ai"][data-theme="deep"] body::before {
+    background-image:
+      linear-gradient(135deg, rgba(30, 30, 46, 0.9), rgba(59, 45, 43, 0.55) 50%, rgba(42, 42, 61, 0.85)),
+      url("/background/background.png");
+  }
+  /* 大圆角：统一放大，再对组合形状与圆形按钮单独校正 */
+  :root[data-style="ai"] * {
+    border-radius: 14px;
+  }
+  :root[data-style="ai"] :is(
+    .notice-card, .about-card, .lesson-card, .problem-card,
+    .lesson-list, .problem-list, .err-card, .status-card, .user-card,
+    .detail-error, .admin-card, .open-card, .login-wrap,
+    .ms-panel, .dropdown-menu, .soon-notice, .change-item, .review-item
+  ) {
+    border-radius: 22px;
+  }
+  :root[data-style="ai"] :is(.theme-toggle, .style-toggle, .ms-item input[type="checkbox"]) {
+    border-radius: 50%;
+  }
+  :root[data-style="ai"] .search-box input[type="text"] { border-radius: 14px 0 0 14px; }
+  :root[data-style="ai"] .search-box .ms-btn { border-radius: 0 14px 14px 0; }
+  :root[data-style="ai"] .md-body blockquote { border-radius: 0 14px 14px 0; }
+  /* 卡片/弹层渐变底色 + 加强阴影 */
+  :root[data-style="ai"] :is(
+    .notice-card, .about-card, .lesson-card, .problem-card,
+    .lesson-list, .problem-list, .err-card, .status-card, .user-card,
+    .detail-error, .admin-card, .open-card, .change-item, .review-item
+  ) {
+    background-image: linear-gradient(135deg, rgba(255, 255, 255, 0.6), rgba(255, 237, 213, 0.3));
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.09), 0 2px 8px rgba(249, 115, 22, 0.08);
+  }
+  :root[data-style="ai"][data-theme="dark"] :is(
+    .notice-card, .about-card, .lesson-card, .problem-card,
+    .lesson-list, .problem-list, .err-card, .status-card, .user-card,
+    .detail-error, .admin-card, .open-card, .change-item, .review-item
+  ) {
+    background-image: linear-gradient(135deg, rgba(255, 255, 255, 0.05), rgba(249, 115, 22, 0.04));
+    box-shadow: 0 12px 34px rgba(0, 0, 0, 0.45), 0 2px 8px rgba(249, 115, 22, 0.08);
+  }
+  :root[data-style="ai"][data-theme="deep"] :is(
+    .notice-card, .about-card, .lesson-card, .problem-card,
+    .lesson-list, .problem-list, .err-card, .status-card, .user-card,
+    .detail-error, .admin-card, .open-card, .change-item, .review-item
+  ) {
+    background-image: linear-gradient(135deg, rgba(255, 255, 255, 0.06), rgba(249, 115, 22, 0.05));
+    box-shadow: 0 12px 34px rgba(0, 0, 0, 0.4), 0 2px 8px rgba(249, 115, 22, 0.1);
+  }
+  :root[data-style="ai"] .dropdown-menu,
+  :root[data-style="ai"] .ms-panel,
+  :root[data-style="ai"] .soon-notice {
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.16);
+  }
+  :root[data-style="ai"] .navbar {
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+  }
+  /* 按钮点击短暂上移（由 nav.js 在点击时加 .ai-pop） */
+  @keyframes ai-pop {
+    0% { transform: translateY(0); }
+    40% { transform: translateY(-4px); }
+    100% { transform: translateY(0); }
+  }
+  :root[data-style="ai"] .ai-pop {
+    animation: ai-pop 0.28s cubic-bezier(0.22, 0.68, 0, 1.2);
+  }
+  :root[data-style="ai"] .ripple-host .ripple { background: rgba(249, 115, 22, 0.18); }
+
+  /* ---------- 扁平风：无圆角 + 加粗边框（按钮仅描边）+ 无动画 + 纯色背景 ---------- */
+  /* 背景纯色：亮色纯白 / 夜间纯黑 / 深色藏蓝，去掉背景图与模糊 */
+  :root[data-style="flat"] {
+    --bg: #ffffff;
+    --bg-page: #ffffff;
+    --surface: #ffffff;
+    --surface-soft: #f2f2f2;
+    --border: #111111;
+    --border-strong: #111111;
+    --checkbox-border: #111111;
+  }
+  :root[data-style="flat"][data-theme="dark"] {
+    --bg: #000000;
+    --bg-page: #000000;
+    --surface: #000000;
+    --surface-soft: #1a1a1a;
+    --border: #e5e5e5;
+    --border-strong: #e5e5e5;
+    --checkbox-border: #e5e5e5;
+  }
+  :root[data-style="flat"][data-theme="deep"] {
+    --bg: #0b1324;
+    --bg-page: #0b1324;
+    --surface: #0b1324;
+    --surface-soft: #16223d;
+    --border: #cbd5e1;
+    --border-strong: #cbd5e1;
+    --checkbox-border: #cbd5e1;
+  }
+  :root[data-style="flat"],
+  :root[data-style="flat"] body::before {
+    background-image: none;
+    background-color: var(--bg-page);
+  }
+  :root[data-style="flat"] body::before {
+    filter: none !important;
+    transform: none !important;
+  }
+  /* 全局无圆角、无阴影 */
+  :root[data-style="flat"] *,
+  :root[data-style="flat"] *::before,
+  :root[data-style="flat"] *::after {
+    border-radius: 0 !important;
+    box-shadow: none !important;
+  }
+  /* 容器/输入框边框加粗到 2px */
+  :root[data-style="flat"] :is(
+    .notice-card, .about-card, .lesson-card, .problem-card,
+    .lesson-list, .problem-list, .err-card, .status-card, .user-card,
+    .detail-error, .admin-card, .open-card, .login-wrap,
+    .change-item, .diff-row, .review-item, .review-code, .diff-value,
+    .review-empty, .diff-empty, .local-empty-block, .soon-notice,
+    .dropdown-menu, .theme-menu, .style-menu, .ms-panel,
+    .form-row input, .form-row select, #userName,
+    .search-box input[type="text"], textarea, select,
+    .md-body pre, .md-body table, .md-body th, .md-body td
+  ) {
+    border: 2px solid var(--border) !important;
+  }
+  :root[data-style="flat"] .dropdown-menu::before,
+  :root[data-style="flat"] .ms-panel::before { display: none; }
+  /* 按钮仅描一圈 1px 边框，无填充、无过渡、无波纹动画 */
+  :root[data-style="flat"] :is(
+    button, .quick-links a, .err-actions a, .fav-btn, .admin-btn,
+    .dropdown-btn, .ms-btn, .handout-btn, .solution-btn, .copy-btn,
+    .filter-btn, .theme-toggle, .style-toggle, .row-remove
+  ) {
+    border: 1px solid var(--border-strong) !important;
+    background: transparent !important;
+    background-image: none !important;
+    transition: none !important;
+    animation: none !important;
+  }
+  :root[data-style="flat"] :is(
+    .admin-btn.primary, .err-actions a.primary, #goBtn,
+    .quick-links a.current, .theme-toggle, .style-toggle
+  ) {
+    color: var(--primary-dark) !important;
+    border-color: var(--primary) !important;
+  }
+  :root[data-style="flat"] :is(button, .quick-links a, .err-actions a, .fav-btn, .admin-btn, .dropdown-btn, .ms-btn):hover {
+    border-color: var(--primary) !important;
+    color: var(--primary-dark) !important;
+  }
+  :root[data-style="flat"] .ripple { display: none !important; }
+  :root[data-style="flat"] html.theme-transition,
+  :root[data-style="flat"] html.theme-transition * {
+    transition: none !important;
   }
