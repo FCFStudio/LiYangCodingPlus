@@ -757,13 +757,16 @@
   }
 
   // 题名文本（.pname 内含标签 span，这里只取纯文字，避免标签文字干扰题名匹配）
-  function pnameText(row) {
+  function pnameRaw(row) {
     var nodes = row.querySelector(".pname").childNodes;
     var s = "";
     for (var i = 0; i < nodes.length; i++) {
       if (nodes[i].nodeType === 3) s += nodes[i].nodeValue;
     }
-    return norm(s);
+    return s;
+  }
+  function pnameText(row) {
+    return norm(pnameRaw(row));
   }
 
   // 该行所有标签拼成一个可搜索字符串：只读解码后的 label，跳过分类徽标文字
@@ -775,6 +778,21 @@
       s += " " + (label === null ? tags[i].textContent : label);
     }
     return norm(s);
+  }
+
+  // 列表自动过滤与 #429 搜索建议共用同一套匹配判断（按已开启的范围做归一化包含匹配）
+  function problemLiveMatch(row, q) {
+    if (!OPT.pidLive && !OPT.nameLive && !OPT.tagLive) return true;
+    if (OPT.pidLive && norm(row.querySelector(".pid").textContent).indexOf(q) !== -1) return true;
+    if (OPT.nameLive && pnameText(row).indexOf(q) !== -1) return true;
+    if (OPT.tagLive && ptagText(row).indexOf(q) !== -1) return true;
+    return false;
+  }
+
+  // 回车跳转与 #429 一致：按已开启的范围做完全匹配（先题号，后题名）
+  function problemEnterMatch(row, q) {
+    return (OPT.pidEnter && norm(row.querySelector(".pid").textContent) === q) ||
+      (OPT.nameEnter && pnameText(row) === q);
   }
 
   // ===== 搜索范围选项（默认全选） =====
@@ -877,10 +895,7 @@
     var rows = document.querySelectorAll("#problemList a");
     var visible = 0;
     rows.forEach(function (row) {
-      var match = q === "" || !anyLive;
-      if (!match && OPT.pidLive && norm(row.querySelector(".pid").textContent).indexOf(q) !== -1) match = true;
-      if (!match && OPT.nameLive && pnameText(row).indexOf(q) !== -1) match = true;
-      if (!match && OPT.tagLive && ptagText(row).indexOf(q) !== -1) match = true;
+      var match = q === "" || !anyLive || problemLiveMatch(row, q);
       row.style.display = match ? "" : "none";
       if (match) visible++;
     });
@@ -895,9 +910,7 @@
     if (!q) return;
     var rows = document.querySelectorAll("#problemList a");
     for (var i = 0; i < rows.length; i++) {
-      var pidHit = OPT.pidEnter && norm(rows[i].querySelector(".pid").textContent) === q;
-      var nameHit = OPT.nameEnter && pnameText(rows[i]) === q;
-      if (pidHit || nameHit) {
+      if (problemEnterMatch(rows[i], q)) {
         window.location.href = rows[i].getAttribute("href");
         return;
       }
@@ -1334,7 +1347,9 @@
       listSelector: "#problemList a",
       idSelector: ".pid",
       nameSelector: ".pname",
-      onInput: function () { filterProblems(); }
+      getName: pnameRaw,
+      norm: norm,
+      liveMatch: problemLiveMatch
     });
   }
 </script>
