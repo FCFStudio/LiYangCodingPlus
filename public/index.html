@@ -6,6 +6,7 @@
 <title>首页 - 励洋辅助站</title>
 <link rel="icon" href="/favicon/favicon.ico">
 <link rel="stylesheet" href="common.css">
+<link rel="stylesheet" href="lucian.css">
 <style>
   /* 基础变量与导航栏样式已移至根目录 common.css */
 
@@ -67,14 +68,8 @@
   }
 
   /* 访问量副标题：与开放天数同款数字样式，横排展示 */
-  .hero .traffic-sub {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px 20px;
-    margin-top: 4px;
-    font-size: 14px;
-    color: var(--text-light);
-  }
+  /* 流量图表：放在日历左边，与欢迎语平行 */
+  .traffic-widget { flex: 0 0 320px; }
 
   .hero h1 {
     font-size: 28px;
@@ -99,6 +94,11 @@
   }
 
   .fortune-widget { flex: 0 0 236px; }
+
+  @media (max-width: 900px) {
+    .hero-top { flex-wrap: wrap; }
+    .traffic-widget, .fortune-widget { flex: 1 1 260px; }
+  }
 
   .fortune-calendar {
     width: 100%;
@@ -207,7 +207,7 @@
 
   @media (max-width: 640px) {
     .hero-top { flex-direction: column; }
-    .fortune-widget { flex: 1 1 auto; width: 100%; }
+    .traffic-widget, .fortune-widget { flex: 0 0 auto; width: 100%; }
     .hero h1 { font-size: 24px; }
     .notice-header { padding: 12px 16px; font-size: 16px; }
     .notice-body { padding: 8px 16px 12px; }
@@ -273,6 +273,7 @@
 <!-- 导航栏（公共组件：nav.js，样式在 common.css） -->
 <div id="siteNav"></div>
 <script src="nav.js" data-root=""></script>
+<script src="/ux/047-traffic.js"></script>
 
 <!-- 主体 -->
 <main class="main">
@@ -282,11 +283,9 @@
     <section class="hero">
       <h1>欢迎来到励洋辅助站</h1>
       <p class="od-sub">励洋辅助站已经建立<span class="od-num" id="odNum">0</span>天！</p>
-      <p class="traffic-sub">
-        <span>近七天访问量<span class="od-num" id="trafficWeek">0</span>次</span>
-        <span>本月访问量<span class="od-num" id="trafficMonth">0</span>次</span>
-      </p>
     </section>
+
+    <div class="traffic-widget" id="trafficChart"></div>
 
     <div class="fortune-widget">
       <button class="fortune-calendar" id="fortuneCalendar" type="button" aria-expanded="false" aria-controls="fortunePanel">
@@ -353,17 +352,8 @@
     rollNumber(document.getElementById("odNum"), days, 1500);
   })();
 
-  // 访问量：从 /api/traffic 读取，数字滚动显示
-  (function () {
-    fetch("/api/traffic")
-      .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (data) {
-        if (!data) return;
-        rollNumber(document.getElementById("trafficWeek"), Number(data.week) || 0, 1200);
-        rollNumber(document.getElementById("trafficMonth"), Number(data.month) || 0, 1200);
-      })
-      .catch(function () {});
-  })();
+  // 首页流量图表：lucian-uxui #047，按天更新的访问量折线
+  if (window.LiYangInitTraffic047) window.LiYangInitTraffic047();
 
   // 今日人品：按自然日存入 Cookie，第二天自动失效
   (function () {

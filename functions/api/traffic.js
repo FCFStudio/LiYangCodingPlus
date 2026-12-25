@@ -1,5 +1,5 @@
-// 首页流量统计接口：返回近七天访问量与本月访问量
-// GET /api/traffic → { week: 123, month: 456 }
+// 首页流量统计接口：返回近七天/本月访问量，以及按天聚合的访问序列（供首页流量图表按天更新）
+// GET /api/traffic → { week, month, days: [{ date, count }], updated }
 
 import { json, serverError } from "./_lib.js";
 
@@ -17,23 +17,43 @@ function monthStart() {
 export async function onRequestGet(context) {
   const { env } = context;
   try {
-    if (!env.DB) return json({ week: 0, month: 0 });
+    if (!env.DB) return json({ week: 0, month: 0, days: [] });
 
-    // 近七天：含今天往前 6 天
     const weekStart = dateOffset(-6);
     const monthFrom = monthStart();
+    const yearStart = dateOffset(-364);
 
-    const sql =
-      "SELECT " +
-      "SUM(CASE WHEN visit_date >= ? THEN 1 ELSE 0 END) AS week, " +
-      "SUM(CASE WHEN visit_date >= ? THEN 1 ELSE 0 END) AS month " +
-      "FROM site_visits";
+    const [summary, rows] = await Promise.all([
+      env.DB.prepare(
+        "SELECT " +
+        "SUM(CASE WHEN visit_date >= ? THEN 1 ELSE 0 END) AS week, " +
+        "SUM(CASE WHEN visit_date >= ? THEN 1 ELSE 0 END) AS month " +
+        "FROM site_visits"
+      ).bind(weekStart, monthFrom).first(),
+      env.DB.prepare(
+        "SELECT visit_date, COUNT(*) AS count FROM site_visits " +
+        "WHERE visit_date >= ? GROUP BY visit_date ORDER BY visit_date"
+      ).bind(yearStart).all()
+    ]);
 
-    const row = await env.DB.prepare(sql).bind(weekStart, monthFrom).first();
+    const byDate = {};
+    (rows && rows.results ? rows.results : []).forEach((r) => {
+      if (r && r.visit_date) byDate[r.visit_date] = Number(r.count) || 0;
+    });
+
+    // 补齐缺漏日期，保证按天连续（图表按天更新）
+    const days = [];
+    for (let i = 0; i < 365; i++) {
+      const date = dateOffset(i - 364);
+      days.push({ date, count: byDate[date] || 0 });
+    }
+
     return json(
       {
-        week: Number(row && row.week) || 0,
-        month: Number(row && row.month) || 0
+        week: Number(summary && summary.week) || 0,
+        month: Number(summary && summary.month) || 0,
+        days,
+        updated: dateOffset(0)
       },
       200,
       "no-store"

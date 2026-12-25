@@ -1,0 +1,31 @@
+/* Lucian UX/UI Prompt theme tokens · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/
+   把 --ux-* 令牌映射到励洋辅助站的 --primary / --surface 等主题变量，
+   随 data-theme（light / dark / deep）与 data-style 自动适配，橙色主题色保持不变。 */
+:root {
+  --ux-page: var(--bg-page);
+  --ux-surface: var(--surface);
+  --ux-surface-2: var(--surface-soft);
+  --ux-surface-3: var(--surface-soft);
+  --ux-ink: var(--text);
+  --ux-ink-2: var(--text-light);
+  --ux-ink-3: var(--text-light);
+  --ux-line: var(--border);
+  --ux-line-2: var(--border-strong);
+  --ux-accent: var(--primary);
+  --ux-accent-2: var(--primary-dark);
+  --ux-accent-soft: var(--primary-light);
+  --ux-accent-ink: var(--white);
+  --ux-mint: var(--success);
+  --ux-warn: var(--primary-dark);
+  --ux-danger: var(--danger);
+  --ux-glass: var(--surface);
+  --ux-glass-line: var(--border);
+  --ux-shadow: rgba(0, 0, 0, 0.14);
+  --ux-shadow-strong: rgba(0, 0, 0, 0.3);
+  --ux-grad: linear-gradient(120deg, var(--primary), var(--primary-dark));
+  --ux-ease: cubic-bezier(.2, .8, .2, 1);
+  --ux-spring: cubic-bezier(.34, 1.45, .64, 1);
+}
+
+.ux, .ux *, .ux *::before, .ux *::after { box-sizing: border-box; }
+.ux { font-family: inherit; }

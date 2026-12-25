@@ -1127,7 +1127,10 @@
       linear-gradient(135deg, rgba(30, 30, 46, 0.9), rgba(59, 45, 43, 0.55) 50%, rgba(42, 42, 61, 0.85)),
       url("/background/background.png");
   }
-  /* 大圆角只加在主要卡片/弹层上，导航与小控件保留原有圆角，不做全局放大 */
+  /* 圆角分层：主要卡片 22px（深度圆角），其余控件与导航加半深度圆角 11px */
+  :root[data-style="ai"] * {
+    border-radius: 11px;
+  }
   :root[data-style="ai"] :is(
     .notice-card, .about-card, .lesson-card, .problem-card,
     .lesson-list, .problem-list, .err-card, .status-card, .user-card,
@@ -1137,14 +1140,18 @@
     border-radius: 22px;
   }
   :root[data-style="ai"] :is(.ms-panel, .dropdown-menu, .soon-notice) {
-    border-radius: 12px;
+    border-radius: 14px;
   }
-  /* 导航栏稍微收小圆角，避免整条导航被大圆角包裹 */
-  :root[data-style="ai"] .navbar { border-radius: 0; }
-  :root[data-style="ai"] .nav-menus .dropdown-btn { border-radius: 8px; }
+  /* 导航整体与导航按钮统一半深度圆角，圆形开关仍为圆 */
+  :root[data-style="ai"] .navbar { border-radius: 0 0 11px 11px; }
+  :root[data-style="ai"] .nav-menus .dropdown-btn { border-radius: 11px; }
   :root[data-style="ai"] :is(.theme-toggle, .style-toggle, .ms-item input[type="checkbox"]) {
     border-radius: 50%;
   }
+  /* 组合形状：搜索框左右半圆、引用块右侧半圆 */
+  :root[data-style="ai"] .search-box input[type="text"] { border-radius: 11px 0 0 11px; }
+  :root[data-style="ai"] .search-box .ms-btn { border-radius: 0 11px 11px 0; }
+  :root[data-style="ai"] .md-body blockquote { border-radius: 0 11px 11px 0; }
   /* 卡片/弹层渐变底色 + 加强阴影 */
   :root[data-style="ai"] :is(
     .notice-card, .about-card, .lesson-card, .problem-card,

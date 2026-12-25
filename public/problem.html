@@ -6,6 +6,7 @@
 <title>问题 - 励洋辅助站</title>
 <link rel="icon" href="/favicon/favicon.ico">
 <link rel="stylesheet" href="/common.css">
+<link rel="stylesheet" href="/lucian.css">
 <link rel="stylesheet" href="/problem/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.7.2/css/all.min.css">
 <link rel="stylesheet" href="/vendor/katex/katex.min.css">
@@ -363,6 +364,7 @@
     <!-- 问题列表由 /api/problems 渲染 -->
     <div class="no-result" id="noResult">没有匹配的问题</div>
   </div>
+  <div id="problemPager" class="ux-pager"></div>
 </main> 
 
 <!-- 详情视图：/problem/1000 时显示，内容由 /api/problem 填充 -->
@@ -478,6 +480,9 @@
 <!-- 题解源码容器：由接口填充纯文本，highlight.js 负责高亮与行号 -->
 <script type="text/plain" id="solutionSource"></script>
 <script src="/problem/highlight.js"></script>
+<script src="/ux/460-gooey.js"></script>
+<script src="/ux/429-search.js"></script>
+<script src="/ux/449-pagination.js"></script>
 
 <script>
   // ===== 题解交互 =====
@@ -863,6 +868,8 @@
     window.addEventListener("pageshow", syncFromCheckboxes);
   })();
 
+  var problemPager = null;
+
   // 每输入一个字符即时过滤：按已开启的项（题号 / 题名 / 标签）做归一化包含匹配
   function filterProblems() {
     var q = norm(document.getElementById("searchInput").value);
@@ -878,6 +885,7 @@
       if (match) visible++;
     });
     document.getElementById("noResult").style.display = visible === 0 ? "block" : "none";
+    if (problemPager) problemPager.reset();
   }
 
   // 按 Enter：按已开启的项做完全匹配，命中即跳转（先题号，后题名）
@@ -1032,7 +1040,7 @@
 
   // 点击面板/按钮外关闭全部
   document.addEventListener("click", function (e) {
-    if (e.target.closest("#fabStack") || e.target.closest(".fab-panel")) return;
+    if (e.target.closest("#fabStack") || e.target.closest(".fab-gooey") || e.target.closest(".fab-panel")) return;
     if (notePanel) notePanel.hidden = true;
     if (tagPanel) tagPanel.hidden = true;
     if (noteToggle) noteToggle.setAttribute("aria-expanded", "false");
@@ -1292,6 +1300,7 @@
     document.getElementById("listView").hidden = true;
     document.getElementById("detailView").hidden = false;
     if (fabStack) fabStack.hidden = false;
+    if (window.LiYangGooey) window.LiYangGooey.show();
 
     var cachedProblem = readProblemSession();
     if (cachedProblem) {
@@ -1305,6 +1314,28 @@
     }
   } else {
     loadProblems();
+  }
+
+  // 全风格：列表下方接入 lucian-uxui #449 分页
+  if (window.LiYangInitPagination) {
+    problemPager = window.LiYangInitPagination({
+      wrapId: "problemPager",
+      listSelector: "#problemList a",
+      noResultId: "noResult",
+      pageSize: 10
+    });
+  }
+
+  // 经典风：搜索框接入 lucian-uxui #429 自动补全
+  if (window.LiYangInitSearch429) {
+    window.LiYangInitSearch429({
+      kind: "problem",
+      inputId: "searchInput",
+      listSelector: "#problemList a",
+      idSelector: ".pid",
+      nameSelector: ".pname",
+      onInput: function () { filterProblems(); }
+    });
   }
 </script>
 
