@@ -293,7 +293,7 @@
 
   @media (max-width: 640px) {
     .fab-stack { right: 16px; bottom: 16%; }
-    .fab-panel { right: 72px; bottom: 16%; }
+    .fab-panel { right: 16px; bottom: 16%; }
     .list-sort-btn { top: 16px; right: 16px; }
   }
 
@@ -354,6 +354,7 @@
         <label class="ms-item"><input type="checkbox" data-opt="pidLive" checked> 题号自动过滤</label>
         <label class="ms-item"><input type="checkbox" data-opt="pidEnter" checked> 题号回车完全匹配</label>
         <label class="ms-item"><input type="checkbox" data-opt="tagLive" checked> 标签自动过滤</label>
+        <label class="ms-item"><input type="checkbox" data-opt="tagEnter" checked> 标签回车完全匹配</label>
         <label class="ms-item"><input type="checkbox" data-opt="nameLive" checked> 问题自动过滤</label>
         <label class="ms-item"><input type="checkbox" data-opt="nameEnter" checked> 问题回车完全匹配</label>
       </div>
@@ -776,8 +777,18 @@
     return norm(s);
   }
 
+  // 标签回车完全匹配：任一标签与输入完全相同即命中
+  function ptagExact(row, q) {
+    var tags = row.querySelectorAll(".ptag");
+    for (var i = 0; i < tags.length; i++) {
+      var label = tags[i].getAttribute("data-tag-label");
+      if (norm(label === null ? tags[i].textContent : label) === q) return true;
+    }
+    return false;
+  }
+
   // ===== 搜索范围选项（默认全选） =====
-  var OPT = { pidLive: true, pidEnter: true, tagLive: true, nameLive: true, nameEnter: true };
+  var OPT = { pidLive: true, pidEnter: true, tagLive: true, tagEnter: true, nameLive: true, nameEnter: true };
 
   // 按钮文案：全选时显示「搜索范围」，否则显示已选数量
   function updateMsBtn() {
@@ -887,7 +898,7 @@
     if (problemPager) problemPager.reset();
   }
 
-  // 按 Enter：按已开启的项做完全匹配，命中即跳转（先题号，后题名）
+  // 按 Enter：按已开启的项做完全匹配，命中即跳转（先题号，后题名，再标签）
   document.getElementById("searchInput").addEventListener("keydown", function (e) {
     if (e.key !== "Enter") return;
     var q = norm(this.value);
@@ -896,7 +907,8 @@
     for (var i = 0; i < rows.length; i++) {
       var pidHit = OPT.pidEnter && norm(rows[i].querySelector(".pid").textContent) === q;
       var nameHit = OPT.nameEnter && pnameText(rows[i]) === q;
-      if (pidHit || nameHit) {
+      var tagHit = OPT.tagEnter && ptagExact(rows[i], q);
+      if (pidHit || nameHit || tagHit) {
         window.location.href = rows[i].getAttribute("href");
         return;
       }
@@ -1064,6 +1076,10 @@
   if (noteInput) {
     noteInput.addEventListener("input", function () {
       if (!CURRENT_PROBLEM || !window.LiYangLocal) return;
+      if (window.LiYangLocal.consentAllowed && !window.LiYangLocal.consentAllowed("notes")) {
+        showStatus(noteStatus, "已在首页「本地偏好设置」中关闭本地笔记");
+        return;
+      }
       clearTimeout(noteTimer);
       noteTimer = setTimeout(function () {
         window.LiYangLocal.saveNote(CURRENT_PROBLEM.id, noteInput.value);
@@ -1164,6 +1180,10 @@
     if (!tagInput || !CURRENT_PROBLEM || !window.LiYangLocal) return;
     var value = tagInput.value.trim();
     if (!value) return;
+    if (window.LiYangLocal.consentAllowed && !window.LiYangLocal.consentAllowed("tags")) {
+      showStatus(tagStatus, "已在首页「本地偏好设置」中关闭本地标签");
+      return;
+    }
     var category = "L";
     var meta = window.LiYangTagMeta;
     var encoded = meta ? meta.encode(value, category) : value;

@@ -119,7 +119,7 @@
     recalc();
     return {
       recalc: recalc,
-      reset: function () { cur = 1; recalc(); }
+      reset: function () { cur = 1; recalc(); live.textContent = T.page(cur); }
     };
   };
 })();

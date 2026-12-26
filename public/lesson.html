@@ -568,6 +568,10 @@
   if (noteInput) {
     noteInput.addEventListener("input", function () {
       if (!CURRENT_LESSON || !window.LiYangLocal) return;
+      if (window.LiYangLocal.consentAllowed && !window.LiYangLocal.consentAllowed("notes")) {
+        showStatus(noteStatus, "已在首页「本地偏好设置」中关闭本地笔记");
+        return;
+      }
       clearTimeout(noteTimer);
       noteTimer = setTimeout(function () {
         window.LiYangLocal.saveNote(CURRENT_LESSON.id, noteInput.value, "lesson");
@@ -672,6 +676,10 @@
     if (!tagInput || !CURRENT_LESSON || !window.LiYangLocal) return;
     var value = tagInput.value.trim();
     if (!value) return;
+    if (window.LiYangLocal.consentAllowed && !window.LiYangLocal.consentAllowed("tags")) {
+      showStatus(tagStatus, "已在首页「本地偏好设置」中关闭本地标签");
+      return;
+    }
     var category = "L";
     var meta = window.LiYangTagMeta;
     var encoded = meta ? meta.encode(value, category) : value;

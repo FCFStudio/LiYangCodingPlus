@@ -280,7 +280,21 @@
         : [];
       writeList(key, list);
     },
-    hasTags: function (id, kind) { return this.getTags(id, kind).length > 0; }
+    hasTags: function (id, kind) { return this.getTags(id, kind).length > 0; },
+
+    // 首页本地偏好同意记录（liyang-consent-v1）中的功能开关：
+    // 尚无记录时保持原有行为（允许）；明确关闭后返回 false。
+    consentAllowed: function (key) {
+      try {
+        var raw = localStorage.getItem("liyang-consent-v1");
+        if (!raw) return true;
+        var rec = JSON.parse(raw);
+        if (!rec || !rec.prefs || !(key in rec.prefs)) return true;
+        return !!rec.prefs[key];
+      } catch (e) {
+        return true;
+      }
+    }
   };
 
   // ===== 标签分类元数据：题目页 / 课程页共用的编码契约 =====
@@ -744,8 +758,11 @@
     ripple.style.top = (e.clientY - r.top - size / 2) + "px";
 
     // 只补齐定位上下文，不改已声明的 position/overflow，避免按钮在按下瞬间跳位
-    if (computed.position === "static") el.style.position = "relative";
-    if (computed.overflow === "visible") el.style.overflow = "hidden";
+    // 注意 getComputedStyle 返回的是实时对象，修改后需先记录再改，清理时才能正确还原
+    var needPos = computed.position === "static";
+    var needOverflow = computed.overflow === "visible";
+    if (needPos) el.style.position = "relative";
+    if (needOverflow) el.style.overflow = "hidden";
     el.classList.add("ripple-host");
     el.appendChild(ripple);
 
@@ -755,8 +772,8 @@
       cleaned = true;
       if (ripple.parentNode) ripple.parentNode.removeChild(ripple);
       el.classList.remove("ripple-host");
-      if (computed.position === "static") el.style.position = "";
-      if (computed.overflow === "visible") el.style.overflow = "";
+      if (needPos) el.style.position = "";
+      if (needOverflow) el.style.overflow = "";
     }
 
     ripple.addEventListener("animationend", cleanup);

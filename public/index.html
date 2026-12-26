@@ -442,10 +442,30 @@
       return value;
     }
 
-    var value = getTodayValue();
-    valueEl.textContent = String(value);
-    labelEl.textContent = fortune(value);
+    function fortuneAllowed() {
+      var L = window.LiYangLocal;
+      return !L || !L.consentAllowed || L.consentAllowed("fortune");
+    }
+
+    function clearLuckCookie() {
+      document.cookie = COOKIE_NAME + "=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/; SameSite=Lax";
+    }
+
+    function applyFortuneConsent() {
+      if (!fortuneAllowed()) {
+        valueEl.textContent = "--";
+        labelEl.textContent = "已关闭";
+        clearLuckCookie();
+        return;
+      }
+      var value = getTodayValue();
+      valueEl.textContent = String(value);
+      labelEl.textContent = fortune(value);
+    }
+
+    applyFortuneConsent();
     renderCalendar();
+    document.addEventListener("liyang-consent-change", applyFortuneConsent);
 
     calendar.addEventListener("click", function () {
       var showFortune = panel.hidden;
