@@ -1006,10 +1006,12 @@
   var tagList = document.getElementById("tagList");
   var tagStatus = document.getElementById("tagStatus");
 
-  // 分类下拉框：选项来自公共契约，题目页默认 L（本地标签类别）
+  // 分类下拉框：本地标签只允许“本地标签类别”（L），其他分类属于服务器标签
   (function initTagCategory() {
     if (!tagCategory || !window.LiYangTagMeta) return;
-    tagCategory.innerHTML = window.LiYangTagMeta.options("problem").map(function (o) {
+    tagCategory.innerHTML = window.LiYangTagMeta.options("problem").filter(function (o) {
+      return o.value === "L";
+    }).map(function (o) {
       return '<option value="' + esc(o.value) + '">' + esc(o.label) + '</option>';
     }).join("");
     tagCategory.value = "L";
@@ -1162,7 +1164,7 @@
     if (!tagInput || !CURRENT_PROBLEM || !window.LiYangLocal) return;
     var value = tagInput.value.trim();
     if (!value) return;
-    var category = tagCategory ? tagCategory.value : "";
+    var category = "L";
     var meta = window.LiYangTagMeta;
     var encoded = meta ? meta.encode(value, category) : value;
     var tags = window.LiYangLocal.getTags(CURRENT_PROBLEM.id);
