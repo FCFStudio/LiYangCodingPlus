@@ -1,12 +1,11 @@
 /* Lucian UX/UI Prompt #460 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#460 */
-/* Gooey menu：题目详情页本地标签液体展开按钮，动作项含本地标签 / 笔记 / 回到顶部 / 返回列表；仅经典风启用 */
+/* Gooey menu：题目详情页悬浮工具组，四个动作（本地标签 / 笔记 / 回到顶部 / 返回列表）在所有页面风格中统一由此组件展示 */
 (function () {
   var CSS = [
     '.fab-gooey{position:fixed;right:-45px;bottom:4%;z-index:90;width:340px;height:300px;pointer-events:none}',
     '.fab-gooey .u460{pointer-events:none;max-width:100%}',
     '.fab-gooey .u460 button{pointer-events:auto}',
-    'html:not([data-style="classic"]) .fab-gooey{display:none!important}',
-    'html[data-style="classic"] .fab-stack{display:none!important}',
+    '.fab-stack{display:none!important}',
     '.u460{position:relative;width:340px;height:300px}',
     '.u460-defs{position:absolute;width:0;height:0;overflow:hidden}',
     '.u460-st{position:absolute;left:170px;top:190px;width:0;height:0}',
