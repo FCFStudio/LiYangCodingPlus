@@ -6,11 +6,12 @@
     '.u206-cv{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:none}',
     '.u206.is-drag .u206-cv{cursor:grabbing}',
     '.u206-cv:focus-visible{outline:2px solid var(--ux-accent);outline-offset:-4px;border-radius:30px}',
-    '.u206-lg{position:absolute;left:16px;top:14px;display:flex;flex-wrap:wrap;gap:2px 4px;font-size:11px;font-weight:750;line-height:1.4;color:var(--ux-ink-2);pointer-events:none;z-index:2}',
+    '.u206-lg{position:absolute;left:16px;top:14px;right:12px;display:flex;flex-wrap:wrap;align-content:flex-start;gap:2px 4px;font-size:11px;font-weight:750;line-height:1.4;color:var(--ux-ink-2);pointer-events:none;z-index:2}',
     '.u206-lg button{display:inline-flex;align-items:center;gap:4px;padding:3px 6px;margin:0;border:1px solid transparent;border-radius:999px;background:transparent;color:inherit;font:inherit;cursor:pointer;pointer-events:auto;transition:background .2s,color .2s,opacity .2s}',
     '.u206-lg button:hover{background:var(--ux-surface-2);color:var(--ux-ink)}',
     '.u206-lg button[aria-pressed="true"]{background:var(--ux-surface-2);color:var(--ux-ink);box-shadow:inset 0 0 0 1px var(--ux-line)}',
     '.u206-lg.is-filter button[aria-pressed="false"]{opacity:.45}',
+    '.u206-lg.is-filter button[data-type="-1"]{opacity:.8}',
     '.u206-lg button:focus-visible{outline:2px solid var(--ux-accent);outline-offset:1px}',
     '.u206-lg i{display:inline-block;width:8px;height:8px;border-radius:50%;flex:none}',
     '.u206-in{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);max-width:calc(100% - 20px);padding:6px 12px;border-radius:999px;background:var(--ux-surface-2);box-shadow:inset 0 0 0 1px var(--ux-line);font-size:11px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;transition:background .2s;z-index:1}'
@@ -54,7 +55,10 @@
     recentProblems.forEach(function (item, i) {
       var pIdx = nodes.length;
       var title = item.title || ('P' + item.id);
-      nodes.push({ type: 1, id: String(item.id), title: title, label: String(item.id), r: 11, pord: i });
+      var LL = window.LiYangLocal;
+      var wrong = !!(LL && LL.isWrong && LL.isWrong(item.id));
+      var fav = !!(LL && LL.isFavorite && LL.isFavorite('problem', item.id));
+      nodes.push({ type: 1, id: String(item.id), title: title, label: String(item.id), r: 11, pord: i, wrong: wrong, fav: fav });
       edges.push([0, pIdx]);
       var rawTags = allTags[item.id] || [];
       var seen = {};
@@ -97,11 +101,20 @@
     if (cv.parentElement && cv.parentElement.parentElement) cv.style.width = '100%';
 
     var N = [], E = [], deg = [], sel = -1, catSel = -1, dragI = -1, ink = '#3f3f46', surface = '#ffffff';
-    var meCol = '#f97316', probCol = '#1d4ed8', tagCol = '#2da44e';
+    var meCol = '#f97316', probCol = '#1d4ed8', tagCol = '#2da44e', wrongCol = '#dc2626', favCol = '#eab308';
     var raf = 0, last = 0, vis = true, calm = 0, destroyed = false;
 
     function nb(i, j) { return E.some(function (e) { return (e[0] === i && e[1] === j) || (e[1] === i && e[0] === j); }); }
-    var CAT_NAMES = ['你', '问题', '标签'];
+    var CAT_NAMES = ['你', '问题', '标签', '错题', '收藏'];
+    // 图例筛选：0 你 / 1 问题 / 2 标签 / 3 错题本中的问题 / 4 收藏的问题
+    function matchCat(n, c) {
+      if (c === 0) return n.type === 0;
+      if (c === 1) return n.type === 1;
+      if (c === 2) return n.type === 2;
+      if (c === 3) return n.type === 1 && !!n.wrong;
+      if (c === 4) return n.type === 1 && !!n.fav;
+      return true;
+    }
     function refreshLegendState() {
       var btns = lg.querySelectorAll('button[data-type]');
       for (var i = 0; i < btns.length; i++) {
@@ -113,14 +126,28 @@
       meCol = cssVar('--ux-node-me', cssVar('--primary', '#f97316'));
       probCol = cssVar('--ux-node-problem', cssVar('--tag-info-text', '#1d4ed8'));
       tagCol = cssVar('--ux-node-tag', cssVar('--success', '#2da44e'));
+      wrongCol = cssVar('--ux-node-wrong', cssVar('--danger', '#dc2626'));
+      favCol = cssVar('--ux-node-fav', '#eab308');
       ink = getComputedStyle(root).color || '#3f3f46';
       surface = cssVar('--ux-surface', '#ffffff');
-      lg.innerHTML = [
-        ['你', meCol], ['问题', probCol], ['标签', tagCol]
-      ].map(function (x, i) { return '<button type="button" data-type="' + i + '" aria-pressed="false"><i style="background:' + x[1] + '"></i>' + x[0] + '</button>'; }).join('');
+      lg.innerHTML = [['全部', '', -1]].concat([
+        ['你', meCol, 0], ['问题', probCol, 1], ['标签', tagCol, 2], ['错题', wrongCol, 3], ['收藏', favCol, 4]
+      ]).map(function (x) {
+        var dot = x[2] < 0
+          ? '<i style="background:linear-gradient(135deg,' + meCol + ' 0 25%,' + probCol + ' 25% 50%,' + tagCol + ' 50% 75%,' + wrongCol + ' 75%)"></i>'
+          : '<i style="background:' + x[1] + '"></i>';
+        return '<button type="button" data-type="' + x[2] + '" aria-pressed="false">' + dot + x[0] + '</button>';
+      }).join('');
       refreshLegendState();
     }
-    function colorOf(n) { return n.type === 0 ? meCol : n.type === 1 ? probCol : tagCol; }
+    // 错题本优先于收藏，收藏优先于普通问题
+    function colorOf(n) {
+      if (n.type === 0) return meCol;
+      if (n.type === 2) return tagCol;
+      if (n.wrong) return wrongCol;
+      if (n.fav) return favCol;
+      return probCol;
+    }
 
     function rebuild(keepSelection) {
       var prevSel = null;
@@ -205,14 +232,14 @@
       cx.globalAlpha = 1; cx.textAlign = 'center';
       N.forEach(function (p, i) {
         var alpha = 1;
-        if (catSel >= 0 && p.type !== catSel) alpha = 0.14;
+        if (catSel >= 0 && !matchCat(p, catSel)) alpha = 0.14;
         if (sel >= 0 && !(i === sel || nb(i, sel))) alpha = Math.min(alpha, 0.2);
         cx.globalAlpha = alpha;
         if (i === sel || i === dragI) {
           cx.fillStyle = colorOf(p); cx.globalAlpha = 0.18;
           cx.beginPath(); cx.arc(p.x, p.y, p.r + 8, 0, Math.PI * 2); cx.fill();
           cx.globalAlpha = alpha;
-        } else if (catSel >= 0 && p.type === catSel) {
+        } else if (catSel >= 0 && matchCat(p, catSel)) {
           cx.fillStyle = colorOf(p); cx.globalAlpha = 0.16;
           cx.beginPath(); cx.arc(p.x, p.y, p.r + 6, 0, Math.PI * 2); cx.fill();
           cx.globalAlpha = alpha;
@@ -238,8 +265,8 @@
       if (sel < 0) {
         if (catSel >= 0) {
           var cCount = 0;
-          N.forEach(function (n) { if (n.type === catSel) cCount++; });
-          info.textContent = CAT_NAMES[catSel] + ' · ' + cCount + ' 个 · 再次单击图例恢复';
+          N.forEach(function (n) { if (matchCat(n, catSel)) cCount++; });
+          info.textContent = CAT_NAMES[catSel] + ' · ' + cCount + ' 个 · 再次单击图例或点“全部”恢复';
           cv.setAttribute('aria-label', '已高亮' + CAT_NAMES[catSel] + '类别，共 ' + cCount + ' 个节点');
           return;
         }
@@ -256,7 +283,10 @@
         info.textContent = '你 · 最近访问 ' + pCount + ' 个问题 · ' + tCount + ' 个标签';
       } else if (n.type === 1) {
         var tags = E.filter(function (e) { return e[0] === sel || e[1] === sel; }).map(function (e) { return N[e[0] === sel ? e[1] : e[0]]; }).filter(function (x) { return x.type === 2; });
-        info.textContent = n.title + ' · ' + (tags.length ? tags.length + ' 个标签' : '暂无标签');
+        var marks = [];
+        if (n.wrong) marks.push('错题本');
+        if (n.fav) marks.push('已收藏');
+        info.textContent = n.title + ' · ' + (tags.length ? tags.length + ' 个标签' : '暂无标签') + (marks.length ? ' · ' + marks.join(' / ') : '');
       } else {
         info.textContent = n.fullLabel + ' · ' + n.catLabel + ' · 关联 ' + deg[sel] + ' 个问题';
       }
@@ -273,12 +303,13 @@
     function run() { calm = 0; if (!raf && vis && !destroyed) { last = performance.now(); raf = requestAnimationFrame(frame); } }
     function restart() { cancelAnimationFrame(raf); raf = 0; if (rm) { for (var k = 0; k < 300; k++) step(0.033); draw(); } else run(); }
 
-    // 图例单击：按类别高亮同类节点并淡化其他类别，再次单击恢复
+    // 图例单击：按类别高亮同类节点并淡化其他类别；“全部”或再次单击当前项恢复所有节点
     lg.addEventListener('click', function (e) {
       var btn = e.target && e.target.closest ? e.target.closest('button[data-type]') : null;
       if (!btn) return;
       var t = +btn.getAttribute('data-type');
-      catSel = catSel === t ? -1 : t;
+      if (t < 0) catSel = -1;
+      else catSel = catSel === t ? -1 : t;
       sel = -1;
       refreshLegendState();
       setInfo();

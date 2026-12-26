@@ -68,11 +68,14 @@
 
 <main class="main">
   <h1 class="page-title">偏好分析与历史记录</h1>
-  <div class="submit-notice">历史记录与偏好分析只保存在当前浏览器中，不会上传到服务器。</div>
+  <div class="submit-notice">历史记录、收藏、错题本、未掌握点与偏好分析只保存在当前浏览器中，不会上传到服务器。</div>
 
   <div class="pref-tabs" role="tablist" aria-label="偏好分析与历史记录">
     <button type="button" class="pref-tab" id="tab-problem" role="tab" aria-selected="true" aria-controls="panel-problem" data-tab="problem">问题历史记录</button>
     <button type="button" class="pref-tab" id="tab-lesson" role="tab" aria-selected="false" aria-controls="panel-lesson" data-tab="lesson" tabindex="-1">课程历史记录</button>
+    <button type="button" class="pref-tab" id="tab-favorites" role="tab" aria-selected="false" aria-controls="panel-favorites" data-tab="favorites" tabindex="-1">我的收藏</button>
+    <button type="button" class="pref-tab" id="tab-wrongs" role="tab" aria-selected="false" aria-controls="panel-wrongs" data-tab="wrongs" tabindex="-1">错题本</button>
+    <button type="button" class="pref-tab" id="tab-unmastered" role="tab" aria-selected="false" aria-controls="panel-unmastered" data-tab="unmastered" tabindex="-1">未掌握点</button>
     <button type="button" class="pref-tab" id="tab-pref" role="tab" aria-selected="false" aria-controls="panel-pref" data-tab="pref" tabindex="-1">偏好分析</button>
   </div>
 
@@ -80,9 +83,9 @@
     <section class="local-section">
       <div class="local-head">
         <h2>问题历史记录</h2>
-        <button class="fav-btn" type="button" data-clear="problem">清空问题历史</button>
+        <button class="fav-btn" type="button" data-clear="recent-problem">清空问题历史</button>
       </div>
-      <div class="problem-list" data-list="problem"></div>
+      <div class="problem-list" data-list="recent-problem"></div>
     </section>
   </section>
 
@@ -90,16 +93,53 @@
     <section class="local-section">
       <div class="local-head">
         <h2>课程历史记录</h2>
-        <button class="fav-btn" type="button" data-clear="lesson">清空课程历史</button>
+        <button class="fav-btn" type="button" data-clear="recent-lesson">清空课程历史</button>
       </div>
-      <div class="lesson-list" data-list="lesson"></div>
+      <div class="lesson-list" data-list="recent-lesson"></div>
+    </section>
+  </section>
+
+  <section class="pref-panel" id="panel-favorites" role="tabpanel" aria-labelledby="tab-favorites" hidden>
+    <section class="local-section">
+      <div class="local-head">
+        <h2>问题收藏</h2>
+        <button class="fav-btn" type="button" data-clear="fav-problem">清空问题收藏</button>
+      </div>
+      <div class="problem-list" data-list="fav-problem"></div>
+    </section>
+    <section class="local-section">
+      <div class="local-head">
+        <h2>课程收藏</h2>
+        <button class="fav-btn" type="button" data-clear="fav-lesson">清空课程收藏</button>
+      </div>
+      <div class="lesson-list" data-list="fav-lesson"></div>
+    </section>
+  </section>
+
+  <section class="pref-panel" id="panel-wrongs" role="tabpanel" aria-labelledby="tab-wrongs" hidden>
+    <section class="local-section">
+      <div class="local-head">
+        <h2>错题列表</h2>
+        <button class="fav-btn" type="button" data-clear="wrong">清空错题本</button>
+      </div>
+      <div class="problem-list" data-list="wrong"></div>
+    </section>
+  </section>
+
+  <section class="pref-panel" id="panel-unmastered" role="tabpanel" aria-labelledby="tab-unmastered" hidden>
+    <section class="local-section">
+      <div class="local-head">
+        <h2>课程未掌握点</h2>
+        <button class="fav-btn" type="button" data-clear="unmastered">清空未掌握点</button>
+      </div>
+      <div class="problem-list" data-list="unmastered"></div>
     </section>
   </section>
 
   <section class="pref-panel" id="panel-pref" role="tabpanel" aria-labelledby="tab-pref" hidden>
     <div class="pref-analysis">
       <h2>偏好分析</h2>
-      <p class="pref-note">根据最近访问的问题及其标签生成网络图：中间是你，周围是最近访问的问题，问题再连出标签。标签只显示难度类别、未分类、来源、算法，不显示特殊提醒标签。</p>
+      <p class="pref-note">根据最近访问的问题及其标签生成网络图：中间是你，周围是最近访问的问题（红色表示已加入错题本，黄色表示已收藏），问题再连出标签。单击顶部图例可按类别高亮，标签只显示难度类别、未分类、来源、算法，不显示特殊提醒标签。</p>
       <div class="pref-network-host" id="prefNetwork"></div>
     </div>
   </section>
@@ -114,9 +154,9 @@
 
   var esc = L.escapeHTML;
 
-  function render(kind) {
+  function renderRecent(kind) {
     var cfg = L.config(kind);
-    var box = document.querySelector('[data-list="' + kind + '"]');
+    var box = document.querySelector('[data-list="recent-' + kind + '"]');
     var list = L.getRecent(kind);
 
     if (!list.length) {
@@ -132,20 +172,92 @@
         + '<span class="local-id">' + cfg.prefix + esc(x.id) + '</span>'
         + '<span class="local-name">' + title + '</span>'
         + '</a>'
-        + '<button class="row-remove" type="button" data-kind="' + kind + '" data-id="' + esc(x.id) + '" title="删除历史记录" aria-label="删除' + cfg.label + esc(x.id) + '的历史记录"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>'
+        + '<button class="row-remove" type="button" data-act="recent" data-kind="' + kind + '" data-id="' + esc(x.id) + '" title="删除历史记录" aria-label="删除' + cfg.label + esc(x.id) + '的历史记录"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>'
+        + '</div>';
+    }).join('');
+  }
+
+  function renderFavorites(kind) {
+    var cfg = L.config(kind);
+    var box = document.querySelector('[data-list="fav-' + kind + '"]');
+    var list = L.getFavorites(kind);
+
+    if (!list.length) {
+      box.innerHTML = '<div class="local-empty-block">暂无' + cfg.label + '收藏</div>';
+      return;
+    }
+
+    box.innerHTML = list.map(function (x) {
+      var title = esc(x.title);
+      var href = '/' + kind + '/' + encodeURIComponent(x.id);
+      return '<div class="local-row">'
+        + '<a href="' + href + '" title="' + title + '">'
+        + '<span class="local-id">' + cfg.prefix + esc(x.id) + '</span>'
+        + '<span class="local-name">' + title + '</span>'
+        + '</a>'
+        + '<button class="row-remove" type="button" data-act="favorite" data-kind="' + kind + '" data-id="' + esc(x.id) + '" title="取消收藏" aria-label="取消收藏' + cfg.label + esc(x.id) + '"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>'
+        + '</div>';
+    }).join('');
+  }
+
+  function renderWrongs() {
+    var box = document.querySelector('[data-list="wrong"]');
+    var list = L.getWrongs();
+
+    if (!list.length) {
+      box.innerHTML = '<div class="local-empty-block">暂无错题</div>';
+      return;
+    }
+
+    box.innerHTML = list.map(function (x) {
+      var title = esc(x.title);
+      var href = '/problem/' + encodeURIComponent(x.id);
+      return '<div class="local-row">'
+        + '<a href="' + href + '" title="' + title + '">'
+        + '<span class="local-id">P' + esc(x.id) + '</span>'
+        + '<span class="local-name">' + title + '</span>'
+        + '</a>'
+        + '<button class="row-remove" type="button" data-act="wrong" data-id="' + esc(x.id) + '" title="从错题本移除" aria-label="从错题本移除 P' + esc(x.id) + '"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>'
+        + '</div>';
+    }).join('');
+  }
+
+  function renderUnmastered() {
+    var box = document.querySelector('[data-list="unmastered"]');
+    var list = L.getUnmastered('lesson');
+
+    if (!list.length) {
+      box.innerHTML = '<div class="local-empty-block">暂无未掌握的课程</div>';
+      return;
+    }
+
+    box.innerHTML = list.map(function (x) {
+      var title = esc(x.title);
+      var href = '/lesson/' + encodeURIComponent(x.id);
+      return '<div class="local-row">'
+        + '<a href="' + href + '" title="' + title + '">'
+        + '<span class="local-id">L' + esc(x.id) + '</span>'
+        + '<span class="local-name">' + title + '</span>'
+        + '</a>'
+        + '<button class="row-remove" type="button" data-act="unmastered" data-id="' + esc(x.id) + '" title="移除未掌握标记" aria-label="移除未掌握标记 L' + esc(x.id) + '"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>'
         + '</div>';
     }).join('');
   }
 
   function renderAll() {
-    render('problem');
-    render('lesson');
+    renderRecent('problem');
+    renderRecent('lesson');
+    renderFavorites('problem');
+    renderFavorites('lesson');
+    renderWrongs();
+    renderUnmastered();
     refreshNetwork();
   }
 
   // ===== 选项卡 =====
   var tabs = Array.prototype.slice.call(document.querySelectorAll('.pref-tab'));
   var panels = Array.prototype.slice.call(document.querySelectorAll('.pref-panel'));
+  var TAB_NAMES = ['problem', 'lesson', 'favorites', 'wrongs', 'unmastered', 'pref'];
   var prefNet = null, activeTabName = 'problem';
 
   function refreshNetwork() {
@@ -155,7 +267,8 @@
     else prefNet.refresh();
   }
 
-  function activateTab(name, focus) {
+  function activateTab(name, focus, writeHash) {
+    if (TAB_NAMES.indexOf(name) < 0) return;
     var match = tabs.filter(function (t) { return t.getAttribute('data-tab') === name; })[0];
     if (!match) return;
     activeTabName = name;
@@ -167,15 +280,15 @@
     panels.forEach(function (p) {
       p.hidden = p.id !== 'panel-' + name;
     });
-    if (focus) match.focus();
-    if (name === 'pref') {
-      if (!prefNet) refreshNetwork();
-      else if (prefNet.redraw) prefNet.refresh();
+    if (writeHash && window.history && history.replaceState) {
+      try { history.replaceState(null, '', '#' + name); } catch (e) {}
     }
+    if (focus) match.focus();
+    if (name === 'pref') refreshNetwork();
   }
 
   tabs.forEach(function (t) {
-    t.addEventListener('click', function () { activateTab(t.getAttribute('data-tab'), false); });
+    t.addEventListener('click', function () { activateTab(t.getAttribute('data-tab'), false, true); });
     t.addEventListener('keydown', function (e) {
       var i = tabs.indexOf(t), n = tabs.length, next = -1;
       if (e.key === 'ArrowRight' || e.key === 'ArrowDown') next = (i + 1) % n;
@@ -184,28 +297,50 @@
       else if (e.key === 'End') next = n - 1;
       if (next < 0) return;
       e.preventDefault();
-      activateTab(tabs[next].getAttribute('data-tab'), true);
+      activateTab(tabs[next].getAttribute('data-tab'), true, true);
     });
+  });
+
+  window.addEventListener('hashchange', function () {
+    var h = (window.location.hash || '').replace('#', '');
+    if (TAB_NAMES.indexOf(h) >= 0) activateTab(h, false, false);
   });
 
   document.addEventListener('click', function (e) {
     var remove = e.target.closest('.row-remove');
     if (remove) {
-      L.removeRecent(remove.getAttribute('data-kind'), remove.getAttribute('data-id'));
+      var act = remove.getAttribute('data-act');
+      var kind = remove.getAttribute('data-kind');
+      var id = remove.getAttribute('data-id');
+      if (act === 'recent') L.removeRecent(kind, id);
+      else if (act === 'favorite') L.removeFavorite(kind, id);
+      else if (act === 'wrong') L.removeWrong(id);
+      else if (act === 'unmastered') L.removeUnmastered('lesson', id);
       return;
     }
     var clear = e.target.closest('[data-clear]');
-    if (clear) L.clearRecent(clear.getAttribute('data-clear'));
+    if (!clear) return;
+    var k = clear.getAttribute('data-clear');
+    if (k === 'recent-problem') L.clearRecent('problem');
+    else if (k === 'recent-lesson') L.clearRecent('lesson');
+    else if (k === 'fav-problem') L.clearFavorites('problem');
+    else if (k === 'fav-lesson') L.clearFavorites('lesson');
+    else if (k === 'wrong') L.clearWrongs();
+    else if (k === 'unmastered') L.clearUnmastered('lesson');
   });
 
   document.addEventListener(L.eventName, renderAll);
   window.addEventListener('storage', renderAll);
 
-  render('problem');
-  render('lesson');
+  renderRecent('problem');
+  renderRecent('lesson');
+  renderFavorites('problem');
+  renderFavorites('lesson');
+  renderWrongs();
+  renderUnmastered();
   var initial = (window.location.hash || '').replace('#', '');
-  if (initial === 'pref' || initial === 'lesson' || initial === 'problem') activateTab(initial, false);
-  else activateTab('problem', false);
+  if (TAB_NAMES.indexOf(initial) >= 0) activateTab(initial, false, false);
+  else activateTab('problem', false, false);
 })();
 </script>
 
