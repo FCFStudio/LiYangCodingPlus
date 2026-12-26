@@ -6,8 +6,13 @@
     '.u206-cv{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:none}',
     '.u206.is-drag .u206-cv{cursor:grabbing}',
     '.u206-cv:focus-visible{outline:2px solid var(--ux-accent);outline-offset:-4px;border-radius:30px}',
-    '.u206-lg{position:absolute;left:16px;top:14px;display:flex;flex-wrap:wrap;gap:10px;font-size:11px;font-weight:750;color:var(--ux-ink-2);pointer-events:none;z-index:1}',
-    '.u206-lg i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px}',
+    '.u206-lg{position:absolute;left:16px;top:14px;display:flex;flex-wrap:wrap;gap:2px 4px;font-size:11px;font-weight:750;line-height:1.4;color:var(--ux-ink-2);pointer-events:none;z-index:2}',
+    '.u206-lg button{display:inline-flex;align-items:center;gap:4px;padding:3px 6px;margin:0;border:1px solid transparent;border-radius:999px;background:transparent;color:inherit;font:inherit;cursor:pointer;pointer-events:auto;transition:background .2s,color .2s,opacity .2s}',
+    '.u206-lg button:hover{background:var(--ux-surface-2);color:var(--ux-ink)}',
+    '.u206-lg button[aria-pressed="true"]{background:var(--ux-surface-2);color:var(--ux-ink);box-shadow:inset 0 0 0 1px var(--ux-line)}',
+    '.u206-lg.is-filter button[aria-pressed="false"]{opacity:.45}',
+    '.u206-lg button:focus-visible{outline:2px solid var(--ux-accent);outline-offset:1px}',
+    '.u206-lg i{display:inline-block;width:8px;height:8px;border-radius:50%;flex:none}',
     '.u206-in{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);max-width:calc(100% - 20px);padding:6px 12px;border-radius:999px;background:var(--ux-surface-2);box-shadow:inset 0 0 0 1px var(--ux-line);font-size:11px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;transition:background .2s;z-index:1}'
   ].join('\n');
   var style = document.createElement('style');
@@ -17,7 +22,7 @@
   var MARKUP = [
     '<div class="ux u206">',
     '  <canvas class="u206-cv" role="img" tabindex="0" aria-label="最近访问问题与标签关系网络"></canvas>',
-    '  <div class="u206-lg" aria-hidden="true"></div>',
+    '  <div class="u206-lg" role="group" aria-label="按类别筛选网络节点"></div>',
     '  <div class="u206-in" aria-live="polite"></div>',
     '</div>'
   ].join('\n');
@@ -91,11 +96,19 @@
     cv.width = W * dpr; cv.height = H * dpr; cx.scale(dpr, dpr);
     if (cv.parentElement && cv.parentElement.parentElement) cv.style.width = '100%';
 
-    var N = [], E = [], deg = [], sel = -1, dragI = -1, ink = '#3f3f46', surface = '#ffffff';
+    var N = [], E = [], deg = [], sel = -1, catSel = -1, dragI = -1, ink = '#3f3f46', surface = '#ffffff';
     var meCol = '#f97316', probCol = '#1d4ed8', tagCol = '#2da44e';
     var raf = 0, last = 0, vis = true, calm = 0, destroyed = false;
 
     function nb(i, j) { return E.some(function (e) { return (e[0] === i && e[1] === j) || (e[1] === i && e[0] === j); }); }
+    var CAT_NAMES = ['你', '问题', '标签'];
+    function refreshLegendState() {
+      var btns = lg.querySelectorAll('button[data-type]');
+      for (var i = 0; i < btns.length; i++) {
+        btns[i].setAttribute('aria-pressed', String(+btns[i].getAttribute('data-type') === catSel));
+      }
+      lg.classList.toggle('is-filter', catSel >= 0);
+    }
     function refreshColors() {
       meCol = cssVar('--ux-node-me', cssVar('--primary', '#f97316'));
       probCol = cssVar('--ux-node-problem', cssVar('--tag-info-text', '#1d4ed8'));
@@ -104,7 +117,8 @@
       surface = cssVar('--ux-surface', '#ffffff');
       lg.innerHTML = [
         ['你', meCol], ['问题', probCol], ['标签', tagCol]
-      ].map(function (x) { return '<span><i style="background:' + x[1] + '"></i>' + x[0] + '</span>'; }).join('');
+      ].map(function (x, i) { return '<button type="button" data-type="' + i + '" aria-pressed="false"><i style="background:' + x[1] + '"></i>' + x[0] + '</button>'; }).join('');
+      refreshLegendState();
     }
     function colorOf(n) { return n.type === 0 ? meCol : n.type === 1 ? probCol : tagCol; }
 
@@ -175,21 +189,33 @@
       E.forEach(function (e) {
         var A = N[e[0]], B = N[e[1]];
         if (!A || !B) return;
-        var on = sel < 0 || e[0] === sel || e[1] === sel;
-        var other = e[0] === sel ? B : A;
-        cx.strokeStyle = sel >= 0 && on ? colorOf(other) : ink;
-        cx.globalAlpha = on ? (sel >= 0 ? 0.85 : 0.2) : 0.05;
-        cx.lineWidth = on && sel >= 0 ? 2.2 : 1.3;
+        if (catSel >= 0) {
+          cx.strokeStyle = ink;
+          cx.globalAlpha = 0.08;
+          cx.lineWidth = 1.3;
+        } else {
+          var on = sel < 0 || e[0] === sel || e[1] === sel;
+          var other = e[0] === sel ? B : A;
+          cx.strokeStyle = sel >= 0 && on ? colorOf(other) : ink;
+          cx.globalAlpha = on ? (sel >= 0 ? 0.85 : 0.2) : 0.05;
+          cx.lineWidth = on && sel >= 0 ? 2.2 : 1.3;
+        }
         cx.beginPath(); cx.moveTo(A.x, A.y); cx.lineTo(B.x, B.y); cx.stroke();
       });
       cx.globalAlpha = 1; cx.textAlign = 'center';
       N.forEach(function (p, i) {
-        var on = sel < 0 || i === sel || nb(i, sel);
-        cx.globalAlpha = on ? 1 : 0.2;
+        var alpha = 1;
+        if (catSel >= 0 && p.type !== catSel) alpha = 0.14;
+        if (sel >= 0 && !(i === sel || nb(i, sel))) alpha = Math.min(alpha, 0.2);
+        cx.globalAlpha = alpha;
         if (i === sel || i === dragI) {
           cx.fillStyle = colorOf(p); cx.globalAlpha = 0.18;
           cx.beginPath(); cx.arc(p.x, p.y, p.r + 8, 0, Math.PI * 2); cx.fill();
-          cx.globalAlpha = 1;
+          cx.globalAlpha = alpha;
+        } else if (catSel >= 0 && p.type === catSel) {
+          cx.fillStyle = colorOf(p); cx.globalAlpha = 0.16;
+          cx.beginPath(); cx.arc(p.x, p.y, p.r + 6, 0, Math.PI * 2); cx.fill();
+          cx.globalAlpha = alpha;
         }
         cx.fillStyle = colorOf(p);
         shapeOf(p);
@@ -210,6 +236,13 @@
     function setInfo() {
       if (!N.length) { info.textContent = '加载中…'; return; }
       if (sel < 0) {
+        if (catSel >= 0) {
+          var cCount = 0;
+          N.forEach(function (n) { if (n.type === catSel) cCount++; });
+          info.textContent = CAT_NAMES[catSel] + ' · ' + cCount + ' 个 · 再次单击图例恢复';
+          cv.setAttribute('aria-label', '已高亮' + CAT_NAMES[catSel] + '类别，共 ' + cCount + ' 个节点');
+          return;
+        }
         var pc = 0, tc = 0;
         N.forEach(function (n) { if (n.type === 1) pc++; else if (n.type === 2) tc++; });
         info.textContent = recentProblems.length ? ('你 · ' + pc + ' 个最近问题 · ' + tc + ' 个标签') : '暂无问题访问记录';
@@ -240,6 +273,18 @@
     function run() { calm = 0; if (!raf && vis && !destroyed) { last = performance.now(); raf = requestAnimationFrame(frame); } }
     function restart() { cancelAnimationFrame(raf); raf = 0; if (rm) { for (var k = 0; k < 300; k++) step(0.033); draw(); } else run(); }
 
+    // 图例单击：按类别高亮同类节点并淡化其他类别，再次单击恢复
+    lg.addEventListener('click', function (e) {
+      var btn = e.target && e.target.closest ? e.target.closest('button[data-type]') : null;
+      if (!btn) return;
+      var t = +btn.getAttribute('data-type');
+      catSel = catSel === t ? -1 : t;
+      sel = -1;
+      refreshLegendState();
+      setInfo();
+      if (rm) draw(); else { draw(); run(); }
+    });
+
     if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { vis = es[0].isIntersecting; if (vis) run(); }, { threshold: 0.01 }).observe(root);
 
     var down = null;
@@ -265,16 +310,20 @@
     });
     function up() {
       if (!down) return;
-      if (!down.moved) { sel = down.i === sel ? -1 : down.i; setInfo(); }
+      if (!down.moved) {
+        if (down.i >= 0 && catSel >= 0) { catSel = -1; refreshLegendState(); }
+        sel = down.i === sel ? -1 : down.i;
+        setInfo();
+      }
       down = null; dragI = -1; root.classList.remove('is-drag');
       if (rm) { for (var k = 0; k < 200; k++) step(0.033); draw(); } else run();
     }
     cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
     cv.addEventListener('keydown', function (e) {
       if (!N.length) return;
-      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') sel = (sel + 1) % N.length;
-      else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') sel = (sel + N.length - 1) % N.length;
-      else if (e.key === 'Escape') sel = -1;
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { if (catSel >= 0) { catSel = -1; refreshLegendState(); } sel = (sel + 1) % N.length; }
+      else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { if (catSel >= 0) { catSel = -1; refreshLegendState(); } sel = (sel + N.length - 1) % N.length; }
+      else if (e.key === 'Escape') { sel = -1; catSel = -1; refreshLegendState(); }
       else return;
       e.preventDefault(); setInfo(); if (rm) draw(); else { draw(); }
     });
