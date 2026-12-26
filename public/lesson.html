@@ -13,7 +13,6 @@
 <script src="/vendor/katex/katex.min.js"></script>
 <script src="/vendor/marked.min.js"></script>
 <script src="/md.js"></script>
-<script src="/ux/429-search.js"></script>
 <script src="/ux/449-pagination.js"></script>
 <link rel="stylesheet" href="/md.css">
 <style>
@@ -248,16 +247,13 @@
   }
 
   // 课程名文本（.lname 内含标签 span，这里只取纯文字，避免标签文字干扰课程名匹配）
-  function lnameRaw(row) {
+  function lnameText(row) {
     var nodes = row.querySelector(".lname").childNodes;
     var s = "";
     for (var i = 0; i < nodes.length; i++) {
       if (nodes[i].nodeType === 3) s += nodes[i].nodeValue;
     }
-    return s;
-  }
-  function lnameText(row) {
-    return norm(lnameRaw(row));
+    return norm(s);
   }
 
   // 取标签解码后的 label：只读 data-tag-label，跳过分类徽标文字
@@ -281,22 +277,6 @@
       if (norm(tagLabelOf(tags[i])) === q) return true;
     }
     return false;
-  }
-
-  // 列表自动过滤与 #429 搜索建议共用同一套匹配判断（按已开启的范围做归一化包含匹配）
-  function lessonLiveMatch(row, q) {
-    if (!OPT.lidLive && !OPT.nameLive && !OPT.tagLive) return true;
-    if (OPT.lidLive && norm(row.querySelector(".lid").textContent).indexOf(q) !== -1) return true;
-    if (OPT.nameLive && lnameText(row).indexOf(q) !== -1) return true;
-    if (OPT.tagLive && ltagText(row).indexOf(q) !== -1) return true;
-    return false;
-  }
-
-  // 回车跳转与 #429 一致：按已开启的范围做完全匹配（先课时号，后课程名，再标签）
-  function lessonEnterMatch(row, q) {
-    return (OPT.lidEnter && norm(row.querySelector(".lid").textContent) === q) ||
-      (OPT.nameEnter && lnameText(row) === q) ||
-      (OPT.tagEnter && ltagExact(row, q));
   }
 
   // ===== 搜索范围选项（默认全选） =====
@@ -403,7 +383,10 @@
     var rows = document.querySelectorAll("#lessonList a");
     var visible = 0;
     rows.forEach(function (row) {
-      var match = q === "" || !anyLive || lessonLiveMatch(row, q);
+      var match = q === "" || !anyLive;
+      if (!match && OPT.lidLive && norm(row.querySelector(".lid").textContent).indexOf(q) !== -1) match = true;
+      if (!match && OPT.nameLive && lnameText(row).indexOf(q) !== -1) match = true;
+      if (!match && OPT.tagLive && ltagText(row).indexOf(q) !== -1) match = true;
       row.style.display = match ? "" : "none";
       if (match) visible++;
     });
@@ -418,7 +401,10 @@
     if (!q) return;
     var rows = document.querySelectorAll("#lessonList a");
     for (var i = 0; i < rows.length; i++) {
-      if (lessonEnterMatch(rows[i], q)) {
+      var lidHit = OPT.lidEnter && norm(rows[i].querySelector(".lid").textContent) === q;
+      var nameHit = OPT.nameEnter && lnameText(rows[i]) === q;
+      var tagHit = OPT.tagEnter && ltagExact(rows[i], q);
+      if (lidHit || nameHit || tagHit) {
         window.location.href = rows[i].getAttribute("href");
         return;
       }
@@ -856,20 +842,6 @@
       listSelector: "#lessonList a",
       noResultId: "noResult",
       pageSize: 10
-    });
-  }
-
-  // 经典风：搜索框接入 lucian-uxui #429 自动补全
-  if (window.LiYangInitSearch429) {
-    window.LiYangInitSearch429({
-      kind: "lesson",
-      inputId: "searchInput",
-      listSelector: "#lessonList a",
-      idSelector: ".lid",
-      nameSelector: ".lname",
-      getName: lnameRaw,
-      norm: norm,
-      liveMatch: lessonLiveMatch
     });
   }
 </script>
