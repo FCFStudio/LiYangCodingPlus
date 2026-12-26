@@ -1,0 +1,314 @@
+/* Lucian UX/UI Prompt #206 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#206 */
+/* Springy relationship network：偏好分析网络（大球“你”→ 最近访问的问题 → 问题标签；只保留难度/未分类/来源/算法标签） */
+(function () {
+  var CSS = [
+    '.u206{position:relative;width:min(420px,100%);max-width:100%;aspect-ratio:1;height:auto;border-radius:30px;overflow:hidden;background:var(--ux-surface);color:var(--ux-ink);box-shadow:0 0 0 1px var(--ux-line),0 30px 60px -36px var(--ux-shadow-strong)}',
+    '.u206-cv{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:none}',
+    '.u206.is-drag .u206-cv{cursor:grabbing}',
+    '.u206-cv:focus-visible{outline:2px solid var(--ux-accent);outline-offset:-4px;border-radius:30px}',
+    '.u206-lg{position:absolute;left:16px;top:14px;display:flex;flex-wrap:wrap;gap:10px;font-size:11px;font-weight:750;color:var(--ux-ink-2);pointer-events:none;z-index:1}',
+    '.u206-lg i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px}',
+    '.u206-in{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);max-width:calc(100% - 20px);padding:6px 12px;border-radius:999px;background:var(--ux-surface-2);box-shadow:inset 0 0 0 1px var(--ux-line);font-size:11px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;transition:background .2s;z-index:1}'
+  ].join('\n');
+  var style = document.createElement('style');
+  style.textContent = CSS;
+  document.head.appendChild(style);
+
+  var MARKUP = [
+    '<div class="ux u206">',
+    '  <canvas class="u206-cv" role="img" tabindex="0" aria-label="最近访问问题与标签关系网络"></canvas>',
+    '  <div class="u206-lg" aria-hidden="true"></div>',
+    '  <div class="u206-in" aria-live="polite"></div>',
+    '</div>'
+  ].join('\n');
+
+  var ALLOWED_CATS = { '': 1, 'D': 1, 'S': 1, 'A': 1 };
+  var recentProblems = [], tagsByProblem = {}, allTags = {}, initialized = false;
+
+  function cssVar(name, fallback) {
+    var v = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    return v || fallback;
+  }
+  function decodeTag(raw) {
+    var meta = window.LiYangTagMeta;
+    var d = meta ? meta.decode(raw, 'problem') : { label: String(raw), category: '', categoryLabel: '' };
+    return { label: d.label || '', category: d.category || '', categoryLabel: d.categoryLabel || '' };
+  }
+  function collectTags() {
+    allTags = {};
+    recentProblems.forEach(function (x) {
+      var list = tagsByProblem[x.id] || [];
+      var local = window.LiYangLocal && window.LiYangLocal.getTags ? window.LiYangLocal.getTags(x.id) : [];
+      allTags[x.id] = list.concat(local);
+    });
+  }
+  function buildGraph() {
+    var nodes = [{ type: 0, name: '你', label: '你', r: 26 }];
+    var edges = [];
+    var tagIndex = {};
+    recentProblems.forEach(function (item, i) {
+      var pIdx = nodes.length;
+      var title = item.title || ('P' + item.id);
+      nodes.push({ type: 1, id: String(item.id), title: title, label: String(item.id), r: 11, pord: i });
+      edges.push([0, pIdx]);
+      var rawTags = allTags[item.id] || [];
+      var seen = {};
+      rawTags.forEach(function (raw) {
+        var d = decodeTag(raw);
+        if (!d.label) return;
+        if (!ALLOWED_CATS[d.category]) return;
+        var key = d.category + '\u0001' + d.label;
+        if (seen[key]) return;
+        seen[key] = 1;
+        var tIdx = tagIndex[key];
+        if (tIdx === undefined) {
+          tIdx = nodes.length;
+          tagIndex[key] = tIdx;
+          var shortLabel = d.label.length > 5 ? d.label.slice(0, 5) + '…' : d.label;
+          nodes.push({
+            type: 2,
+            label: shortLabel,
+            fullLabel: d.label,
+            catLabel: d.categoryLabel || '未分类',
+            r: 8.5
+          });
+        }
+        edges.push([pIdx, tIdx]);
+      });
+    });
+    return { nodes: nodes, edges: edges };
+  }
+
+  window.LiYangInitPrefNetwork206 = function (opts) {
+    opts = opts || {};
+    var host = document.getElementById(opts.hostId || 'prefNetwork');
+    if (!host) return null;
+    host.innerHTML = MARKUP;
+    var root = host.querySelector('.u206');
+    var cv = root.querySelector('.u206-cv'), cx = cv.getContext('2d'), lg = root.querySelector('.u206-lg'), info = root.querySelector('.u206-in');
+    var rm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var S = 420, W = S, H = S, dpr = Math.min(2, window.devicePixelRatio || 1), CXY = [S / 2, S / 2 + 2];
+    cv.width = W * dpr; cv.height = H * dpr; cx.scale(dpr, dpr);
+    if (cv.parentElement && cv.parentElement.parentElement) cv.style.width = '100%';
+
+    var N = [], E = [], deg = [], sel = -1, dragI = -1, ink = '#3f3f46', surface = '#ffffff';
+    var meCol = '#f97316', probCol = '#1d4ed8', tagCol = '#2da44e';
+    var raf = 0, last = 0, vis = true, calm = 0, destroyed = false;
+
+    function nb(i, j) { return E.some(function (e) { return (e[0] === i && e[1] === j) || (e[1] === i && e[0] === j); }); }
+    function refreshColors() {
+      meCol = cssVar('--ux-node-me', cssVar('--primary', '#f97316'));
+      probCol = cssVar('--ux-node-problem', cssVar('--tag-info-text', '#1d4ed8'));
+      tagCol = cssVar('--ux-node-tag', cssVar('--success', '#2da44e'));
+      ink = getComputedStyle(root).color || '#3f3f46';
+      surface = cssVar('--ux-surface', '#ffffff');
+      lg.innerHTML = [
+        ['你', meCol], ['问题', probCol], ['标签', tagCol]
+      ].map(function (x) { return '<span><i style="background:' + x[1] + '"></i>' + x[0] + '</span>'; }).join('');
+    }
+    function colorOf(n) { return n.type === 0 ? meCol : n.type === 1 ? probCol : tagCol; }
+
+    function rebuild(keepSelection) {
+      var prevSel = null;
+      if (keepSelection && sel >= 0 && N[sel]) prevSel = N[sel];
+      recentProblems = (window.LiYangLocal && window.LiYangLocal.getRecent ? window.LiYangLocal.getRecent('problem') : []).slice(0, 8);
+      collectTags();
+      var g = buildGraph();
+      E = g.edges;
+      var arr = [];
+      g.nodes.forEach(function (n, i) {
+        var p;
+        if (i === 0) p = { x: CXY[0], y: CXY[1] };
+        else if (n.type === 1) {
+          var pi = n.pord != null ? n.pord : i - 1, pc = Math.max(1, recentProblems.length);
+          var ang = pi / pc * Math.PI * 2 - Math.PI / 2;
+          p = { x: CXY[0] + Math.cos(ang) * 82 + (Math.random() - .5) * 8, y: CXY[1] + Math.sin(ang) * 82 + (Math.random() - .5) * 8 };
+        } else {
+          var parentEdge = E.filter(function (e) { return e[1] === i; })[0];
+          var pp = parentEdge ? arr[parentEdge[0]] : null;
+          var base = pp ? Math.atan2(pp.y - CXY[1], pp.x - CXY[0]) : (i * 2.4);
+          p = { x: CXY[0] + Math.cos(base) * 126 + (Math.random() - .5) * 12, y: CXY[1] + Math.sin(base) * 126 + (Math.random() - .5) * 12 };
+        }
+        arr.push(Object.assign({}, n, { x: p.x, y: p.y, vx: 0, vy: 0 }));
+      });
+      N = arr;
+      deg = N.map(function () { return 0; });
+      E.forEach(function (e) { deg[e[0]]++; deg[e[1]]++; });
+      sel = -1;
+      if (prevSel) {
+        for (var i = 0; i < N.length; i++) {
+          if (N[i].type === prevSel.type && (N[i].type !== 1 || N[i].id === prevSel.id) &&
+            (N[i].type !== 2 || (N[i].fullLabel === prevSel.fullLabel && N[i].catLabel === prevSel.catLabel))) { sel = i; break; }
+        }
+      }
+      setInfo(); refreshColors(); calm = 0; restart();
+    }
+
+    function step(dt) {
+      var count = N.length;
+      for (var a = 0; a < count; a++) for (var b = a + 1; b < count; b++) {
+        var A = N[a], B = N[b], dx = B.x - A.x, dy = B.y - A.y, d2 = Math.max(400, dx * dx + dy * dy), d = Math.sqrt(d2), f = 3400 / d2;
+        A.vx -= dx / d * f * dt * 60; A.vy -= dy / d * f * dt * 60; B.vx += dx / d * f * dt * 60; B.vy += dy / d * f * dt * 60;
+      }
+      E.forEach(function (e) {
+        var A = N[e[0]], B = N[e[1]], dx = B.x - A.x, dy = B.y - A.y, d = Math.sqrt(dx * dx + dy * dy) || 1;
+        var rest = e[0] === 0 ? 76 : 52;
+        var f = (d - rest) * 5.2;
+        A.vx += dx / d * f * dt; A.vy += dy / d * f * dt; B.vx -= dx / d * f * dt; B.vy -= dy / d * f * dt;
+      });
+      N.forEach(function (p, i) {
+        var k = i === 0 ? 7 : 0.42;
+        p.vx += (CXY[0] - p.x) * k * dt; p.vy += (CXY[1] - p.y) * k * dt;
+        var damp = Math.exp(-3.2 * dt); p.vx *= damp; p.vy *= damp;
+        if (i === dragI) { p.vx = 0; p.vy = 0; return; }
+        p.x += p.vx * dt; p.y += p.vy * dt;
+        p.x = Math.max(p.r + 10, Math.min(W - p.r - 10, p.x));
+        p.y = Math.max(p.r + 34, Math.min(H - p.r - 42, p.y));
+      });
+    }
+
+    function shapeOf(n) {
+      cx.beginPath(); cx.arc(n.x, n.y, n.r, 0, Math.PI * 2); cx.fill();
+    }
+    function draw() {
+      cx.clearRect(0, 0, W, H);
+      E.forEach(function (e) {
+        var A = N[e[0]], B = N[e[1]];
+        if (!A || !B) return;
+        var on = sel < 0 || e[0] === sel || e[1] === sel;
+        var other = e[0] === sel ? B : A;
+        cx.strokeStyle = sel >= 0 && on ? colorOf(other) : ink;
+        cx.globalAlpha = on ? (sel >= 0 ? 0.85 : 0.2) : 0.05;
+        cx.lineWidth = on && sel >= 0 ? 2.2 : 1.3;
+        cx.beginPath(); cx.moveTo(A.x, A.y); cx.lineTo(B.x, B.y); cx.stroke();
+      });
+      cx.globalAlpha = 1; cx.textAlign = 'center';
+      N.forEach(function (p, i) {
+        var on = sel < 0 || i === sel || nb(i, sel);
+        cx.globalAlpha = on ? 1 : 0.2;
+        if (i === sel || i === dragI) {
+          cx.fillStyle = colorOf(p); cx.globalAlpha = 0.18;
+          cx.beginPath(); cx.arc(p.x, p.y, p.r + 8, 0, Math.PI * 2); cx.fill();
+          cx.globalAlpha = 1;
+        }
+        cx.fillStyle = colorOf(p);
+        shapeOf(p);
+        cx.fillStyle = 'rgba(255,255,255,.3)';
+        cx.beginPath(); cx.arc(p.x - p.r * 0.3, p.y - p.r * 0.35, p.r * 0.34, 0, Math.PI * 2); cx.fill();
+        if (p.type === 0) {
+          cx.fillStyle = '#ffffff';
+          cx.font = '800 15px "Microsoft YaHei", system-ui, sans-serif';
+          cx.fillText('你', p.x, p.y + 5.2);
+        } else {
+          cx.fillStyle = ink;
+          cx.font = (p.type === 1 ? '700 11px' : '600 10px') + ' "Microsoft YaHei", system-ui, sans-serif';
+          cx.fillText(p.label, p.x, p.y + p.r + 13);
+        }
+      });
+      cx.globalAlpha = 1;
+    }
+    function setInfo() {
+      if (!N.length) { info.textContent = '加载中…'; return; }
+      if (sel < 0) {
+        var pc = 0, tc = 0;
+        N.forEach(function (n) { if (n.type === 1) pc++; else if (n.type === 2) tc++; });
+        info.textContent = recentProblems.length ? ('你 · ' + pc + ' 个最近问题 · ' + tc + ' 个标签') : '暂无问题访问记录';
+        cv.setAttribute('aria-label', '最近访问问题与标签关系网络，你连接 ' + pc + ' 个问题、' + tc + ' 个标签');
+        return;
+      }
+      var n = N[sel];
+      if (n.type === 0) {
+        var pCount = 0, tCount = 0;
+        N.forEach(function (x) { if (x.type === 1) pCount++; else if (x.type === 2) tCount++; });
+        info.textContent = '你 · 最近访问 ' + pCount + ' 个问题 · ' + tCount + ' 个标签';
+      } else if (n.type === 1) {
+        var tags = E.filter(function (e) { return e[0] === sel || e[1] === sel; }).map(function (e) { return N[e[0] === sel ? e[1] : e[0]]; }).filter(function (x) { return x.type === 2; });
+        info.textContent = n.title + ' · ' + (tags.length ? tags.length + ' 个标签' : '暂无标签');
+      } else {
+        info.textContent = n.fullLabel + ' · ' + n.catLabel + ' · 关联 ' + deg[sel] + ' 个问题';
+      }
+    }
+    function frame(now) {
+      raf = 0;
+      if (destroyed || !root.isConnected || !vis) return;
+      var dt = Math.min(0.033, Math.max(0, (now - last) / 1000)); last = now;
+      step(dt); draw();
+      var e = 0; N.forEach(function (p) { e += Math.abs(p.vx) + Math.abs(p.vy); });
+      calm = e < 6 && dragI < 0 ? calm + 1 : 0;
+      if (calm < 40) raf = requestAnimationFrame(frame);
+    }
+    function run() { calm = 0; if (!raf && vis && !destroyed) { last = performance.now(); raf = requestAnimationFrame(frame); } }
+    function restart() { cancelAnimationFrame(raf); raf = 0; if (rm) { for (var k = 0; k < 300; k++) step(0.033); draw(); } else run(); }
+
+    if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { vis = es[0].isIntersecting; if (vis) run(); }, { threshold: 0.01 }).observe(root);
+
+    var down = null;
+    function loc(e) { var r = cv.getBoundingClientRect(), k = W / (r.width || W); return [(e.clientX - r.left) * k, (e.clientY - r.top) * k]; }
+    function near(p) {
+      var best = -1, bd = 30 * 30;
+      N.forEach(function (n, i) { var dx = n.x - p[0], dy = n.y - p[1], d = dx * dx + dy * dy; if (d < bd) { bd = d; best = i; } });
+      return best;
+    }
+    cv.addEventListener('pointerdown', function (e) {
+      var p = loc(e), i = near(p); down = { p: p, i: i, moved: false };
+      if (i >= 0) { dragI = i; root.classList.add('is-drag'); try { cv.setPointerCapture(e.pointerId); } catch (er) {} run(); }
+    });
+    cv.addEventListener('pointermove', function (e) {
+      if (!down) return;
+      var p = loc(e); if (Math.abs(p[0] - down.p[0]) + Math.abs(p[1] - down.p[1]) > 5) down.moved = true;
+      if (dragI >= 0) {
+        var pn = N[dragI];
+        pn.x = Math.max(pn.r + 10, Math.min(W - pn.r - 10, p[0]));
+        pn.y = Math.max(pn.r + 34, Math.min(H - pn.r - 42, p[1]));
+        if (rm) { for (var k = 0; k < 6; k++) step(0.033); draw(); } else run();
+      }
+    });
+    function up() {
+      if (!down) return;
+      if (!down.moved) { sel = down.i === sel ? -1 : down.i; setInfo(); }
+      down = null; dragI = -1; root.classList.remove('is-drag');
+      if (rm) { for (var k = 0; k < 200; k++) step(0.033); draw(); } else run();
+    }
+    cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+    cv.addEventListener('keydown', function (e) {
+      if (!N.length) return;
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') sel = (sel + 1) % N.length;
+      else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') sel = (sel + N.length - 1) % N.length;
+      else if (e.key === 'Escape') sel = -1;
+      else return;
+      e.preventDefault(); setInfo(); if (rm) draw(); else { draw(); }
+    });
+
+    // 主题 / 风格切换时重读颜色并重绘
+    var mo = new MutationObserver(function () { refreshColors(); if (rm) draw(); else { draw(); } });
+    mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-style'] });
+
+    var tagsLoaded = false, loadingTags = false;
+    function loadTags() {
+      if (loadingTags) return;
+      loadingTags = true;
+      fetch('/api/problems')
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (d) {
+          if (d && Array.isArray(d.items)) {
+            var map = {};
+            d.items.forEach(function (p) { if (p && p.id != null) map[String(p.id)] = Array.isArray(p.tags) ? p.tags.map(String) : []; });
+            tagsByProblem = map;
+            tagsLoaded = true;
+          }
+        })
+        .catch(function () {})
+        .then(function () { loadingTags = false; rebuild(true); });
+    }
+
+    refreshColors();
+    rebuild(false);
+    loadTags();
+
+    return {
+      refresh: function () { rebuild(true); if (!tagsLoaded) loadTags(); },
+      redraw: function () { refreshColors(); draw(); },
+      destroy: function () { destroyed = true; cancelAnimationFrame(raf); mo.disconnect(); }
+    };
+  };
+})();

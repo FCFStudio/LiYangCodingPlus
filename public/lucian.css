@@ -25,7 +25,47 @@
   --ux-grad: linear-gradient(120deg, var(--primary), var(--primary-dark));
   --ux-ease: cubic-bezier(.2, .8, .2, 1);
   --ux-spring: cubic-bezier(.34, 1.45, .64, 1);
+  /* #206 关系网络节点色：你 / 问题 / 标签 */
+  --ux-node-me: var(--primary);
+  --ux-node-problem: var(--tag-info-text);
+  --ux-node-tag: var(--success);
 }
 
 .ux, .ux *, .ux *::before, .ux *::after { box-sizing: border-box; }
 .ux { font-family: inherit; }
+
+/* AI 风：lucian 主卡片沿用 22px 深度圆角分层（其余控件 11px 由全局规则负责） */
+:root[data-style="ai"] :is(.u047, .u409-card, .u410-s) { border-radius: 22px; }
+:root[data-style="ai"] :is(.u206, .u409, .u410) { border-radius: 22px; }
+
+/* 扁平风：全局按钮透明/去阴影规则会破坏组件关键填充与对比度，这里按组件语义恢复 */
+:root[data-style="flat"] .ux :is(.u409-ess, .u410-go, .u047-opt, .u449-ar, .u449-n) { transition: none !important; }
+:root[data-style="flat"] .ux .u409-ess { background: var(--ux-surface-2) !important; color: var(--ux-ink) !important; }
+:root[data-style="flat"] .ux .u409-ess:hover { background: var(--ux-surface-3) !important; color: var(--ux-ink) !important; }
+:root[data-style="flat"] .ux .u409-ok { background: var(--ux-ink) !important; color: var(--ux-surface) !important; }
+:root[data-style="flat"] .ux .u409-ok:hover { background: var(--ux-ink) !important; color: var(--ux-surface) !important; opacity: .9; }
+:root[data-style="flat"] .ux .u410-go { background: var(--ux-ink) !important; color: var(--ux-surface) !important; }
+:root[data-style="flat"] .ux .u410-go:hover { background: var(--ux-ink) !important; color: var(--ux-surface) !important; }
+:root[data-style="flat"] .ux .u410-tr { border: 1px solid var(--ux-line); }
+:root[data-style="flat"] .ux .u410-tr b { background: var(--ux-surface); border: 1px solid var(--ux-line); }
+:root[data-style="flat"] .ux .u410-go.is-ok,
+:root[data-style="flat"] .ux .u410-go.is-ok:hover { background: var(--ux-mint) !important; color: #fff !important; }
+:root[data-style="flat"] .ux .u410-go.is-ok:hover { color: var(--ux-surface) !important; filter: brightness(1.05); }
+:root[data-style="flat"] .ux .u047-opt:hover { background: transparent !important; color: var(--ux-ink-2) !important; }
+:root[data-style="flat"] .ux .u047-opt[aria-checked="true"],
+:root[data-style="flat"] .ux .u047-opt[aria-checked="true"]:hover { color: var(--ux-ink) !important; }
+:root[data-style="flat"] .ux .u047-knob { border: 1px solid var(--ux-line); }
+:root[data-style="flat"] .ux .u449-ar:hover:not(:disabled) { background: var(--ux-surface-2) !important; color: var(--ux-ink) !important; }
+:root[data-style="flat"] .ux .u449-n:hover:not(.is-dots):not([aria-current]) { background: var(--ux-surface-2) !important; color: var(--ux-ink) !important; }
+:root[data-style="flat"] .ux .u449-n[aria-current],
+:root[data-style="flat"] .ux .u449-n[aria-current]:hover { color: var(--ux-accent-ink) !important; background: transparent !important; }
+:root[data-style="flat"] .ux .u460-a:hover,
+:root[data-style="flat"] .ux .u460-fab:hover { background: transparent !important; color: var(--ux-accent-ink) !important; }
+/* 扁平风下 lucian 弹窗/卡片保留细边框，避免与同色页面背景融为一体 */
+:root[data-style="flat"] :is(.u047, .u409-card, .u410-s, .u206) { box-shadow: none !important; border: 1px solid var(--ux-line) !important; }
+/* 移动端：右下角同意弹窗不超出视口 */
+@media (max-width: 360px) {
+  .ux-consent { left: 8px; right: 8px; width: auto; }
+  .ux-consent .u409, .ux-consent .u410 { width: 100%; }
+  .ux-consent .u409-card { --w: min(300px, calc(100vw - 48px)); }
+}

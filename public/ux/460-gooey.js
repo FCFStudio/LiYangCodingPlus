@@ -2,7 +2,7 @@
 /* Gooey menu：题目详情页本地标签液体展开按钮，动作项含本地标签 / 笔记 / 回到顶部 / 返回列表；仅经典风启用 */
 (function () {
   var CSS = [
-    '.fab-gooey{position:fixed;right:-45px;bottom:12%;z-index:90;width:340px;height:300px;pointer-events:none}',
+    '.fab-gooey{position:fixed;right:-45px;bottom:4%;z-index:90;width:340px;height:300px;pointer-events:none}',
     '.fab-gooey .u460{pointer-events:none;max-width:100%}',
     '.fab-gooey .u460 button{pointer-events:auto}',
     'html:not([data-style="classic"]) .fab-gooey{display:none!important}',
@@ -25,7 +25,7 @@
     '.u460-fab svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;transition:transform .55s cubic-bezier(.34,1.6,.5,1)}',
     '.u460.is-open .u460-fab svg{transform:rotate(135deg)}',
     '.u460-live{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}',
-    '@media (max-width:700px){.fab-gooey{right:-40px;bottom:12%;transform:scale(.82);transform-origin:100% 100%}}'
+    '@media (max-width:700px){.fab-gooey{right:-40px;bottom:4%;transform:scale(.82);transform-origin:100% 100%}}'
   ].join('\n');
 
   var MARKUP = [

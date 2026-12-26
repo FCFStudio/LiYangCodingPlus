@@ -3,34 +3,105 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>历史记录 - 励洋辅助站</title>
+<title>偏好分析与历史记录 - 励洋辅助站</title>
 <link rel="icon" href="/favicon/favicon.ico">
 <link rel="stylesheet" href="/common.css">
+<link rel="stylesheet" href="/lucian.css">
 <link rel="stylesheet" href="/problem/style.css">
+<style>
+  /* 选项卡：三种风格下都保持可读（扁平风的全局按钮透明规则用更高优先级覆盖） */
+  .pref-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    width: fit-content;
+    max-width: 100%;
+    margin: 16px 0 20px;
+    padding: 6px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface);
+  }
+  .pref-tab {
+    position: relative;
+    height: 38px;
+    padding: 0 16px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--text-light);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+  }
+  .pref-tab:hover { background: var(--surface-soft); color: var(--text); }
+  .pref-tab[aria-selected="true"] { background: var(--primary); color: #fff !important; }
+  .pref-tab[aria-selected="true"]:hover { background: var(--primary); color: #fff !important; }
+  .pref-tab:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+  :root[data-style="flat"] .pref-tabs .pref-tab[aria-selected="true"],
+  :root[data-style="flat"] .pref-tabs .pref-tab[aria-selected="true"]:hover {
+    background: var(--primary) !important;
+    color: #fff !important;
+  }
+  :root[data-style="flat"] .pref-tabs .pref-tab:hover { background: var(--surface-soft) !important; }
+  :root[data-style="flat"] .pref-tabs .pref-tab[aria-selected="true"]:hover { background: var(--primary) !important; }
+
+  .pref-panel[hidden] { display: none; }
+  .pref-analysis { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 8px 0 4px; }
+  .pref-note { max-width: 440px; margin: 0; color: var(--text-light); font-size: 13px; line-height: 1.7; text-align: center; }
+  .pref-network-host { display: flex; justify-content: center; width: 100%; max-width: 420px; }
+  .pref-analysis h2 { margin: 0; font-size: 18px; color: var(--text); }
+  @media (max-width: 640px) {
+    .pref-tabs { width: 100%; }
+    .pref-tab { flex: 1 1 auto; padding: 0 10px; font-size: 13px; }
+  }
+</style>
 </head>
 <body>
 
 <div id="siteNav"></div>
 <script src="/nav.js"></script>
+<script src="/ux/206-network.js"></script>
 
 <main class="main">
-  <h1 class="page-title">历史记录</h1>
-  <div class="submit-notice">历史记录只保存在当前浏览器中，不会上传到服务器。</div>
+  <h1 class="page-title">偏好分析与历史记录</h1>
+  <div class="submit-notice">历史记录与偏好分析只保存在当前浏览器中，不会上传到服务器。</div>
 
-  <section class="local-section">
-    <div class="local-head">
-      <h2>问题历史</h2>
-      <button class="fav-btn" type="button" data-clear="problem">清空问题历史</button>
-    </div>
-    <div class="problem-list" data-list="problem"></div>
+  <div class="pref-tabs" role="tablist" aria-label="偏好分析与历史记录">
+    <button type="button" class="pref-tab" id="tab-problem" role="tab" aria-selected="true" aria-controls="panel-problem" data-tab="problem">问题历史记录</button>
+    <button type="button" class="pref-tab" id="tab-lesson" role="tab" aria-selected="false" aria-controls="panel-lesson" data-tab="lesson" tabindex="-1">课程历史记录</button>
+    <button type="button" class="pref-tab" id="tab-pref" role="tab" aria-selected="false" aria-controls="panel-pref" data-tab="pref" tabindex="-1">偏好分析</button>
+  </div>
+
+  <section class="pref-panel" id="panel-problem" role="tabpanel" aria-labelledby="tab-problem">
+    <section class="local-section">
+      <div class="local-head">
+        <h2>问题历史记录</h2>
+        <button class="fav-btn" type="button" data-clear="problem">清空问题历史</button>
+      </div>
+      <div class="problem-list" data-list="problem"></div>
+    </section>
   </section>
 
-  <section class="local-section">
-    <div class="local-head">
-      <h2>课程历史</h2>
-      <button class="fav-btn" type="button" data-clear="lesson">清空课程历史</button>
+  <section class="pref-panel" id="panel-lesson" role="tabpanel" aria-labelledby="tab-lesson" hidden>
+    <section class="local-section">
+      <div class="local-head">
+        <h2>课程历史记录</h2>
+        <button class="fav-btn" type="button" data-clear="lesson">清空课程历史</button>
+      </div>
+      <div class="lesson-list" data-list="lesson"></div>
+    </section>
+  </section>
+
+  <section class="pref-panel" id="panel-pref" role="tabpanel" aria-labelledby="tab-pref" hidden>
+    <div class="pref-analysis">
+      <h2>偏好分析</h2>
+      <p class="pref-note">根据最近访问的问题及其标签生成网络图：中间是你，周围是最近访问的问题，问题再连出标签。标签只显示难度类别、未分类、来源、算法，不显示特殊提醒标签。</p>
+      <div class="pref-network-host" id="prefNetwork"></div>
     </div>
-    <div class="lesson-list" data-list="lesson"></div>
   </section>
 
   <a class="back" href="/local/">← 返回本地设置</a>
@@ -69,7 +140,53 @@
   function renderAll() {
     render('problem');
     render('lesson');
+    refreshNetwork();
   }
+
+  // ===== 选项卡 =====
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.pref-tab'));
+  var panels = Array.prototype.slice.call(document.querySelectorAll('.pref-panel'));
+  var prefNet = null, activeTabName = 'problem';
+
+  function refreshNetwork() {
+    if (activeTabName !== 'pref') return;
+    if (!window.LiYangInitPrefNetwork206) return;
+    if (!prefNet) prefNet = window.LiYangInitPrefNetwork206({ hostId: 'prefNetwork' });
+    else prefNet.refresh();
+  }
+
+  function activateTab(name, focus) {
+    var match = tabs.filter(function (t) { return t.getAttribute('data-tab') === name; })[0];
+    if (!match) return;
+    activeTabName = name;
+    tabs.forEach(function (t) {
+      var on = t === match;
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+      t.tabIndex = on ? 0 : -1;
+    });
+    panels.forEach(function (p) {
+      p.hidden = p.id !== 'panel-' + name;
+    });
+    if (focus) match.focus();
+    if (name === 'pref') {
+      if (!prefNet) refreshNetwork();
+      else if (prefNet.redraw) prefNet.refresh();
+    }
+  }
+
+  tabs.forEach(function (t) {
+    t.addEventListener('click', function () { activateTab(t.getAttribute('data-tab'), false); });
+    t.addEventListener('keydown', function (e) {
+      var i = tabs.indexOf(t), n = tabs.length, next = -1;
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') next = (i + 1) % n;
+      else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') next = (i + n - 1) % n;
+      else if (e.key === 'Home') next = 0;
+      else if (e.key === 'End') next = n - 1;
+      if (next < 0) return;
+      e.preventDefault();
+      activateTab(tabs[next].getAttribute('data-tab'), true);
+    });
+  });
 
   document.addEventListener('click', function (e) {
     var remove = e.target.closest('.row-remove');
@@ -83,7 +200,12 @@
 
   document.addEventListener(L.eventName, renderAll);
   window.addEventListener('storage', renderAll);
-  renderAll();
+
+  render('problem');
+  render('lesson');
+  var initial = (window.location.hash || '').replace('#', '');
+  if (initial === 'pref' || initial === 'lesson' || initial === 'problem') activateTab(initial, false);
+  else activateTab('problem', false);
 })();
 </script>
 

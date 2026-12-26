@@ -274,6 +274,8 @@
 <div id="siteNav"></div>
 <script src="nav.js" data-root=""></script>
 <script src="/ux/047-traffic.js"></script>
+<script src="/ux/410-preferences.js"></script>
+<script src="/ux/409-consent.js"></script>
 
 <!-- 主体 -->
 <main class="main">
@@ -354,6 +356,9 @@
 
   // 首页流量图表：lucian-uxui #047，按天更新的访问量折线
   if (window.LiYangInitTraffic047) window.LiYangInitTraffic047();
+
+  // 首页右下角本地偏好同意弹窗：lucian-uxui #409 / #410，同意 30 天后再问，仅必要项 5 天后再问
+  if (window.LiYangInitConsent409) window.LiYangInitConsent409();
 
   // 今日人品：按自然日存入 Cookie，第二天自动失效
   (function () {

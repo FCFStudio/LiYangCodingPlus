@@ -99,9 +99,21 @@
       num.textContent = String(Math.round(shown.v));
       pct.textContent = Math.abs(shown.p).toFixed(1) + '%';
     }
+    // 不同周期采样点数不同（日 7 点、其余 14 点），动画前先重采样到同一长度，避免插值出现 NaN
+    function resample(arr, n) {
+      if (!arr.length) return zeros();
+      if (arr.length === n) return arr.slice();
+      var out = [];
+      for (var i = 0; i < n; i++) {
+        var pos = n === 1 ? 0 : i * (arr.length - 1) / (n - 1);
+        var a = Math.floor(pos), b = Math.min(arr.length - 1, a + 1), t = pos - a;
+        out.push(arr[a] + (arr[b] - arr[a]) * t);
+      }
+      return out;
+    }
     function tween(to) {
       cancelAnimationFrame(raf);
-      var from = { v: shown.v, p: shown.p, pts: shown.pts.slice() }, t0 = 0, dur = 750;
+      var from = { v: shown.v, p: shown.p, pts: resample(shown.pts, to.pts.length) }, t0 = 0, dur = 750;
       if (rm) { shown = { v: to.v, p: to.p, pts: to.pts.slice() }; paint(); return; }
       function step(now) {
         if (!root.isConnected) return;
