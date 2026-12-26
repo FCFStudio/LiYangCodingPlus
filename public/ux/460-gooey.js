@@ -1,6 +1,9 @@
 /* Lucian UX/UI Prompt #460 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#460 */
-/* Gooey menu：题目详情页悬浮工具组，四个动作（本地标签 / 笔记 / 回到顶部 / 返回列表）在所有页面风格中统一由此组件展示 */
+/* Gooey menu：详情页悬浮工具组（题目/课程共用），四个动作（本地标签 / 笔记 / 回到顶部 / 返回列表）在所有页面风格中统一由此组件展示 */
 (function () {
+  var isLesson = /^\/lesson(\/|$)/.test(window.location.pathname);
+  var noteLabel = isLesson ? '课程笔记' : '题目笔记';
+  var listURL = isLesson ? '/lesson' : '/problem';
   var CSS = [
     '.fab-gooey{position:fixed;right:-45px;bottom:4%;z-index:90;width:340px;height:300px;pointer-events:none}',
     '.fab-gooey .u460{pointer-events:none;max-width:100%}',
@@ -38,7 +41,7 @@
     '      <button type="button" class="u460-fab" aria-label="本地工具" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>',
     '      <div class="u460-ic" role="group" aria-label="本地工具选项">',
     '        <button type="button" class="u460-a" style="--u460-i:0" aria-label="本地标签" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0l-6.6-6.6a2 2 0 0 1-.6-1.4V4.6A2 2 0 0 1 5.4 2.6h8a2 2 0 0 1 1.4.6l5.4 5.4a2 2 0 0 1 0 2.8z"/><circle cx="8.5" cy="8.5" r="1.4"/></svg></button>',
-    '        <button type="button" class="u460-a" style="--u460-i:1" aria-label="题目笔记" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5A2.5 2.5 0 0 1 7.5 2h9A2.5 2.5 0 0 1 19 4.5v15a2.5 2.5 0 0 1-2.5 2.5h-9A2.5 2.5 0 0 1 5 19.5z"/><path d="M9 8h6M9 12h6M9 16h4"/></svg></button>',
+    '        <button type="button" class="u460-a" style="--u460-i:1" aria-label="' + noteLabel + '" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5A2.5 2.5 0 0 1 7.5 2h9A2.5 2.5 0 0 1 19 4.5v15a2.5 2.5 0 0 1-2.5 2.5h-9A2.5 2.5 0 0 1 5 19.5z"/><path d="M9 8h6M9 12h6M9 16h4"/></svg></button>',
     '        <button type="button" class="u460-a" style="--u460-i:2" aria-label="回到顶部" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>',
     '        <button type="button" class="u460-a" style="--u460-i:3" aria-label="返回列表" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button>',
     '      </div>',
@@ -105,7 +108,7 @@
     function () { var b = document.getElementById('tagToggle'); if (b) b.click(); },
     function () { var b = document.getElementById('noteToggle'); if (b) b.click(); },
     function () { window.scrollTo({ top: 0, behavior: rm ? 'auto' : 'smooth' }); },
-    function () { window.location.href = '/problem'; }
+    function () { window.location.href = listURL; }
   ];
   acts.forEach(function (b, i) {
     var on = function () { if (open) blobs[i].classList.add('is-hov'); }, off = function () { blobs[i].classList.remove('is-hov'); };

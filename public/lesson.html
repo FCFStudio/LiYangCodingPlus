@@ -437,6 +437,8 @@
   });
 </script>
 
+<script src="/ux/460-gooey.js"></script>
+
 <script>
   // ===== 详情：仅支持 /lesson/1 路径，不再兼容 ?id= 旧链接 =====
   var m = window.location.pathname.match(/\/lesson\/([^\/?#]+)/);
@@ -544,7 +546,7 @@
 
   // 点击面板/按钮外关闭全部
   document.addEventListener("click", function (e) {
-    if (e.target.closest("#fabStack") || e.target.closest(".fab-panel")) return;
+    if (e.target.closest("#fabStack") || e.target.closest(".fab-gooey") || e.target.closest(".fab-panel")) return;
     if (notePanel) notePanel.hidden = true;
     if (tagPanel) tagPanel.hidden = true;
     if (noteToggle) noteToggle.setAttribute("aria-expanded", "false");
@@ -821,6 +823,7 @@
     document.getElementById("listView").hidden = true;
     document.getElementById("detailView").hidden = false;
     if (fabStack) fabStack.hidden = false;
+    if (window.LiYangGooey) window.LiYangGooey.show();
 
     var cachedLesson = readLessonSession();
     if (cachedLesson) {
@@ -834,6 +837,7 @@
     }
   } else {
     if (fabStack) fabStack.hidden = true;
+    if (window.LiYangGooey) window.LiYangGooey.hide();
     loadLessons();
   }
 
@@ -843,7 +847,7 @@
       wrapId: "lessonPager",
       listSelector: "#lessonList a",
       noResultId: "noResult",
-      pageSize: 10
+      pageSize: 50
     });
   }
 </script>

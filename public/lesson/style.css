@@ -349,3 +349,8 @@
   vertical-align: 1px;
 }
 .tag-pill .tag-cat { background: var(--primary-dark); }
+
+@media (max-width: 640px) {
+  .fab-stack { right: 16px; bottom: 16%; }
+  .fab-panel { right: 72px; bottom: 16%; }
+}
