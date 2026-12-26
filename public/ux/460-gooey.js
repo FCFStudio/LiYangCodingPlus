@@ -60,10 +60,17 @@
   var uid = 'u460' + Math.random().toString(36).slice(2, 7);
   filt.id = uid + 'g';
   var gooT = 0;
+  function isFlat() { return document.documentElement.getAttribute('data-style') === 'flat'; }
   function gooOn(v) {
     clearTimeout(gooT);
-    if (v) goo.style.filter = 'url(#' + uid + 'g)';
+    if (v) goo.style.filter = (open && !isFlat()) ? 'url(#' + uid + 'g)' : '';
     else gooT = setTimeout(function () { if (root.isConnected && !open) goo.style.filter = ''; }, rm ? 0 : 900);
+  }
+  // 风格切换时同步液体滤镜：扁平风不使用融球效果
+  if (window.MutationObserver) {
+    new MutationObserver(function () {
+      goo.style.filter = (open && !isFlat()) ? 'url(#' + uid + 'g)' : '';
+    }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-style'] });
   }
   group.id = uid + 'm';
   fab.setAttribute('aria-controls', group.id);
@@ -73,7 +80,7 @@
     acts[i].dataset.x = x; acts[i].dataset.y = y;
   });
   function squish(k) {
-    if (rm || !fabBlob.animate) return;
+    if (rm || isFlat() || !fabBlob.animate) return;
     fabBlob.animate([{ transform: 'scale(1)' }, { transform: 'scale(' + k + ')', offset: .3 }, { transform: 'scale(1.06)', offset: .65 }, { transform: 'scale(1)' }], { duration: 560, easing: 'ease-out' });
   }
   function setOpen(v, focusFab) {
