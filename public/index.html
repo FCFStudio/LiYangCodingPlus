@@ -93,7 +93,8 @@
     font-variant-numeric: tabular-nums;
   }
 
-  .fortune-widget { flex: 0 0 236px; }
+  /* 日历等比拉伸至与左侧访问量卡片同高（236px），宽度按 236/213≈1.108 同比放大 */
+  .fortune-widget { flex: 0 0 262px; }
 
   @media (max-width: 900px) {
     .hero-top { flex-wrap: wrap; }
@@ -102,9 +103,11 @@
 
   .fortune-calendar {
     width: 100%;
-    display: grid;
+    height: 236px;
+    display: flex;
+    flex-direction: column;
     gap: 5px;
-    padding: 10px;
+    padding: 11px;
     border: 1px solid var(--border);
     border-radius: 6px;
     background: var(--surface);
@@ -122,7 +125,7 @@
   .cal-head {
     font-weight: 700;
     color: var(--primary-dark);
-    font-size: 13px;
+    font-size: 14px;
   }
 
   .cal-week,
@@ -133,16 +136,22 @@
   }
 
   .cal-week span {
-    font-size: 11px;
+    font-size: 12px;
     color: var(--text-light);
+  }
+
+  .cal-days {
+    grid-auto-rows: 1fr;
+    align-content: stretch;
+    flex: 1;
   }
 
   .cal-days span {
     display: flex;
     align-items: center;
     justify-content: center;
-    height: 22px;
-    font-size: 12px;
+    height: auto;
+    font-size: 13px;
     border-radius: 3px;
     font-variant-numeric: tabular-nums;
   }
@@ -153,9 +162,11 @@
     font-weight: 700;
   }
 
-  /* 日历视图：整体包裹，切换时整块隐藏 */
+  /* 日历视图：占满日历框，日期行自动撑开以等比贴合访问量卡片高度 */
   .cal-view {
+    flex: 1;
     display: grid;
+    grid-template-rows: auto auto 1fr auto;
     gap: 5px;
   }
 
@@ -164,16 +175,17 @@
     margin-top: 3px;
     padding-top: 6px;
     border-top: 1px dashed var(--border);
-    font-size: 12px;
+    font-size: 13px;
     color: var(--primary-dark);
   }
 
   /* 人品视图：占满整个日历框，垂直居中 */
   .fortune-panel {
+    flex: 1;
     display: flex;
     flex-direction: column;
     justify-content: center;
-    min-height: 170px;
+    min-height: 0;
     gap: 10px;
     text-align: left;
   }
@@ -186,12 +198,12 @@
     align-items: baseline;
     justify-content: space-between;
     gap: 12px;
-    font-size: 13px;
+    font-size: 14px;
     color: var(--text-light);
   }
 
   .fortune-row strong {
-    font-size: 20px;
+    font-size: 22px;
     color: var(--primary-dark);
     font-variant-numeric: tabular-nums;
   }
@@ -200,9 +212,14 @@
     margin-top: 2px;
     padding-top: 8px;
     border-top: 1px dashed var(--border);
-    font-size: 11px;
+    font-size: 12px;
     color: var(--text-light);
     text-align: center;
+  }
+
+  /* 窄屏流量卡片高度 210px，日历同比跟随 */
+  @media (max-width: 700px) {
+    .fortune-calendar { height: 210px; }
   }
 
   @media (max-width: 640px) {
