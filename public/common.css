@@ -1230,7 +1230,7 @@
     button, .quick-links a, .err-actions a, .fav-btn, .admin-btn,
     .dropdown-btn, .ms-btn, .handout-btn, .solution-btn, .copy-btn,
     .filter-btn, .theme-toggle, .style-toggle, .row-remove
-  ):not(.ux *) {
+  ):not(.ux *):not(.fortune-calendar) {
     background-image: none !important;
     animation: none !important;
   }
@@ -1297,7 +1297,7 @@
   :root[data-style="brutalism"] :is(
     button, .quick-links a, .err-actions a, .fav-btn, .admin-btn,
     .dropdown-btn, .ms-btn, .handout-btn, .solution-btn, .copy-btn, .filter-btn
-  ):not(.ux *) {
+  ):not(.ux *):not(.fortune-calendar) {
     border: 2px solid var(--border-strong) !important;
     background: var(--surface) !important;
     color: var(--text) !important;
@@ -1309,18 +1309,18 @@
     .admin-btn.primary, .err-actions a.primary, #goBtn,
     .quick-links a.current, .theme-option.active, .style-option.active,
     .pref-tab[aria-selected="true"]
-  ):not(.ux *) {
+  ):not(.ux *):not(.fortune-calendar) {
     background: var(--primary) !important;
     color: var(--white) !important;
     border-color: var(--border-strong) !important;
   }
-  :root[data-style="brutalism"] :is(button, .quick-links a, .err-actions a, .fav-btn, .admin-btn, .dropdown-btn, .ms-btn):not(.ux *):hover {
+  :root[data-style="brutalism"] :is(button, .quick-links a, .err-actions a, .fav-btn, .admin-btn, .dropdown-btn, .ms-btn):not(.ux *):not(.fortune-calendar):hover {
     background: var(--surface-soft) !important;
     color: var(--text) !important;
     transform: translate(-1px, -1px);
     box-shadow: 3px 3px 0 var(--brutal-hard);
   }
-  :root[data-style="brutalism"] :is(.admin-btn.primary, .err-actions a.primary, #goBtn, .quick-links a.current):not(.ux *):hover {
+  :root[data-style="brutalism"] :is(.admin-btn.primary, .err-actions a.primary, #goBtn, .quick-links a.current):not(.ux *):not(.fortune-calendar):hover {
     background: var(--primary-dark) !important;
     color: var(--white) !important;
   }
@@ -1386,7 +1386,7 @@
   :root[data-style="swiss"] :is(
     button, .quick-links a, .err-actions a, .fav-btn, .admin-btn,
     .dropdown-btn, .ms-btn, .handout-btn, .solution-btn, .copy-btn, .filter-btn
-  ):not(.ux *) {
+  ):not(.ux *):not(.fortune-calendar) {
     border: 1px solid var(--border-strong) !important;
     background: var(--surface) !important;
     color: var(--text) !important;
@@ -1398,12 +1398,12 @@
     .admin-btn.primary, .err-actions a.primary, #goBtn,
     .quick-links a.current, .theme-option.active, .style-option.active,
     .pref-tab[aria-selected="true"]
-  ):not(.ux *) {
+  ):not(.ux *):not(.fortune-calendar) {
     background: var(--primary) !important;
     color: var(--white) !important;
     border-color: var(--primary) !important;
   }
-  :root[data-style="swiss"] :is(button, .quick-links a, .err-actions a, .fav-btn, .admin-btn, .dropdown-btn, .ms-btn):not(.ux *):hover {
+  :root[data-style="swiss"] :is(button, .quick-links a, .err-actions a, .fav-btn, .admin-btn, .dropdown-btn, .ms-btn):not(.ux *):not(.fortune-calendar):hover {
     background: var(--surface-soft) !important;
     color: var(--primary-dark) !important;
   }
@@ -1475,7 +1475,7 @@
     button, .quick-links a, .err-actions a, .fav-btn, .admin-btn,
     .dropdown-btn, .ms-btn, .handout-btn, .solution-btn, .copy-btn, .filter-btn,
     .theme-toggle, .style-toggle, .style-option, .theme-option
-  ):not(.ux *) {
+  ):not(.ux *):not(.fortune-calendar) {
     min-height: 44px;
     border: 2px solid var(--border-strong) !important;
     background: var(--surface) !important;
@@ -1484,21 +1484,21 @@
     font-weight: 700 !important;
     transition: none !important;
   }
-  :root[data-style="accessible"] :is(.theme-toggle, .style-toggle):not(.ux *) { min-width: 44px; }
+  :root[data-style="accessible"] :is(.theme-toggle, .style-toggle):not(.ux *):not(.fortune-calendar) { min-width: 44px; }
   :root[data-style="accessible"] :is(
     .admin-btn.primary, .err-actions a.primary, #goBtn,
     .quick-links a.current, .theme-option.active, .style-option.active,
     .pref-tab[aria-selected="true"]
-  ):not(.ux *) {
+  ):not(.ux *):not(.fortune-calendar) {
     background: var(--primary) !important;
     color: #111111 !important;
     border-color: var(--border-strong) !important;
   }
-  :root[data-style="accessible"] :is(button, .quick-links a, .err-actions a, .fav-btn, .admin-btn, .dropdown-btn, .ms-btn):not(.ux *):hover {
+  :root[data-style="accessible"] :is(button, .quick-links a, .err-actions a, .fav-btn, .admin-btn, .dropdown-btn, .ms-btn):not(.ux *):not(.fortune-calendar):hover {
     background: var(--surface-soft) !important;
     color: var(--text) !important;
   }
-  :root[data-style="accessible"] a:not(.ux *) { text-decoration: underline; text-underline-offset: 2px; }
+  :root[data-style="accessible"] a:not(.ux *):not(.fortune-calendar) { text-decoration: underline; text-underline-offset: 2px; }
 
   /* ---------- 扁平设计：零阴影 + 纯色平涂 + 简洁元素 + 无立体感 ---------- */
   :root[data-style="flat-design"] {
@@ -1557,7 +1557,7 @@
     button, .quick-links a, .err-actions a, .fav-btn, .admin-btn,
     .dropdown-btn, .ms-btn, .handout-btn, .solution-btn, .copy-btn,
     .filter-btn, .theme-toggle, .style-toggle, .row-remove
-  ):not(.ux *) {
+  ):not(.ux *):not(.fortune-calendar) {
     border: none !important;
     background: transparent !important;
     color: var(--text) !important;
@@ -1568,11 +1568,11 @@
     .admin-btn.primary, .err-actions a.primary, #goBtn,
     .quick-links a.current, .theme-option.active, .style-option.active,
     .pref-tab[aria-selected="true"]
-  ):not(.ux *) {
+  ):not(.ux *):not(.fortune-calendar) {
     background: var(--primary) !important;
     color: var(--white) !important;
   }
-  :root[data-style="flat-design"] :is(button, .quick-links a, .err-actions a, .fav-btn, .admin-btn, .dropdown-btn, .ms-btn):not(.ux *):hover {
+  :root[data-style="flat-design"] :is(button, .quick-links a, .err-actions a, .fav-btn, .admin-btn, .dropdown-btn, .ms-btn):not(.ux *):not(.fortune-calendar):hover {
     background: var(--surface-soft) !important;
     color: var(--primary-dark) !important;
   }
