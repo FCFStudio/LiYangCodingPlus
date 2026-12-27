@@ -1281,15 +1281,21 @@
     --disabled-text: #8a94ad;
     --brutal-hard: #f0f2f8;
   }
-  /* 卡片/弹层：2px 粗边 + 4px 硬偏移阴影，不做模糊 */
+  /* 原始点阵网格背景（参考 brutalism.html：radial-gradient 点阵 20px 网格） */
+  :root[data-style="brutalism"] body::before {
+    background-image: radial-gradient(circle, color-mix(in srgb, var(--brutal-hard) 22%, transparent) 1px, transparent 1px);
+    background-repeat: repeat;
+    background-size: 20px 20px;
+  }
+  /* 卡片/弹层：3px 粗边 + 5px 硬偏移阴影，不做模糊 */
   :root[data-style="brutalism"] :is(
     .navbar, .notice-card, .about-card, .lesson-card, .problem-card,
     .lesson-list, .problem-list, .err-card, .status-card, .user-card,
     .detail-error, .admin-card, .open-card, .login-wrap, .change-item, .review-item,
     .dropdown-menu, .theme-menu, .style-menu, .ms-panel, .soon-notice, .fab-panel
   ) {
-    border: 2px solid var(--border-strong) !important;
-    box-shadow: 4px 4px 0 var(--brutal-hard) !important;
+    border: 3px solid var(--border-strong) !important;
+    box-shadow: 5px 5px 0 var(--brutal-hard) !important;
     background-image: none !important;
   }
   :root[data-style="brutalism"] .navbar { box-shadow: 0 3px 0 var(--brutal-hard) !important; }
@@ -1298,10 +1304,10 @@
     button, .quick-links a, .err-actions a, .fav-btn, .admin-btn,
     .dropdown-btn, .ms-btn, .handout-btn, .solution-btn, .copy-btn, .filter-btn
   ):not(.ux *):not(.fortune-calendar) {
-    border: 2px solid var(--border-strong) !important;
+    border: 3px solid var(--border-strong) !important;
     background: var(--surface) !important;
     color: var(--text) !important;
-    box-shadow: 2px 2px 0 var(--brutal-hard);
+    box-shadow: 3px 3px 0 var(--brutal-hard);
     font-weight: 800 !important;
     transition: none !important;
   }
@@ -1318,7 +1324,7 @@
     background: var(--surface-soft) !important;
     color: var(--text) !important;
     transform: translate(-1px, -1px);
-    box-shadow: 3px 3px 0 var(--brutal-hard);
+    box-shadow: 4px 4px 0 var(--brutal-hard);
   }
   :root[data-style="brutalism"] :is(.admin-btn.primary, .err-actions a.primary, #goBtn, .quick-links a.current):not(.ux *):not(.fortune-calendar):hover {
     background: var(--primary-dark) !important;
@@ -1327,19 +1333,21 @@
   :root[data-style="brutalism"] :is(h1, h2, h3, .navbar .logo, .notice-card h2, .about-card h2, .problem-card h2, .lesson-card h2) {
     font-weight: 900 !important;
     letter-spacing: -0.02em;
+    text-transform: uppercase;
   }
 
   /* ---------- 瑞士风格：极简少色（纯橙 / 黑 / 白）+ 1px 细线 + 网格对齐 + 900 字重 ---------- */
   :root[data-style="swiss"] {
-    --bg: #ffffff;
-    --bg-page: #ffffff;
+    /* 参考 swiss.html 四色克制系统：--paper #fafaf9 / --ink #1a1a1a / --muted #6b7280 / --line */
+    --bg: #fafaf9;
+    --bg-page: #fafaf9;
     --surface: #ffffff;
     --surface-soft: #f3f3f3;
     --border: #111111;
     --border-strong: #111111;
     --checkbox-border: #111111;
-    --text: #111111;
-    --text-light: #444444;
+    --text: #1a1a1a;
+    --text-light: #6b7280;
     --disabled-bg: #f3f3f3;
     --disabled-border: #111111;
     --disabled-text: #999999;
@@ -1455,7 +1463,12 @@
     --disabled-border: #99a4bd;
     --disabled-text: #b8c2d8;
   }
-  :root[data-style="accessible"] body { font-size: 16px; line-height: 1.7; }
+  /* 参考 accessible.html：Atkinson Hyperlegible 低视力友好字体 + 16px/1.7 行高 */
+  :root[data-style="accessible"] body {
+    font-family: "Atkinson Hyperlegible", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans SC", sans-serif;
+    font-size: 16px;
+    line-height: 1.7;
+  }
   :root[data-style="accessible"] :is(
     .navbar, .notice-card, .about-card, .lesson-card, .problem-card,
     .lesson-list, .problem-list, .err-card, .status-card, .user-card,
@@ -1502,11 +1515,12 @@
 
   /* ---------- 扁平设计：零阴影 + 纯色平涂 + 简洁元素 + 无立体感 ---------- */
   :root[data-style="flat-design"] {
-    --bg: #ffffff;
-    --bg-page: #ffffff;
+    /* 参考 flat.html：#f0f4f8 淡蓝灰底 + 1px #e2e8f0 浅灰边 + 零阴影平涂，橙色主题色保留 */
+    --bg: #f0f4f8;
+    --bg-page: #f0f4f8;
     --surface: #ffffff;
     --surface-soft: #eff2f6;
-    --border: #d6dce4;
+    --border: #e2e8f0;
     --border-strong: #9aa5b4;
     --checkbox-border: #9aa5b4;
     --text: #1d2430;
