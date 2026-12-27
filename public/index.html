@@ -51,54 +51,69 @@
     color: var(--text-light);
   }
 
-  /* 欢迎区 + 日历：独立于公告板，贴公告板左线；日历与欢迎语平行 */
-  .hero-top {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 20px;
-    margin-bottom: 14px;
+  /* 首页三栏网格：左栏（标题 → 公告 → 快捷按钮列表）｜中栏（最近新增）｜右栏（日历 → 访问量） */
+  .main.home {
+    display: grid;
+    grid-template-columns: 268px minmax(0, 1fr) 320px;
+    grid-template-areas:
+      "hero    hero     cal"
+      "notice  recent   traffic"
+      "links   recent   traffic";
+    column-gap: 16px;
+    row-gap: 16px;
+    align-items: start;
   }
+  .main.home > .hero { grid-area: hero; }
+  .main.home > .fortune-widget { grid-area: cal; width: 100%; min-width: 0; }
+  .main.home > .traffic-widget { grid-area: traffic; width: 100%; min-width: 0; }
+  .main.home > .notice-card { grid-area: notice; min-width: 0; }
+  .main.home > .recent-card { grid-area: recent; align-self: start; min-width: 0; }
+  .main.home > .quick-links { grid-area: links; }
 
-  /* 欢迎区：大标题 + 开放天数/访问量副标题 */
+  /* 欢迎区：加大标题并在“来到”后换行；副标题与数字等比缩小 */
   .hero {
     text-align: left;
     margin: 0;
     min-width: 0;
   }
 
-  /* 访问量副标题：与开放天数同款数字样式，横排展示 */
-  /* 流量图表：放在日历左边，与欢迎语平行 */
-  .traffic-widget { flex: 0 0 320px; }
-
   .hero h1 {
-    font-size: 28px;
+    font-size: 36px;
+    line-height: 1.22;
     color: var(--primary-dark);
-    margin-bottom: 6px;
+    margin-bottom: 8px;
   }
 
   .hero .od-sub {
-    font-size: 14px;
+    font-size: 12px;
     color: var(--text-light);
   }
 
   .hero .od-num {
     display: inline-block;
     min-width: 1.6em;
-    margin: 0 4px;
-    font-size: 19px;
+    margin: 0 3px;
+    font-size: 16px;
     font-weight: bold;
     color: var(--primary);
-    vertical-align: -2px;
+    vertical-align: -1px;
     font-variant-numeric: tabular-nums;
   }
 
-  /* 日历等比拉伸至与左侧访问量卡片同高（236px），宽度按 236/213≈1.108 同比放大 */
-  .fortune-widget { flex: 0 0 262px; }
+  /* 访问量卡片：移到日历下方，宽度随右栏（320px） */
+  .traffic-widget .u047 { width: 100%; }
 
   @media (max-width: 900px) {
-    .hero-top { flex-wrap: wrap; }
-    .traffic-widget, .fortune-widget { flex: 1 1 260px; }
+    .main.home {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas:
+        "hero"
+        "notice"
+        "links"
+        "recent"
+        "cal"
+        "traffic";
+    }
   }
 
   .fortune-calendar {
@@ -218,15 +233,14 @@
     text-align: center;
   }
 
-  /* 窄屏流量卡片高度 210px，日历同比跟随 */
+  /* 窄屏流量卡片宽度上限 320px、高度 210px，日历同比跟随保持同宽同高 */
   @media (max-width: 700px) {
+    .main.home > .fortune-widget { max-width: 320px; }
     .fortune-calendar { height: 210px; }
   }
 
   @media (max-width: 640px) {
-    .hero-top { flex-direction: column; }
-    .traffic-widget, .fortune-widget { flex: 0 0 auto; width: 100%; }
-    .hero h1 { font-size: 24px; }
+    .hero h1 { font-size: 30px; }
     .notice-header { padding: 12px 16px; font-size: 16px; }
     .notice-body { padding: 8px 16px 12px; }
     .notice-body p { display: block; }
@@ -234,32 +248,42 @@
     .notice-body p .date { font-size: 12px; }
   }
 
-  /* 快捷跳转栏：按功能分两行，每行铺满且组内等宽（12 列网格：4×3 + 3×4） */
+  /* 快捷跳转栏：左栏紧凑按钮列表样式 */
   .quick-links {
-    display: grid;
-    grid-template-columns: repeat(12, 1fr);
-    gap: 16px 14px;
-    margin-top: 18px;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+    margin-top: 0;
   }
-  /* 第一行：4 个主导航，各占 3 列 */
-  .quick-links a:nth-child(-n + 4) { grid-column: span 3; }
-  /* 第二行：3 个查询/工具，各占 4 列 */
-  .quick-links a:nth-child(n + 5) { grid-column: span 4; }
 
   .quick-links a {
     display: flex;
     align-items: center;
-    justify-content: center;
-    padding: 14px 10px;
+    justify-content: space-between;
+    gap: 8px;
+    height: 38px;
+    min-height: 38px;
+    max-height: 38px;
+    flex: 0 0 auto;
+    padding: 0 12px 0 14px;
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: 4px;
     box-shadow: 0 1px 4px rgba(249, 115, 22, 0.05);
     color: var(--primary-dark);
-    font-size: 15px;
+    font-size: 14px;
     font-weight: bold;
     text-decoration: none;
+    white-space: nowrap;
     transition: background 0.15s, border-color 0.15s;
+  }
+
+  .quick-links a::after {
+    content: "›";
+    font-size: 17px;
+    line-height: 1;
+    opacity: 0.6;
   }
 
   .quick-links a:hover {
@@ -283,12 +307,74 @@
     cursor: not-allowed;
   }
 
-  /* 窄屏：7 个快捷按钮统一两列等宽（须放在基础规则之后） */
-  @media (max-width: 640px) {
-    .quick-links { grid-template-columns: repeat(2, 1fr); }
-    .quick-links a:nth-child(n) { grid-column: span 1; }
-    .quick-links a:last-child { grid-column: span 2; }
-    .quick-links a { padding: 12px 6px; font-size: 14px; }
+  /* 最近新增的问题和课程：公告右侧、访问量卡片左侧 */
+  .recent-card {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .recent-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+    padding: 12px 16px 14px;
+  }
+
+  .recent-sub {
+    margin: 0 0 4px;
+    font-size: 13px;
+    font-weight: bold;
+    color: var(--primary-dark);
+  }
+
+  .recent-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .recent-list a {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 5px 6px;
+    border-radius: 3px;
+    color: var(--text);
+    font-size: 13px;
+    text-decoration: none;
+    transition: background 0.15s, color 0.15s;
+  }
+
+  .recent-list a:hover {
+    background: var(--primary-light);
+    color: var(--primary-dark);
+  }
+
+  .recent-name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .recent-meta {
+    flex-shrink: 0;
+    font-size: 12px;
+    color: var(--text-light);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .recent-empty {
+    padding: 5px 6px;
+    font-size: 13px;
+    color: var(--text-light);
   }
 </style>
 </head>
@@ -301,36 +387,36 @@
 <script src="/ux/410-preferences.js"></script>
 <script src="/ux/409-consent.js"></script>
 
-<!-- 主体 -->
-<main class="main">
+<!-- 主体：左栏（标题/公告/快捷按钮列表）｜中栏（最近新增）｜右栏（日历/访问量） -->
+<main class="main home">
 
-  <!-- 欢迎区 + 日历：独立于公告板，贴公告板左线；日历与欢迎语平行 -->
-  <section class="hero-top">
-    <section class="hero">
-      <h1>欢迎来到励洋辅助站</h1>
-      <p class="od-sub">励洋辅助站已经建立<span class="od-num" id="odNum">0</span>天！</p>
-    </section>
-
-    <div class="traffic-widget" id="trafficChart"></div>
-
-    <div class="fortune-widget">
-      <button class="fortune-calendar" id="fortuneCalendar" type="button" aria-expanded="false" aria-controls="fortunePanel">
-        <span class="cal-view" id="calView">
-          <span class="cal-head" id="calHead">日历</span>
-          <span class="cal-week" aria-hidden="true"><span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span></span>
-          <span class="cal-days" id="calDays" aria-hidden="true"></span>
-          <span class="cal-foot">查看今日人品</span>
-        </span>
-        <span class="fortune-panel" id="fortunePanel" hidden aria-live="polite">
-          <span class="fortune-row"><span>今日人品值</span><strong id="fortuneValue">--</strong></span>
-          <span class="fortune-row"><span>今日运势</span><strong id="fortuneLabel">--</strong></span>
-          <span class="fortune-foot">再点一次返回日历</span>
-        </span>
-      </button>
-    </div>
+  <!-- 欢迎区：标题在“来到”后换行并加大，副标题等比变小 -->
+  <section class="hero">
+    <h1>欢迎来到<br>励洋辅助站</h1>
+    <p class="od-sub">励洋辅助站已经建立<span class="od-num" id="odNum">0</span>天！</p>
   </section>
 
-  <!-- 公告栏 -->
+  <!-- 日历：右栏顶部 -->
+  <div class="fortune-widget">
+    <button class="fortune-calendar" id="fortuneCalendar" type="button" aria-expanded="false" aria-controls="fortunePanel">
+      <span class="cal-view" id="calView">
+        <span class="cal-head" id="calHead">日历</span>
+        <span class="cal-week" aria-hidden="true"><span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span></span>
+        <span class="cal-days" id="calDays" aria-hidden="true"></span>
+        <span class="cal-foot">查看今日人品</span>
+      </span>
+      <span class="fortune-panel" id="fortunePanel" hidden aria-live="polite">
+        <span class="fortune-row"><span>今日人品值</span><strong id="fortuneValue">--</strong></span>
+        <span class="fortune-row"><span>今日运势</span><strong id="fortuneLabel">--</strong></span>
+        <span class="fortune-foot">再点一次返回日历</span>
+      </span>
+    </button>
+  </div>
+
+  <!-- 访问量：挪到日历下面 -->
+  <div class="traffic-widget" id="trafficChart"></div>
+
+  <!-- 公告栏：标题下方 -->
   <section class="notice-card">
     <div class="notice-header">公告版</div>
 
@@ -339,7 +425,23 @@
     </div>
   </section>
 
-  <!-- 快捷跳转栏：第一行 4 个主导航，第二行 3 个查询/工具，各自铺满等宽 -->
+  <!-- 最近新增的问题和课程：公告右侧、访问量卡片左侧 -->
+  <section class="notice-card recent-card" aria-label="最近新增的问题和课程">
+    <div class="notice-header">最近新增的问题和课程</div>
+
+    <div class="recent-body">
+      <div class="recent-group">
+        <h2 class="recent-sub">问题</h2>
+        <ul class="recent-list" id="recentProblems"><li class="recent-empty">加载中…</li></ul>
+      </div>
+      <div class="recent-group">
+        <h2 class="recent-sub">课程</h2>
+        <ul class="recent-list" id="recentLessons"><li class="recent-empty">加载中…</li></ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 快捷跳转栏：左栏紧凑按钮列表 -->
   <nav class="quick-links" aria-label="快捷跳转">
     <a href="/" class="current">首页</a>
     <a href="/lesson">课程（试运行）</a>
@@ -519,6 +621,50 @@
       })
       .catch(function () {
         box.innerHTML = "<p><span>公告加载失败，请刷新重试</span></p>";
+      });
+  })();
+
+  // 最近新增的问题和课程：按编号倒序取最新若干条（编号即新增顺序）
+  (function () {
+    var esc = window.LiYangEscape || function (s) { return String(s == null ? "" : s); };
+
+    function fill(listId, items, base, metaOf, limit, emptyText) {
+      var box = document.getElementById(listId);
+      if (!box) return;
+      items = (items || []).slice().sort(function (a, b) {
+        return (parseInt(b.id, 10) || 0) - (parseInt(a.id, 10) || 0);
+      }).slice(0, limit);
+      if (!items.length) {
+        box.innerHTML = '<li class="recent-empty">' + emptyText + '</li>';
+        return;
+      }
+      box.innerHTML = items.map(function (it) {
+        return '<li><a href="' + base + encodeURIComponent(it.id) + '">' +
+          '<span class="recent-name" title="' + esc(it.label) + '">' + esc(it.label) + '</span>' +
+          '<span class="recent-meta">' + esc(metaOf(it)) + '</span></a></li>';
+      }).join("");
+    }
+
+    fetch("/api/problems")
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        fill("recentProblems", (d.items || []).map(function (p) {
+          return { id: p.id, label: p.name, meta: "#" + p.id };
+        }), "/problem/", function (p) { return p.meta; }, 5, "暂无题目");
+      })
+      .catch(function () {
+        fill("recentProblems", [], "/problem/", function () { return ""; }, 5, "题目加载失败");
+      });
+
+    fetch("/api/lessons")
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        fill("recentLessons", (d.items || []).map(function (l) {
+          return { id: l.id, label: l.name || l.title || l.id, meta: l.title || ("#" + l.id) };
+        }), "/lesson/", function (l) { return l.meta; }, 3, "暂无课程");
+      })
+      .catch(function () {
+        fill("recentLessons", [], "/lesson/", function () { return ""; }, 3, "课程加载失败");
       });
   })();
 </script>
