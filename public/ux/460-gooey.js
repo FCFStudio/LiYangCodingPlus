@@ -63,13 +63,15 @@
   var uid = 'u460' + Math.random().toString(36).slice(2, 7);
   filt.id = uid + 'g';
   var gooT = 0;
-  function isFlat() { return document.documentElement.getAttribute('data-style') === 'flat'; }
+  // 方角风格（新粗野主义 / 瑞士风格 / 无障碍伦理 / 扁平设计）不使用融球效果
+  var PLAIN_STYLES = ['brutalism', 'swiss', 'accessible', 'flat-design'];
+  function isFlat() { return PLAIN_STYLES.indexOf(document.documentElement.getAttribute('data-style')) !== -1; }
   function gooOn(v) {
     clearTimeout(gooT);
     if (v) goo.style.filter = (open && !isFlat()) ? 'url(#' + uid + 'g)' : '';
     else gooT = setTimeout(function () { if (root.isConnected && !open) goo.style.filter = ''; }, rm ? 0 : 900);
   }
-  // 风格切换时同步液体滤镜：扁平风不使用融球效果
+  // 风格切换时同步液体滤镜：方角风格不使用融球效果
   if (window.MutationObserver) {
     new MutationObserver(function () {
       goo.style.filter = (open && !isFlat()) ? 'url(#' + uid + 'g)' : '';

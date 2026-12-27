@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="/lucian.css">
 <link rel="stylesheet" href="/problem/style.css">
 <style>
-  /* 选项卡：三种风格下都保持可读（扁平风的全局按钮透明规则用更高优先级覆盖） */
+  /* 选项卡：各风格下都保持可读（方角风格的全局按钮规则用更高优先级覆盖） */
   .pref-tabs {
     display: flex;
     flex-wrap: wrap;
@@ -41,13 +41,13 @@
   .pref-tab[aria-selected="true"] { background: var(--primary); color: #fff !important; }
   .pref-tab[aria-selected="true"]:hover { background: var(--primary); color: #fff !important; }
   .pref-tab:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
-  :root[data-style="flat"] .pref-tabs .pref-tab[aria-selected="true"],
-  :root[data-style="flat"] .pref-tabs .pref-tab[aria-selected="true"]:hover {
+  :root:is([data-style="brutalism"], [data-style="swiss"], [data-style="accessible"], [data-style="flat-design"]) .pref-tabs .pref-tab[aria-selected="true"],
+  :root:is([data-style="brutalism"], [data-style="swiss"], [data-style="accessible"], [data-style="flat-design"]) .pref-tabs .pref-tab[aria-selected="true"]:hover {
     background: var(--primary) !important;
     color: #fff !important;
   }
-  :root[data-style="flat"] .pref-tabs .pref-tab:hover { background: var(--surface-soft) !important; }
-  :root[data-style="flat"] .pref-tabs .pref-tab[aria-selected="true"]:hover { background: var(--primary) !important; }
+  :root:is([data-style="brutalism"], [data-style="swiss"], [data-style="accessible"], [data-style="flat-design"]) .pref-tabs .pref-tab:hover { background: var(--surface-soft) !important; }
+  :root:is([data-style="brutalism"], [data-style="swiss"], [data-style="accessible"], [data-style="flat-design"]) .pref-tabs .pref-tab[aria-selected="true"]:hover { background: var(--primary) !important; }
 
   .pref-panel[hidden] { display: none; }
   .pref-analysis { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 8px 0 4px; }

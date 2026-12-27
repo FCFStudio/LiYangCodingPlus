@@ -51,50 +51,61 @@
 :root[data-style="classic"] .ux .u449-nav { box-shadow: inset 0 0 0 1px var(--ux-line), 0 2px 8px rgba(0, 0, 0, 0.06); }
 :root[data-style="classic"] .ux .u206-cv:focus-visible { border-radius: 6px; }
 
-/* 扁平风：全局按钮透明/去阴影规则会破坏组件关键填充与对比度，这里按组件语义恢复 */
-:root[data-style="flat"] .ux :is(.u409-ess, .u410-go, .u047-opt, .u449-ar, .u449-n) { transition: none !important; }
-:root[data-style="flat"] .ux .u409-ess { background: var(--ux-surface-2) !important; color: var(--ux-ink) !important; }
-:root[data-style="flat"] .ux .u409-ess:hover { background: var(--ux-surface-3) !important; color: var(--ux-ink) !important; }
-:root[data-style="flat"] .ux .u409-ok { background: var(--ux-ink) !important; color: var(--ux-surface) !important; }
-:root[data-style="flat"] .ux .u409-ok:hover { background: var(--ux-ink) !important; color: var(--ux-surface) !important; opacity: .9; }
-:root[data-style="flat"] .ux .u410-go { background: var(--ux-ink) !important; color: var(--ux-surface) !important; }
-:root[data-style="flat"] .ux .u410-go:hover { background: var(--ux-ink) !important; color: var(--ux-surface) !important; }
-:root[data-style="flat"] .ux .u410-tr { border: 1px solid var(--ux-line); }
-:root[data-style="flat"] .ux .u410-tr b { background: var(--ux-surface); border: 1px solid var(--ux-line); }
-:root[data-style="flat"] .ux .u410-go.is-ok,
-:root[data-style="flat"] .ux .u410-go.is-ok:hover { background: var(--ux-mint) !important; color: light-dark(#ffffff, #0b0c12) !important; }
-:root[data-style="flat"] .ux .u410-go.is-ok:hover { filter: brightness(1.05); }
-:root[data-style="flat"] .ux .u206-lg button:hover,
-:root[data-style="flat"] .ux .u206-lg button[aria-pressed="true"],
-:root[data-style="flat"] .ux .u206-lg button[aria-pressed="true"]:hover { background: var(--ux-surface-2) !important; color: var(--ux-ink) !important; }
-:root[data-style="flat"] .ux .u047-opt:hover { background: transparent !important; color: var(--ux-ink-2) !important; }
-:root[data-style="flat"] .ux .u047-opt[aria-checked="true"],
-:root[data-style="flat"] .ux .u047-opt[aria-checked="true"]:hover { color: var(--ux-ink) !important; }
-:root[data-style="flat"] .ux .u047-knob { border: 1px solid var(--ux-line); }
-:root[data-style="flat"] .ux .u449-ar:hover:not(:disabled) { background: var(--ux-surface-2) !important; color: var(--ux-ink) !important; }
-:root[data-style="flat"] .ux .u449-n:hover:not(.is-dots):not([aria-current]) { background: var(--ux-surface-2) !important; color: var(--ux-ink) !important; }
-:root[data-style="flat"] .ux .u449-n[aria-current],
-:root[data-style="flat"] .ux .u449-n[aria-current]:hover { color: var(--ux-accent-ink) !important; background: transparent !important; }
-/* 扁平风下的 #460：不使用融球色块与滤镜，四个动作改为方角实心按钮，在悬浮按钮上方纵向罗列 */
-:root[data-style="flat"] .fab-gooey .u460-sh { display: none !important; }
-:root[data-style="flat"] .fab-gooey .u460-goo { filter: none !important; }
-:root[data-style="flat"] .ux .u460-a,
-:root[data-style="flat"] .ux .u460-fab,
-:root[data-style="flat"] .ux .u460-a:hover,
-:root[data-style="flat"] .ux .u460-fab:hover {
+/* ============================================================================
+   方角风格（新粗野主义 / 瑞士风格 / 无障碍伦理 / 扁平设计）下的 Lucian 组件适配
+   --ux-* 令牌自动继承各风格的 --surface / --border / --primary，主题色始终为橙色。
+   圆角统一归零由 common.css 公共底座负责；这里按各风格语义处理边框、阴影与控件填充。
+   ============================================================================ */
+:root:is([data-style="brutalism"], [data-style="swiss"], [data-style="accessible"], [data-style="flat-design"]) .ux :is(.u409-ess, .u410-go, .u047-opt, .u449-ar, .u449-n) { transition: none !important; }
+:root:is([data-style="brutalism"], [data-style="swiss"], [data-style="accessible"], [data-style="flat-design"]) .ux .u409-ess { background: var(--ux-surface-2) !important; color: var(--ux-ink) !important; }
+:root:is([data-style="brutalism"], [data-style="swiss"], [data-style="accessible"], [data-style="flat-design"]) .ux .u409-ess:hover { background: var(--ux-surface-3) !important; color: var(--ux-ink) !important; }
+:root:is([data-style="brutalism"], [data-style="swiss"], [data-style="accessible"], [data-style="flat-design"]) .ux .u409-ok { background: var(--ux-ink) !important; color: var(--ux-surface) !important; }
+:root:is([data-style="brutalism"], [data-style="swiss"], [data-style="accessible"], [data-style="flat-design"]) .ux .u409-ok:hover { background: var(--ux-ink) !important; color: var(--ux-surface) !important; opacity: .9; }
+:root:is([data-style="brutalism"], [data-style="swiss"], [data-style="accessible"], [data-style="flat-design"]) .ux .u410-go { background: var(--ux-ink) !important; color: var(--ux-surface) !important; }
+:root:is([data-style="brutalism"], [data-style="swiss"], [data-style="accessible"], [data-style="flat-design"]) .ux .u410-go:hover { background: var(--ux-ink) !important; color: var(--ux-surface) !important; }
+:root:is([data-style="brutalism"], [data-style="swiss"], [data-style="accessible"], [data-style="flat-design"]) .ux .u410-tr { border: 1px solid var(--ux-line); }
+:root:is([data-style="brutalism"], [data-style="swiss"], [data-style="accessible"], [data-style="flat-design"]) .ux .u410-tr b { background: var(--ux-surface); border: 1px solid var(--ux-line); }
+:root:is([data-style="brutalism"], [data-style="swiss"], [data-style="accessible"], [data-style="flat-design"]) .ux .u410-go.is-ok,
+:root:is([data-style="brutalism"], [data-style="swiss"], [data-style="accessible"], [data-style="flat-design"]) .ux .u410-go.is-ok:hover { background: var(--ux-mint) !important; color: light-dark(#ffffff, #0b0c12) !important; }
+:root:is([data-style="brutalism"], [data-style="swiss"], [data-style="accessible"], [data-style="flat-design"]) .ux .u206-lg button:hover,
+:root:is([data-style="brutalism"], [data-style="swiss"], [data-style="accessible"], [data-style="flat-design"]) .ux .u206-lg button[aria-pressed="true"],
+:root:is([data-style="brutalism"], [data-style="swiss"], [data-style="accessible"], [data-style="flat-design"]) .ux .u206-lg button[aria-pressed="true"]:hover { background: var(--ux-surface-2) !important; color: var(--ux-ink) !important; }
+:root:is([data-style="brutalism"], [data-style="swiss"], [data-style="accessible"], [data-style="flat-design"]) .ux .u047-opt:hover { background: transparent !important; color: var(--ux-ink-2) !important; }
+:root:is([data-style="brutalism"], [data-style="swiss"], [data-style="accessible"], [data-style="flat-design"]) .ux .u047-opt[aria-checked="true"],
+:root:is([data-style="brutalism"], [data-style="swiss"], [data-style="accessible"], [data-style="flat-design"]) .ux .u047-opt[aria-checked="true"]:hover { color: var(--ux-ink) !important; }
+:root:is([data-style="brutalism"], [data-style="swiss"], [data-style="accessible"], [data-style="flat-design"]) .ux .u047-knob { border: 1px solid var(--ux-line); }
+:root:is([data-style="brutalism"], [data-style="swiss"], [data-style="accessible"], [data-style="flat-design"]) .ux .u449-ar:hover:not(:disabled) { background: var(--ux-surface-2) !important; color: var(--ux-ink) !important; }
+:root:is([data-style="brutalism"], [data-style="swiss"], [data-style="accessible"], [data-style="flat-design"]) .ux .u449-n:hover:not(.is-dots):not([aria-current]) { background: var(--ux-surface-2) !important; color: var(--ux-ink) !important; }
+:root:is([data-style="brutalism"], [data-style="swiss"], [data-style="accessible"], [data-style="flat-design"]) .ux .u449-n[aria-current],
+:root:is([data-style="brutalism"], [data-style="swiss"], [data-style="accessible"], [data-style="flat-design"]) .ux .u449-n[aria-current]:hover { color: var(--ux-accent-ink) !important; background: transparent !important; }
+
+/* #460 悬浮工具：方角风格不使用融球色块与滤镜，四个动作改为方角实心按钮，纵向罗列在悬浮按钮上方 */
+:root:is([data-style="brutalism"], [data-style="swiss"], [data-style="accessible"], [data-style="flat-design"]) .fab-gooey .u460-sh { display: none !important; }
+:root:is([data-style="brutalism"], [data-style="swiss"], [data-style="accessible"], [data-style="flat-design"]) .fab-gooey .u460-goo { filter: none !important; }
+:root:is([data-style="brutalism"], [data-style="swiss"], [data-style="accessible"], [data-style="flat-design"]) .ux .u460-a,
+:root:is([data-style="brutalism"], [data-style="swiss"], [data-style="accessible"], [data-style="flat-design"]) .ux .u460-fab,
+:root:is([data-style="brutalism"], [data-style="swiss"], [data-style="accessible"], [data-style="flat-design"]) .ux .u460-a:hover,
+:root:is([data-style="brutalism"], [data-style="swiss"], [data-style="accessible"], [data-style="flat-design"]) .ux .u460-fab:hover {
   background: var(--ux-accent) !important;
   color: var(--ux-accent-ink) !important;
-  border: none !important;
   transition: none !important;
 }
-:root[data-style="flat"] .fab-gooey .u460-a { --u460-tx: 0px !important; --u460-ty: -67px !important; }
-:root[data-style="flat"] .fab-gooey .u460-a:nth-child(1) { --u460-ty: -253px !important; }
-:root[data-style="flat"] .fab-gooey .u460-a:nth-child(2) { --u460-ty: -191px !important; }
-:root[data-style="flat"] .fab-gooey .u460-a:nth-child(3) { --u460-ty: -129px !important; }
-:root[data-style="flat"] .fab-gooey .u460-a:nth-child(4) { --u460-ty: -67px !important; }
-:root[data-style="flat"] .fab-gooey .u460-fab svg { transition: none !important; }
-/* 扁平风下 lucian 弹窗/卡片保留细边框，避免与同色页面背景融为一体 */
-:root[data-style="flat"] :is(.u047, .u409-card, .u410-s, .u206, .u449-nav) { box-shadow: none !important; border: 1px solid var(--ux-line) !important; }
+:root:is([data-style="brutalism"], [data-style="swiss"], [data-style="accessible"], [data-style="flat-design"]) .fab-gooey .u460-a { --u460-tx: 0px !important; --u460-ty: -67px !important; }
+:root:is([data-style="brutalism"], [data-style="swiss"], [data-style="accessible"], [data-style="flat-design"]) .fab-gooey .u460-a:nth-child(1) { --u460-ty: -253px !important; }
+:root:is([data-style="brutalism"], [data-style="swiss"], [data-style="accessible"], [data-style="flat-design"]) .fab-gooey .u460-a:nth-child(2) { --u460-ty: -191px !important; }
+:root:is([data-style="brutalism"], [data-style="swiss"], [data-style="accessible"], [data-style="flat-design"]) .fab-gooey .u460-a:nth-child(3) { --u460-ty: -129px !important; }
+:root:is([data-style="brutalism"], [data-style="swiss"], [data-style="accessible"], [data-style="flat-design"]) .fab-gooey .u460-a:nth-child(4) { --u460-ty: -67px !important; }
+:root:is([data-style="brutalism"], [data-style="swiss"], [data-style="accessible"], [data-style="flat-design"]) .fab-gooey .u460-fab svg { transition: none !important; }
+
+/* 主卡片边框/阴影（避免与同色页面背景融为一体） */
+:root[data-style="brutalism"] :is(.u047, .u409-card, .u410-s, .u206, .u449-nav) { border: 2px solid var(--ux-line-2) !important; box-shadow: 4px 4px 0 var(--ux-line-2) !important; }
+:root[data-style="brutalism"] .ux :is(.u460-a, .u460-fab) { border: 2px solid var(--ux-line-2) !important; box-shadow: 2px 2px 0 var(--ux-line-2) !important; }
+:root[data-style="swiss"] :is(.u047, .u409-card, .u410-s, .u206, .u449-nav) { border: 1px solid var(--ux-line-2) !important; box-shadow: none !important; }
+:root[data-style="swiss"] .ux :is(.u460-a, .u460-fab) { border: 1px solid var(--ux-line-2) !important; }
+:root[data-style="accessible"] :is(.u047, .u409-card, .u410-s, .u206, .u449-nav) { border: 2px solid var(--ux-line-2) !important; box-shadow: none !important; }
+:root[data-style="accessible"] .ux :is(.u460-a, .u460-fab) { min-width: 44px; min-height: 44px; border: 2px solid var(--ux-line-2) !important; }
+:root[data-style="accessible"] .ux :is(button, [tabindex]):focus-visible { outline: 3px solid var(--ux-accent) !important; outline-offset: 3px !important; }
+:root[data-style="flat-design"] :is(.u047, .u409-card, .u410-s, .u206, .u449-nav) { box-shadow: none !important; border: 1px solid var(--ux-line) !important; }
 /* 移动端：右下角同意弹窗不超出视口 */
 @media (max-width: 360px) {
   .ux-consent { left: 8px; right: 8px; width: auto; }

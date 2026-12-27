@@ -61,24 +61,33 @@
   var initialTheme = resolveTheme(themePreference);
   document.documentElement.setAttribute("data-theme", initialTheme);
 
-  // 页面风格初始化：classic=经典风，ai=AI风，flat=扁平风
-  // 风格只改圆角/阴影/边框/背景等视觉语言，随 data-theme 自动适配，不改动橙色主题色 --primary
+  // 页面风格初始化：classic=经典风，ai=AI风，brutalism=新粗野主义（原「扁平风」重命名），
+  // swiss=瑞士风格，accessible=无障碍伦理，flat-design=扁平设计。
+  // 风格只改圆角/阴影/边框/背景等视觉语言，随 data-theme 自动适配，不改动橙色主题色 --primary。
   var STYLE_KEY = "liyang-style";
-  var STYLE_VALUES = ["classic", "ai", "flat"];
+  var STYLE_VALUES = ["classic", "ai", "brutalism", "swiss", "accessible", "flat-design"];
   var STYLE_LABELS = {
     classic: "经典风",
     ai: "AI风",
-    flat: "扁平风"
+    brutalism: "新粗野主义",
+    swiss: "瑞士风格",
+    accessible: "无障碍伦理",
+    "flat-design": "扁平设计"
   };
   var STYLE_ICONS = {
     classic: "fa-solid fa-border-all",
     ai: "fa-solid fa-wand-magic-sparkles",
-    flat: "fa-solid fa-square-full"
+    brutalism: "fa-solid fa-border-style",
+    swiss: "fa-solid fa-table-cells-large",
+    accessible: "fa-solid fa-universal-access",
+    "flat-design": "fa-solid fa-layer-group"
   };
 
   function readStylePreference() {
     var saved = null;
     try { saved = localStorage.getItem(STYLE_KEY); } catch (e) {}
+    // 旧「扁平风」(flat) 已重命名为「新粗野主义」(brutalism)，迁移老用户偏好
+    if (saved === "flat") return "brutalism";
     if (STYLE_VALUES.indexOf(saved) !== -1) return saved;
     return "classic";
   }
@@ -463,7 +472,7 @@
     '      </div>',
     '    </div>',
     '',
-    '    <!-- 页面风格选择：经典风 / AI风 / 扁平风 -->',
+    '    <!-- 页面风格选择：经典风 / AI风 / 新粗野主义 / 瑞士风格 / 无障碍伦理 / 扁平设计 -->',
     '    <div class="dropdown style-dropdown">',
     '      <button type="button" class="style-toggle" id="styleToggle" aria-label="选择页面风格" title="选择页面风格" aria-haspopup="true" aria-expanded="false">',
     '        <i class="fa-solid fa-palette" aria-hidden="true"></i>',
@@ -471,7 +480,10 @@
     '      <div class="dropdown-menu style-menu">',
     '        <button type="button" class="style-option" data-style-value="classic"><i class="fa-solid fa-border-all" aria-hidden="true"></i><span>经典风</span></button>',
     '        <button type="button" class="style-option" data-style-value="ai"><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i><span>AI风</span></button>',
-    '        <button type="button" class="style-option" data-style-value="flat"><i class="fa-solid fa-square-full" aria-hidden="true"></i><span>扁平风</span></button>',
+    '        <button type="button" class="style-option" data-style-value="brutalism"><i class="fa-solid fa-border-style" aria-hidden="true"></i><span>新粗野主义</span></button>',
+    '        <button type="button" class="style-option" data-style-value="swiss"><i class="fa-solid fa-table-cells-large" aria-hidden="true"></i><span>瑞士风格</span></button>',
+    '        <button type="button" class="style-option" data-style-value="accessible"><i class="fa-solid fa-universal-access" aria-hidden="true"></i><span>无障碍伦理</span></button>',
+    '        <button type="button" class="style-option" data-style-value="flat-design"><i class="fa-solid fa-layer-group" aria-hidden="true"></i><span>扁平设计</span></button>',
     '      </div>',
     '    </div>',
     '  </div>',
@@ -599,7 +611,7 @@
     }
   }, 60000);
 
-  // ===== 经典风 / AI风 / 扁平风 选择 =====
+  // ===== 页面风格选择（经典风 / AI风 / 新粗野主义 / 瑞士风格 / 无障碍伦理 / 扁平设计） =====
   var styleBtn = document.getElementById("styleToggle");
   var styleMenu = document.querySelector(".style-menu");
 
