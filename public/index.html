@@ -51,12 +51,22 @@
     color: var(--text-light);
   }
 
-  /* 首页三栏：左栏（标题 → 公告 → 快捷跳转卡片）｜中栏（最近新增，从顶部起通栏延伸）｜右栏（日历 → 访问量） */
+  /* 首页布局：左侧主区（左栏：标题 → 公告；中栏：最近新增；下部：跨左/中栏的快捷跳转卡片）｜右栏（日历 → 访问量） */
   .main.home {
     display: grid;
-    grid-template-columns: 268px minmax(0, 1fr) 320px;
+    grid-template-columns: minmax(0, 1fr) 320px;
     column-gap: 16px;
-    align-items: stretch;
+    align-items: start;
+  }
+  .home-main {
+    display: grid;
+    grid-template-columns: 268px minmax(0, 1fr);
+    grid-template-areas:
+      "left   recent"
+      "links  links";
+    column-gap: 16px;
+    row-gap: 16px;
+    min-width: 0;
   }
   .home-col {
     display: flex;
@@ -65,7 +75,9 @@
     min-width: 0;
   }
   .home-col > * { min-width: 0; }
-  .main.home > .recent-card { align-self: stretch; min-width: 0; }
+  .home-left { grid-area: left; }
+  .home-main > .recent-card { grid-area: recent; align-self: stretch; min-width: 0; }
+  .home-main > .links-card { grid-area: links; min-width: 0; }
   .home-right > .fortune-widget,
   .home-right > .traffic-widget { width: 100%; }
 
@@ -111,6 +123,13 @@
     .main.home {
       grid-template-columns: minmax(0, 1fr);
       row-gap: 16px;
+    }
+    .home-main {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas:
+        "left"
+        "recent"
+        "links";
     }
   }
 
@@ -239,6 +258,8 @@
 
   @media (max-width: 640px) {
     .hero h1 { font-size: 34px; }
+    .main.home .links-card .quick-links { gap: 6px; padding: 10px 8px 12px; }
+    .main.home .links-card .quick-links a { font-size: 13px; padding: 0 4px; }
     .notice-header { padding: 12px 16px; font-size: 16px; }
     .notice-body { padding: 8px 16px 12px; }
     .notice-body p { display: block; }
@@ -246,81 +267,52 @@
     .notice-body p .date { font-size: 12px; }
   }
 
-  /* 快捷跳转卡片：7 个按钮收进同一张卡片里，作为紧凑按钮列表 */
+  /* 快捷跳转卡片：6 个按钮按 2 行 × 3 列平铺在同一张卡片内（横跨左栏与中栏下部） */
   .links-card .quick-links {
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 2px;
-    padding: 8px 8px 10px;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    padding: 10px 12px 14px;
   }
 
   .links-card .quick-links a {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    height: 36px;
-    min-height: 36px;
-    max-height: 36px;
-    flex: 0 0 auto;
-    padding: 0 10px 0 12px;
-    border-radius: 3px;
+    justify-content: center;
+    height: 40px;
+    min-height: 40px;
+    max-height: 40px;
+    flex: none;
+    min-width: 0;
+    padding: 0 8px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    box-shadow: 0 1px 4px rgba(249, 115, 22, 0.05);
     color: var(--primary-dark);
     font-size: 14px;
     font-weight: bold;
+    text-align: center;
     text-decoration: none;
     white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    transition: background 0.15s, border-color 0.15s;
   }
 
-  .links-card .quick-links a::after {
-    content: "›";
-    font-size: 17px;
-    line-height: 1;
-    opacity: 0.6;
+  .links-card .quick-links a:hover {
+    background: var(--primary-light);
+    border-color: var(--primary);
   }
 
-  /* 卡片统一承载边框/底色/阴影，内部按钮退为无边框列表行（覆盖各风格按钮规则） */
-  :root[data-style] .main.home .links-card .quick-links a {
-    border: 0 !important;
-    background: transparent !important;
-    color: var(--primary-dark) !important;
-    box-shadow: none !important;
-    font-weight: bold !important;
-    transition: background 0.15s, color 0.15s !important;
-    height: 36px;
-    min-height: 36px;
-    max-height: 36px;
-    transform: none !important;
-  }
-
-  :root[data-style] .main.home .links-card .quick-links a:hover {
-    background: var(--primary-light) !important;
-    color: var(--primary-dark) !important;
-    box-shadow: none !important;
-    transform: none !important;
-  }
-
-  :root:is([data-theme="dark"], [data-theme="deep"]) .main.home .links-card .quick-links a:hover {
+  /* 扁平设计下按钮本身无边框，用浅色平涂底区分可点区块 */
+  :root[data-style="flat-design"] .main.home .links-card .quick-links a {
     background: var(--surface-soft) !important;
   }
 
-  :root[data-style] .main.home .links-card .quick-links a.current,
-  :root[data-style] .main.home .links-card .quick-links a.current:hover {
-    background: var(--primary) !important;
-    color: var(--white) !important;
-  }
-
-  :root[data-style="accessible"] .main.home .links-card .quick-links a.current,
-  :root[data-style="accessible"] .main.home .links-card .quick-links a.current:hover {
-    color: #111111 !important;
-  }
-
-  :root[data-style] .main.home .links-card .quick-links a.disabled,
-  :root[data-style] .main.home .links-card .quick-links a.disabled:hover {
-    background: var(--disabled-bg) !important;
-    color: var(--disabled-text) !important;
-    cursor: not-allowed;
+  :root[data-style="flat-design"] .main.home .links-card .quick-links a:hover {
+    background: var(--primary-light) !important;
+    color: var(--primary-dark) !important;
   }
 
   /* 最近新增的问题和课程：公告右侧、访问量卡片左侧 */
@@ -403,31 +395,48 @@
 <script src="/ux/410-preferences.js"></script>
 <script src="/ux/409-consent.js"></script>
 
-<!-- 主体：左栏（标题/公告/快捷跳转卡片）｜中栏（最近新增，从顶部通栏延伸）｜右栏（日历/访问量） -->
+<!-- 主体：左侧主区（左栏：标题 → 公告；中栏：最近新增；下部：跨左/中栏的快捷跳转卡片）｜右栏（日历/访问量） -->
 <main class="main home">
+  <div class="home-main">
 
-  <!-- 左栏 -->
-  <div class="home-col home-left">
-    <!-- 欢迎区：标题在“来到”后换行并加大，仅占左栏；副标题等比变小 -->
-    <section class="hero">
-      <h1>欢迎来到<br>励洋辅助站</h1>
-      <p class="od-sub">励洋辅助站已经建立<span class="od-num" id="odNum">0</span>天！</p>
-    </section>
+    <!-- 左栏：标题、公告 -->
+    <div class="home-col home-left">
+      <!-- 欢迎区：标题在“来到”后换行并加大，仅占左栏；副标题等比变小 -->
+      <section class="hero">
+        <h1>欢迎来到<br>励洋辅助站</h1>
+        <p class="od-sub">励洋辅助站已经建立<span class="od-num" id="odNum">0</span>天！</p>
+      </section>
 
-    <!-- 公告栏：标题下方 -->
-    <section class="notice-card">
-      <div class="notice-header">公告版</div>
+      <!-- 公告栏：标题下方 -->
+      <section class="notice-card">
+        <div class="notice-header">公告版</div>
 
-      <div class="notice-body" id="noticeBody">
-        <p><span>公告加载中…</span></p>
+        <div class="notice-body" id="noticeBody">
+          <p><span>公告加载中…</span></p>
+        </div>
+      </section>
+    </div>
+
+    <!-- 中栏：最近新增的问题和课程（从顶部开始，不再被标题占用上部分） -->
+    <section class="notice-card recent-card" aria-label="最近新增的问题和课程">
+      <div class="notice-header">最近新增的问题和课程</div>
+
+      <div class="recent-body">
+        <div class="recent-group">
+          <h2 class="recent-sub">问题</h2>
+          <ul class="recent-list" id="recentProblems"><li class="recent-empty">加载中…</li></ul>
+        </div>
+        <div class="recent-group">
+          <h2 class="recent-sub">课程</h2>
+          <ul class="recent-list" id="recentLessons"><li class="recent-empty">加载中…</li></ul>
+        </div>
       </div>
     </section>
 
-    <!-- 快捷跳转：7 个按钮收进一张卡片，作为紧凑按钮列表 -->
+    <!-- 快捷跳转：6 个按钮按 2 行 × 3 列平铺在一张卡片内，横跨左栏与中栏下部 -->
     <section class="notice-card links-card" aria-label="快捷跳转">
       <div class="notice-header">快捷跳转</div>
       <nav class="quick-links">
-        <a href="/" class="current">首页</a>
         <a href="/lesson">课程（试运行）</a>
         <a href="/problem">问题</a>
         <a href="/open/">OPEN 站点</a>
@@ -436,23 +445,8 @@
         <a href="https://github.com/FCFstudio/LiYangCodingPlus" target="_blank" rel="noopener">查看源代码</a>
       </nav>
     </section>
+
   </div>
-
-  <!-- 中栏：最近新增的问题和课程（从顶部开始，不再被标题占用上部分） -->
-  <section class="notice-card recent-card" aria-label="最近新增的问题和课程">
-    <div class="notice-header">最近新增的问题和课程</div>
-
-    <div class="recent-body">
-      <div class="recent-group">
-        <h2 class="recent-sub">问题</h2>
-        <ul class="recent-list" id="recentProblems"><li class="recent-empty">加载中…</li></ul>
-      </div>
-      <div class="recent-group">
-        <h2 class="recent-sub">课程</h2>
-        <ul class="recent-list" id="recentLessons"><li class="recent-empty">加载中…</li></ul>
-      </div>
-    </div>
-  </section>
 
   <!-- 右栏：日历在上、访问量在下 -->
   <div class="home-col home-right">
