@@ -104,18 +104,55 @@
 :root[data-style="flat-design"] .ux :is(.u460-a, .u460-fab) { transition: none !important; }
 :root[data-style="flat-design"] .fab-gooey .u460-fab svg { transition: none !important; }
 
-/* 新粗野主义 / 瑞士风格 / 无障碍伦理：#460 四个方角动作卡片从悬浮按钮处依次平铺分发展开，收起时反向收回 */
-:root:is([data-style="brutalism"], [data-style="swiss"], [data-style="accessible"]) .fab-gooey .u460-a {
-  transform: translate(0, 0) scale(.35);
-  transition: transform .5s cubic-bezier(.2, 1.35, .4, 1), opacity .18s ease, visibility 0s linear .5s !important;
-  transition-delay: calc((3 - var(--u460-i, 0)) * 45ms), calc((3 - var(--u460-i, 0)) * 45ms + .05s), calc((3 - var(--u460-i, 0)) * 45ms + .5s) !important;
+/* #460 垂直分发卡片动画：每个风格各有专属动效（扁平设计保持零动效） */
+
+/* 新粗野主义：硬边「盖章式」弹出 —— 从按钮处带 -8° 旋转与强过冲弹性砸出，自下而上依次落位 */
+:root[data-style="brutalism"] .fab-gooey .u460-a {
+  transform: translate(0, 0) scale(.3) rotate(-8deg);
+  transition: transform .2s ease-in, opacity .1s linear, visibility 0s linear .2s !important;
+  transition-delay: calc(var(--u460-i, 0) * 25ms), calc(var(--u460-i, 0) * 25ms), calc(var(--u460-i, 0) * 25ms + .2s) !important;
 }
-:root:is([data-style="brutalism"], [data-style="swiss"], [data-style="accessible"]) .fab-gooey .u460.is-open .u460-a {
-  transform: translate(var(--u460-tx, 0px), var(--u460-ty, -67px)) scale(1);
-  transition: transform .6s cubic-bezier(.3, 1.5, .45, 1), opacity .22s ease, visibility 0s !important;
-  transition-delay: calc(var(--u460-i, 0) * 55ms), calc(var(--u460-i, 0) * 55ms + .05s), 0s !important;
+:root[data-style="brutalism"] .fab-gooey .u460.is-open .u460-a {
+  transform: translate(var(--u460-tx, 0px), var(--u460-ty, -67px)) scale(1) rotate(0deg);
+  transition: transform .34s cubic-bezier(.34, 1.9, .5, 1), opacity .06s linear, visibility 0s !important;
+  transition-delay: calc((3 - var(--u460-i, 0)) * 45ms), calc((3 - var(--u460-i, 0)) * 45ms), 0s !important;
 }
-:root:is([data-style="brutalism"], [data-style="swiss"], [data-style="accessible"]) .fab-gooey .u460-fab svg { transition: transform .55s cubic-bezier(.34, 1.6, .5, 1) !important; }
+:root[data-style="brutalism"] .fab-gooey .u460-fab svg { transition: transform .24s cubic-bezier(.3, 1.9, .5, 1) !important; }
+
+/* 瑞士风格：无缩放、沿同一垂直轨道等距依次上滑 —— 类似目录条目逐行排版显现，节奏克制无回弹 */
+:root[data-style="swiss"] .fab-gooey .u460-a {
+  transform: translate(0, 0);
+  transition: transform .42s cubic-bezier(.4, 0, .2, 1), opacity .18s linear, visibility 0s linear .42s !important;
+  transition-delay: calc((3 - var(--u460-i, 0)) * 40ms), calc((3 - var(--u460-i, 0)) * 40ms + .05s), calc((3 - var(--u460-i, 0)) * 40ms + .42s) !important;
+}
+:root[data-style="swiss"] .fab-gooey .u460.is-open .u460-a {
+  transform: translate(0, var(--u460-ty, -67px));
+  transition: transform .5s cubic-bezier(.4, 0, .2, 1), opacity .24s linear, visibility 0s !important;
+  transition-delay: calc(var(--u460-i, 0) * 60ms), calc(var(--u460-i, 0) * 60ms + .08s), 0s !important;
+}
+:root[data-style="swiss"] .fab-gooey .u460-fab svg { transition: transform .36s cubic-bezier(.4, 0, .2, 1) !important; }
+
+/* 无障碍伦理：原位上方 14px 柔和淡入上浮，缓入缓出无弹跳，逐项间隔小；尊重 prefers-reduced-motion */
+:root[data-style="accessible"] .fab-gooey .u460-a {
+  transform: translate(0, calc(var(--u460-ty, -67px) + 14px)) scale(.96);
+  transition: transform .24s ease-in, opacity .2s ease-in, visibility 0s linear .24s !important;
+  transition-delay: 0s, 0s, .24s !important;
+}
+:root[data-style="accessible"] .fab-gooey .u460.is-open .u460-a {
+  transform: translate(0, var(--u460-ty, -67px)) scale(1);
+  transition: transform .28s ease-out, opacity .28s ease-out, visibility 0s !important;
+  transition-delay: calc(var(--u460-i, 0) * 32ms), calc(var(--u460-i, 0) * 32ms), 0s !important;
+}
+:root[data-style="accessible"] .fab-gooey .u460-fab svg { transition: transform .3s ease-out !important; }
+@media (prefers-reduced-motion: reduce) {
+  :root[data-style="accessible"] .fab-gooey .u460-a,
+  :root[data-style="accessible"] .fab-gooey .u460.is-open .u460-a {
+    transform: translate(0, var(--u460-ty, -67px));
+    transition: opacity .12s linear, visibility 0s !important;
+    transition-delay: 0s !important;
+  }
+  :root[data-style="accessible"] .fab-gooey .u460-fab svg { transition: none !important; }
+}
 
 /* 主卡片边框/阴影（避免与同色页面背景融为一体） */
 :root[data-style="brutalism"] :is(.u047, .fortune-calendar, .u409-card, .u410-s, .u206, .u449-nav) { border: 3px solid var(--ux-line-2) !important; box-shadow: 5px 5px 0 var(--ux-line-2) !important; }
