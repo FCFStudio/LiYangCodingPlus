@@ -44,6 +44,8 @@
 /* AI 风：lucian 主卡片沿用 22px 深度圆角分层（其余控件 11px 由全局规则负责） */
 :root[data-style="ai"] :is(.u047, .fortune-calendar, .u409-card, .u410-s) { border-radius: 22px; }
 :root[data-style="ai"] :is(.u206, .u409, .u410) { border-radius: 22px; }
+/* #460 悬浮工具在 AI 风下保持与经典风一致的橙色圆形按钮 + 融球（不被全局 11px 圆角方块化） */
+:root[data-style="ai"] .ux :is(.u460-bb, .u460-fab, .u460-a) { border-radius: 50% !important; }
 
 /* 经典风：lucian 主卡片收敛为站点经典风的小圆角与轻阴影，内部按钮/分段控件同步减小圆角 */
 :root[data-style="classic"] :is(.u047, .fortune-calendar, .u409-card, .u410-s, .u206, .u449-nav) { border-radius: 6px; }
