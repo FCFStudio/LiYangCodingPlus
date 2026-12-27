@@ -234,13 +234,17 @@
     .notice-body p .date { font-size: 12px; }
   }
 
-  /* 快捷跳转栏：Grid 网格保证所有按钮等宽 */
+  /* 快捷跳转栏：按功能分两行，每行铺满且组内等宽（12 列网格：4×3 + 3×4） */
   .quick-links {
     display: grid;
-    grid-template-columns: repeat(5, 1fr);
-    gap: 14px;
+    grid-template-columns: repeat(12, 1fr);
+    gap: 16px 14px;
     margin-top: 18px;
   }
+  /* 第一行：4 个主导航，各占 3 列 */
+  .quick-links a:nth-child(-n + 4) { grid-column: span 3; }
+  /* 第二行：3 个查询/工具，各占 4 列 */
+  .quick-links a:nth-child(n + 5) { grid-column: span 4; }
 
   .quick-links a {
     display: flex;
@@ -282,6 +286,8 @@
   /* 窄屏：7 个快捷按钮统一两列等宽（须放在基础规则之后） */
   @media (max-width: 640px) {
     .quick-links { grid-template-columns: repeat(2, 1fr); }
+    .quick-links a:nth-child(n) { grid-column: span 1; }
+    .quick-links a:last-child { grid-column: span 2; }
     .quick-links a { padding: 12px 6px; font-size: 14px; }
   }
 </style>
@@ -333,7 +339,7 @@
     </div>
   </section>
 
-  <!-- 快捷跳转栏：7 个入口等宽排列 -->
+  <!-- 快捷跳转栏：第一行 4 个主导航，第二行 3 个查询/工具，各自铺满等宽 -->
   <nav class="quick-links" aria-label="快捷跳转">
     <a href="/" class="current">首页</a>
     <a href="/lesson">课程（试运行）</a>
