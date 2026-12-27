@@ -131,3 +131,56 @@ CREATE TABLE IF NOT EXISTS admin_changes (
     applied_at TEXT
 );
 CREATE INDEX IF NOT EXISTS idx_admin_changes_status ON admin_changes (status);
+
+-- 首页“最近新增的问题和课程”隐藏标记：新建题目/课程时由触发器自动打标（只保留每类最新 6 条）
+CREATE TABLE IF NOT EXISTS recent_flags (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    kind       TEXT NOT NULL,
+    item_id    TEXT NOT NULL,
+    created_at TEXT DEFAULT (datetime('now', 'localtime')),
+    UNIQUE (kind, item_id)
+);
+
+CREATE TRIGGER IF NOT EXISTS trg_problems_recent_insert
+AFTER INSERT ON problems
+BEGIN
+    DELETE FROM recent_flags WHERE kind = 'problem' AND item_id = NEW.id;
+    INSERT INTO recent_flags (kind, item_id) VALUES ('problem', NEW.id);
+    DELETE FROM recent_flags
+    WHERE kind = 'problem'
+      AND id NOT IN (SELECT id FROM recent_flags WHERE kind = 'problem' ORDER BY id DESC LIMIT 6);
+END;
+
+CREATE TRIGGER IF NOT EXISTS trg_problems_recent_rename
+AFTER UPDATE OF id ON problems
+BEGIN
+    UPDATE recent_flags SET item_id = NEW.id WHERE kind = 'problem' AND item_id = OLD.id;
+END;
+
+CREATE TRIGGER IF NOT EXISTS trg_problems_recent_delete
+AFTER DELETE ON problems
+BEGIN
+    DELETE FROM recent_flags WHERE kind = 'problem' AND item_id = OLD.id;
+END;
+
+CREATE TRIGGER IF NOT EXISTS trg_lessons_recent_insert
+AFTER INSERT ON lessons
+BEGIN
+    DELETE FROM recent_flags WHERE kind = 'lesson' AND item_id = NEW.id;
+    INSERT INTO recent_flags (kind, item_id) VALUES ('lesson', NEW.id);
+    DELETE FROM recent_flags
+    WHERE kind = 'lesson'
+      AND id NOT IN (SELECT id FROM recent_flags WHERE kind = 'lesson' ORDER BY id DESC LIMIT 6);
+END;
+
+CREATE TRIGGER IF NOT EXISTS trg_lessons_recent_rename
+AFTER UPDATE OF id ON lessons
+BEGIN
+    UPDATE recent_flags SET item_id = NEW.id WHERE kind = 'lesson' AND item_id = OLD.id;
+END;
+
+CREATE TRIGGER IF NOT EXISTS trg_lessons_recent_delete
+AFTER DELETE ON lessons
+BEGIN
+    DELETE FROM recent_flags WHERE kind = 'lesson' AND item_id = OLD.id;
+END;

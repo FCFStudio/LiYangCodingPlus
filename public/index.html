@@ -88,8 +88,16 @@
   .home-main > .links-card { min-width: 0; }
   .home-right > .fortune-widget,
   .home-right > .traffic-widget { width: 100%; }
-  /* 最近贡献者卡片填满右栏剩余高度，右栏底部与左侧快捷卡片底部齐平；访问量卡片紧跟日历下方 */
+  /* 最近贡献者卡片填满右栏剩余高度，右栏底部与左侧快捷卡片底部齐平；访问量紧跟日历下方 */
   .home-right > .contrib-card { flex: 1 1 auto; display: flex; flex-direction: column; }
+  /* 左栏多余高度平分给站点数据卡片与公告板：公告板底部贴到快捷跳转卡片上方，不再留下空缺 */
+  .home-left > .u426,
+  .home-left > .notice-card { flex: 1 1 auto; }
+  .home-left > .u426 { display: flex; align-items: stretch; }
+  .home-left > .u426 .u426-cd { height: 100%; align-content: center; }
+  .home-left > .u426 .u426-c { justify-content: center; }
+  .home-left > .notice-card { display: flex; flex-direction: column; }
+  .home-left > .notice-card .notice-body { flex: 1; display: flex; flex-direction: column; justify-content: center; }
 
   /* 欢迎区：标题留在左栏内（不占用中栏上部分），继续加大（原建立天数副标题已由 #426 站点数据卡片替代） */
   .hero {
@@ -105,8 +113,8 @@
     margin-bottom: 0;
   }
 
-  /* 访问量卡片：紧跟日历下方，宽度随右栏 */
-  .traffic-widget .u047 { width: 100%; }
+  /* 访问量卡片：紧跟日历下方，宽度随右栏（窄屏也与其它卡片同宽，不再限制 320px） */
+  .traffic-widget .u047 { width: 100%; max-width: none; }
 
   /* 经典风：卡片统一入场淡入（原先仅匹配 .main > .notice-card） */
   :root[data-style="classic"] .main.home .notice-card {
@@ -244,9 +252,8 @@
     text-align: center;
   }
 
-  /* 窄屏流量卡片宽度上限 320px、高度 210px，日历同比跟随保持同宽同高 */
+  /* 窄屏卡片宽度与其它卡片一致（占满整栏），高度 210px，日历与访问量保持同宽同高 */
   @media (max-width: 700px) {
-    .home-right > .fortune-widget { max-width: 320px; }
     .fortune-calendar { height: 210px; }
   }
 
@@ -763,16 +770,25 @@
       });
   })();
 
-  // 最近新增的问题和课程：按编号倒序取最新若干条（编号即新增顺序）
+  // 最近新增的问题和课程：读取数据库里新增时自动打上的隐藏标记（每类保留最新 6 条）；
+  // 若接口没有返回 recentRank 字段（旧库未执行迁移），则退回按编号倒序展示
   (function () {
     var esc = window.LiYangEscape || function (s) { return String(s == null ? "" : s); };
 
     function fill(listId, items, base, metaOf, limit, emptyText) {
       var box = document.getElementById(listId);
       if (!box) return;
-      items = (items || []).slice().sort(function (a, b) {
-        return (parseInt(b.id, 10) || 0) - (parseInt(a.id, 10) || 0);
-      }).slice(0, limit);
+      items = (items || []).slice();
+      var tracked = items.length > 0 && typeof items[0].recentRank === "number";
+      if (tracked) {
+        items = items.filter(function (it) { return +it.recentRank > 0; })
+          .sort(function (a, b) { return (+b.recentRank) - (+a.recentRank); });
+      } else {
+        items.sort(function (a, b) {
+          return (parseInt(b.id, 10) || 0) - (parseInt(a.id, 10) || 0);
+        });
+      }
+      items = items.slice(0, limit);
       if (!items.length) {
         box.innerHTML = '<li class="recent-empty">' + emptyText + '</li>';
         return;
@@ -796,13 +812,13 @@
       .then(function (d) {
         var items = d.items || [];
         fill("recentProblems", items.map(function (p) {
-          return { id: p.id, label: p.name, meta: "#" + p.id };
-        }), "/problem/", function (p) { return p.meta; }, 5, "暂无题目");
+          return { id: p.id, label: p.name, meta: "#" + p.id, recentRank: p.recentRank };
+        }), "/problem/", function (p) { return p.meta; }, 6, "暂无题目");
         totals.problems = items.length;
         pushStats();
       })
       .catch(function () {
-        fill("recentProblems", [], "/problem/", function () { return ""; }, 5, "题目加载失败");
+        fill("recentProblems", [], "/problem/", function () { return ""; }, 6, "题目加载失败");
         totals.problems = 0;
         pushStats();
       });
@@ -812,13 +828,13 @@
       .then(function (d) {
         var items = d.items || [];
         fill("recentLessons", items.map(function (l) {
-          return { id: l.id, label: l.name || l.title || l.id, meta: l.title || ("#" + l.id) };
-        }), "/lesson/", function (l) { return l.meta; }, 3, "暂无课程");
+          return { id: l.id, label: l.name || l.title || l.id, meta: l.title || ("#" + l.id), recentRank: l.recentRank };
+        }), "/lesson/", function (l) { return l.meta; }, 6, "暂无课程");
         totals.lessons = items.length;
         pushStats();
       })
       .catch(function () {
-        fill("recentLessons", [], "/lesson/", function () { return ""; }, 3, "课程加载失败");
+        fill("recentLessons", [], "/lesson/", function () { return ""; }, 6, "课程加载失败");
         totals.lessons = 0;
         pushStats();
       });
