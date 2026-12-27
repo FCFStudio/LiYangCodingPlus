@@ -93,14 +93,29 @@
 :root:is([data-style="brutalism"], [data-style="swiss"], [data-style="accessible"], [data-style="flat-design"]) .ux .u460-fab:hover {
   background: var(--ux-accent) !important;
   color: var(--ux-accent-ink) !important;
-  transition: none !important;
 }
 :root:is([data-style="brutalism"], [data-style="swiss"], [data-style="accessible"], [data-style="flat-design"]) .fab-gooey .u460-a { --u460-tx: 0px !important; --u460-ty: -67px !important; }
 :root:is([data-style="brutalism"], [data-style="swiss"], [data-style="accessible"], [data-style="flat-design"]) .fab-gooey .u460-a:nth-child(1) { --u460-ty: -253px !important; }
 :root:is([data-style="brutalism"], [data-style="swiss"], [data-style="accessible"], [data-style="flat-design"]) .fab-gooey .u460-a:nth-child(2) { --u460-ty: -191px !important; }
 :root:is([data-style="brutalism"], [data-style="swiss"], [data-style="accessible"], [data-style="flat-design"]) .fab-gooey .u460-a:nth-child(3) { --u460-ty: -129px !important; }
 :root:is([data-style="brutalism"], [data-style="swiss"], [data-style="accessible"], [data-style="flat-design"]) .fab-gooey .u460-a:nth-child(4) { --u460-ty: -67px !important; }
-:root:is([data-style="brutalism"], [data-style="swiss"], [data-style="accessible"], [data-style="flat-design"]) .fab-gooey .u460-fab svg { transition: none !important; }
+
+/* 扁平设计：保持零动效，卡片瞬时显隐 */
+:root[data-style="flat-design"] .ux :is(.u460-a, .u460-fab) { transition: none !important; }
+:root[data-style="flat-design"] .fab-gooey .u460-fab svg { transition: none !important; }
+
+/* 新粗野主义 / 瑞士风格 / 无障碍伦理：#460 四个方角动作卡片从悬浮按钮处依次平铺分发展开，收起时反向收回 */
+:root:is([data-style="brutalism"], [data-style="swiss"], [data-style="accessible"]) .fab-gooey .u460-a {
+  transform: translate(0, 0) scale(.35);
+  transition: transform .5s cubic-bezier(.2, 1.35, .4, 1), opacity .18s ease, visibility 0s linear .5s !important;
+  transition-delay: calc((3 - var(--u460-i, 0)) * 45ms), calc((3 - var(--u460-i, 0)) * 45ms + .05s), calc((3 - var(--u460-i, 0)) * 45ms + .5s) !important;
+}
+:root:is([data-style="brutalism"], [data-style="swiss"], [data-style="accessible"]) .fab-gooey .u460.is-open .u460-a {
+  transform: translate(var(--u460-tx, 0px), var(--u460-ty, -67px)) scale(1);
+  transition: transform .6s cubic-bezier(.3, 1.5, .45, 1), opacity .22s ease, visibility 0s !important;
+  transition-delay: calc(var(--u460-i, 0) * 55ms), calc(var(--u460-i, 0) * 55ms + .05s), 0s !important;
+}
+:root:is([data-style="brutalism"], [data-style="swiss"], [data-style="accessible"]) .fab-gooey .u460-fab svg { transition: transform .55s cubic-bezier(.34, 1.6, .5, 1) !important; }
 
 /* 主卡片边框/阴影（避免与同色页面背景融为一体） */
 :root[data-style="brutalism"] :is(.u047, .fortune-calendar, .u409-card, .u410-s, .u206, .u449-nav) { border: 3px solid var(--ux-line-2) !important; box-shadow: 5px 5px 0 var(--ux-line-2) !important; }
