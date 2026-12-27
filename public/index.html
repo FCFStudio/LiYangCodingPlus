@@ -51,12 +51,12 @@
     color: var(--text-light);
   }
 
-  /* 首页布局：左侧主区（左栏：标题 → 公告；中栏：最近新增；下部：跨左/中栏的快捷跳转卡片）｜右栏（日历 → 访问量） */
+  /* 首页布局：左侧主区（左栏：标题 → 站点数据 → 公告；中栏：最近新增；下部：跨左/中栏的快捷跳转卡片）｜右栏（日历 → 访问量） */
   .main.home {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 320px;
     column-gap: 16px;
-    align-items: start;
+    align-items: stretch;
   }
   .home-main {
     display: grid;
@@ -76,12 +76,14 @@
   }
   .home-col > * { min-width: 0; }
   .home-left { grid-area: left; }
+  /* 右栏拉伸到与左侧主区等高，日历贴顶、访问量贴底，三栏底部齐平 */
+  .home-right { justify-content: space-between; }
   .home-main > .recent-card { grid-area: recent; align-self: stretch; min-width: 0; }
   .home-main > .links-card { grid-area: links; min-width: 0; }
   .home-right > .fortune-widget,
   .home-right > .traffic-widget { width: 100%; }
 
-  /* 欢迎区：标题留在左栏内（不占用中栏上部分），继续加大；副标题与数字保持等比缩小 */
+  /* 欢迎区：标题留在左栏内（不占用中栏上部分），继续加大（原建立天数副标题已由 #426 站点数据卡片替代） */
   .hero {
     text-align: left;
     margin: 0;
@@ -92,23 +94,7 @@
     font-size: 44px;
     line-height: 1.16;
     color: var(--primary-dark);
-    margin-bottom: 8px;
-  }
-
-  .hero .od-sub {
-    font-size: 12px;
-    color: var(--text-light);
-  }
-
-  .hero .od-num {
-    display: inline-block;
-    min-width: 1.6em;
-    margin: 0 3px;
-    font-size: 16px;
-    font-weight: bold;
-    color: var(--primary);
-    vertical-align: -1px;
-    font-variant-numeric: tabular-nums;
+    margin-bottom: 0;
   }
 
   /* 访问量卡片：移到日历下方，宽度随右栏（320px） */
@@ -399,15 +385,24 @@
 <main class="main home">
   <div class="home-main">
 
-    <!-- 左栏：标题、公告 -->
+    <!-- 左栏：标题、站点数据、公告 -->
     <div class="home-col home-left">
-      <!-- 欢迎区：标题在“来到”后换行并加大，仅占左栏；副标题等比变小 -->
+      <!-- 欢迎区：标题在“来到”后换行并加大，仅占左栏（原建立天数副标题由下方 #426 替代） -->
       <section class="hero">
         <h1>欢迎来到<br>励洋辅助站</h1>
-        <p class="od-sub">励洋辅助站已经建立<span class="od-num" id="odNum">0</span>天！</p>
       </section>
 
-      <!-- 公告栏：标题下方 -->
+      <!-- 站点数据：建立天数 / 总题目数 / 总课程数 -->
+      <!-- Lucian UX/UI Prompt #426 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#426 -->
+      <div class="ux u426" aria-label="站点数据">
+        <ul class="u426-cd">
+          <li class="u426-c" data-v="0"><span class="u426-n"></span><small>建立天数</small></li>
+          <li class="u426-c" data-v="0"><span class="u426-n"></span><small>总题目数</small></li>
+          <li class="u426-c" data-v="0"><span class="u426-n"></span><small>总课程数</small></li>
+        </ul>
+      </div>
+
+      <!-- 公告栏：站点数据下方 -->
       <section class="notice-card">
         <div class="notice-header">公告版</div>
 
@@ -473,29 +468,78 @@
 </main>
 
 <script>
-  // 数字滚动动画：开放天数 / 访问量共用
-  function rollNumber(el, to, duration) {
-    if (!el) return;
-    duration = duration || 1500;
-    var from = parseInt(el.textContent, 10) || 0;
-    var start = null;
-    function step(ts) {
-      if (!start) start = ts;
-      var p = Math.min((ts - start) / duration, 1);
-      var eased = 1 - Math.pow(1 - p, 3);  // easeOutCubic
-      el.textContent = Math.round(from + (to - from) * eased);
-      if (p < 1) requestAnimationFrame(step);
-    }
-    requestAnimationFrame(step);
-  }
-
-  // 开放天数：从开站日期起算（跨天自动 +1）
+  // 开放天数：从开站日期起算（跨天自动 +1），供 #426 站点数据卡片使用
   (function () {
     var START_DATE = new Date("2026-11-06T00:00:00");  // 开站日期，改这里即可
     var now = new Date();
     var days = Math.floor((now - START_DATE) / 86400000) + 1;
     if (days < 1) days = 1;
-    rollNumber(document.getElementById("odNum"), days, 1500);
+    window.LiYangOpenDays = days;
+  })();
+
+  // 站点数据卡片：lucian-uxui #426 Stats —— 建立天数 / 总题目数 / 总课程数
+  // 进入视口时数字像里程表一样滚动到位，悬停某个数字可再滚一次；数据由下方接口加载后写入
+  (function () {
+    var root = document.querySelector('.u426');
+    if (!root) return;
+    var cells = Array.prototype.slice.call(root.querySelectorAll('.u426-c'));
+    var rm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var DIG = '01234567890123456789'.split('').map(function (d) { return '<b>' + d + '</b>'; }).join('');
+    var stats = [], shown = false, done = false;
+
+    function roll(cols, from) {
+      cols.forEach(function (c) {
+        var d = +c.getAttribute('data-d');
+        c.style.transition = 'none';
+        c.style.setProperty('--d', from === null ? d : from);
+      });
+      void root.offsetWidth;
+      cols.forEach(function (c) { c.style.transition = ''; c.style.setProperty('--d', +c.getAttribute('data-d') + 10); });
+    }
+
+    function reveal() {
+      if (shown) return; shown = true;
+      if (rm) { stats.forEach(function (cols) { cols.forEach(function (c) { c.style.setProperty('--d', +c.getAttribute('data-d') + 10); }); }); return; }
+      stats.forEach(function (cols) { roll(cols, 0); });
+    }
+
+    window.LiYangSetStats426 = function (values) {
+      if (done) return; done = true;
+      stats = cells.map(function (li, idx) {
+        var v = String(values[idx] == null ? 0 : values[idx]);
+        var n = li.querySelector('.u426-n'), cols = [], k = 0;
+        li.setAttribute('data-v', v);
+        li.setAttribute('aria-label', v + ' ' + li.querySelector('small').textContent);
+        n.innerHTML = '';
+        n.setAttribute('aria-hidden', 'true');
+        v.split('').forEach(function (ch) {
+          if (/\d/.test(ch)) {
+            var c = document.createElement('span');
+            c.className = 'u426-col';
+            c.innerHTML = '<span>' + DIG + '</span>';
+            c.firstChild.style.setProperty('--k', k++);
+            c.firstChild.setAttribute('data-d', ch);
+            n.appendChild(c); cols.push(c.firstChild);
+          } else {
+            var i = document.createElement('i');
+            i.textContent = ch;
+            n.appendChild(i);
+          }
+        });
+        return cols;
+      });
+      cells.forEach(function (li, i) {
+        var busy = 0;
+        li.addEventListener('pointerenter', function () {
+          if (!shown || rm || Date.now() - busy < 900) return;
+          busy = Date.now(); roll(stats[i], null);
+        });
+      });
+      if ('IntersectionObserver' in window) {
+        var io = new IntersectionObserver(function (en) { if (en[0].isIntersecting) { reveal(); io.disconnect(); } }, { threshold: 0.5 });
+        io.observe(root);
+      } else reveal();
+    };
   })();
 
   // 首页流量图表：lucian-uxui #047，按天更新的访问量折线
@@ -663,26 +707,43 @@
       }).join("");
     }
 
+    // 同时统计总题目数 / 总课程数，接口都返回后写入 #426 站点数据卡片
+    var totals = { problems: null, lessons: null };
+    function pushStats() {
+      if (totals.problems === null || totals.lessons === null) return;
+      if (window.LiYangSetStats426) window.LiYangSetStats426([window.LiYangOpenDays || 0, totals.problems, totals.lessons]);
+    }
+
     fetch("/api/problems")
       .then(function (r) { return r.json(); })
       .then(function (d) {
-        fill("recentProblems", (d.items || []).map(function (p) {
+        var items = d.items || [];
+        fill("recentProblems", items.map(function (p) {
           return { id: p.id, label: p.name, meta: "#" + p.id };
         }), "/problem/", function (p) { return p.meta; }, 5, "暂无题目");
+        totals.problems = items.length;
+        pushStats();
       })
       .catch(function () {
         fill("recentProblems", [], "/problem/", function () { return ""; }, 5, "题目加载失败");
+        totals.problems = 0;
+        pushStats();
       });
 
     fetch("/api/lessons")
       .then(function (r) { return r.json(); })
       .then(function (d) {
-        fill("recentLessons", (d.items || []).map(function (l) {
+        var items = d.items || [];
+        fill("recentLessons", items.map(function (l) {
           return { id: l.id, label: l.name || l.title || l.id, meta: l.title || ("#" + l.id) };
         }), "/lesson/", function (l) { return l.meta; }, 3, "暂无课程");
+        totals.lessons = items.length;
+        pushStats();
       })
       .catch(function () {
         fill("recentLessons", [], "/lesson/", function () { return ""; }, 3, "课程加载失败");
+        totals.lessons = 0;
+        pushStats();
       });
   })();
 </script>

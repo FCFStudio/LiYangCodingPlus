@@ -38,18 +38,35 @@
 .ux, .ux *, .ux *::before, .ux *::after { box-sizing: border-box; }
 .ux { font-family: inherit; }
 
+/* Lucian UX/UI Prompt #426 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#426
+   Stats：三列大数字 + 细线分隔，进入视口时数字似里程表滚动，悬停数字可再滚一次。
+   适配：首页左栏宽度 268px，根节点与卡片宽度改为 100%（原固定 340px / 324px）、高度自适应；
+   圆角/描边/阴影随 data-style 在下方规则中微调。 */
+.u426{position:relative;width:100%;height:auto;display:grid;place-items:center;color:var(--ux-ink)}
+.u426-cd{display:grid;grid-template-columns:repeat(3,1fr);width:100%;margin:0;padding:22px 6px;border-radius:22px;background:var(--ux-surface);box-shadow:0 0 0 1px var(--ux-line),0 1px 2px var(--ux-shadow),0 20px 40px -26px var(--ux-shadow-strong);list-style:none}
+.u426-c{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;padding:4px 0;cursor:default}
+.u426-c+.u426-c::before{content:"";position:absolute;left:0;top:4px;bottom:4px;width:1px;background:var(--ux-line-2)}
+.u426-n{display:flex;align-items:center;height:30px;font-size:24px;line-height:30px;font-weight:850;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.u426-n i{font-style:normal}
+.u426-n i.st{margin-left:2px;font-size:18px;color:#F5B83D}
+.u426-col{display:block;height:30px;overflow:hidden}
+.u426-col span{display:flex;flex-direction:column;transform:translateY(calc(var(--d,0) * -30px));transition:transform 1.3s cubic-bezier(.25,1.12,.4,1);transition-delay:calc(var(--k,0) * 70ms)}
+.u426-col span b{display:block;height:30px;padding:0 .5px;font-weight:inherit;text-align:center}
+.u426-c small{font-size:11.5px;color:var(--ux-ink-3)}
+@media (prefers-reduced-motion:reduce){.u426-col span{transition:none!important}}
+
 /* 首页日历框与左侧访问量卡片 .u047 完全同款底色/描边/圆角/阴影，全风格全主题一致 */
 :root :is(.fortune-calendar) { background: var(--ux-surface); box-shadow: 0 0 0 1px var(--ux-line), 0 30px 60px -38px var(--ux-shadow-strong); }
 
 /* AI 风：lucian 主卡片沿用 22px 深度圆角分层（其余控件 11px 由全局规则负责） */
-:root[data-style="ai"] :is(.u047, .fortune-calendar, .u409-card, .u410-s) { border-radius: 22px; }
+:root[data-style="ai"] :is(.u047, .fortune-calendar, .u409-card, .u410-s, .u426-cd) { border-radius: 22px; }
 :root[data-style="ai"] :is(.u206, .u409, .u410) { border-radius: 22px; }
 /* #460 悬浮工具在 AI 风下保持与经典风一致的橙色圆形按钮 + 融球（不被全局 11px 圆角方块化） */
 :root[data-style="ai"] .ux :is(.u460-bb, .u460-fab, .u460-a) { border-radius: 50% !important; }
 
 /* 经典风：lucian 主卡片收敛为站点经典风的小圆角与轻阴影，内部按钮/分段控件同步减小圆角 */
-:root[data-style="classic"] :is(.u047, .fortune-calendar, .u409-card, .u410-s, .u206, .u449-nav) { border-radius: 6px; }
-:root[data-style="classic"] :is(.u047, .fortune-calendar) { box-shadow: 0 0 0 1px var(--ux-line), 0 2px 8px rgba(0, 0, 0, 0.06); }
+:root[data-style="classic"] :is(.u047, .fortune-calendar, .u409-card, .u410-s, .u206, .u449-nav, .u426-cd) { border-radius: 6px; }
+:root[data-style="classic"] :is(.u047, .fortune-calendar, .u426-cd) { box-shadow: 0 0 0 1px var(--ux-line), 0 2px 8px rgba(0, 0, 0, 0.06); }
 :root[data-style="classic"] :is(.u409-card, .u410-s, .u206) { box-shadow: 0 0 0 1px var(--ux-line), 0 6px 20px rgba(0, 0, 0, 0.1); }
 :root[data-style="classic"] .ux :is(.u047-seg) { border-radius: 6px; }
 :root[data-style="classic"] .ux :is(.u047-knob, .u047-opt, .u047-chg, .u409-act button, .u409-pill, .u410-r, .u410-go, .u449-ar, .u449-pill, .u449-n, .u206-lg button) { border-radius: 4px; }
@@ -155,14 +172,14 @@
 }
 
 /* 主卡片边框/阴影（避免与同色页面背景融为一体） */
-:root[data-style="brutalism"] :is(.u047, .fortune-calendar, .u409-card, .u410-s, .u206, .u449-nav) { border: 3px solid var(--ux-line-2) !important; box-shadow: 5px 5px 0 var(--ux-line-2) !important; }
+:root[data-style="brutalism"] :is(.u047, .fortune-calendar, .u409-card, .u410-s, .u206, .u449-nav, .u426-cd) { border: 3px solid var(--ux-line-2) !important; box-shadow: 5px 5px 0 var(--ux-line-2) !important; }
 :root[data-style="brutalism"] .ux :is(.u460-a, .u460-fab) { border: 2px solid var(--ux-line-2) !important; box-shadow: 2px 2px 0 var(--ux-line-2) !important; }
-:root[data-style="swiss"] :is(.u047, .fortune-calendar, .u409-card, .u410-s, .u206, .u449-nav) { border: 1px solid var(--ux-line-2) !important; box-shadow: none !important; }
+:root[data-style="swiss"] :is(.u047, .fortune-calendar, .u409-card, .u410-s, .u206, .u449-nav, .u426-cd) { border: 1px solid var(--ux-line-2) !important; box-shadow: none !important; }
 :root[data-style="swiss"] .ux :is(.u460-a, .u460-fab) { border: 1px solid var(--ux-line-2) !important; }
-:root[data-style="accessible"] :is(.u047, .fortune-calendar, .u409-card, .u410-s, .u206, .u449-nav) { border: 2px solid var(--ux-line-2) !important; box-shadow: none !important; }
+:root[data-style="accessible"] :is(.u047, .fortune-calendar, .u409-card, .u410-s, .u206, .u449-nav, .u426-cd) { border: 2px solid var(--ux-line-2) !important; box-shadow: none !important; }
 :root[data-style="accessible"] .ux :is(.u460-a, .u460-fab) { min-width: 44px; min-height: 44px; border: 2px solid var(--ux-line-2) !important; }
 :root[data-style="accessible"] .ux :is(button, [tabindex]):focus-visible { outline: 3px solid var(--ux-accent) !important; outline-offset: 3px !important; }
-:root[data-style="flat-design"] :is(.u047, .fortune-calendar, .u409-card, .u410-s, .u206, .u449-nav) { box-shadow: none !important; border: 1px solid var(--ux-line) !important; }
+:root[data-style="flat-design"] :is(.u047, .fortune-calendar, .u409-card, .u410-s, .u206, .u449-nav, .u426-cd) { box-shadow: none !important; border: 1px solid var(--ux-line) !important; }
 /* 移动端：右下角同意弹窗不超出视口 */
 @media (max-width: 360px) {
   .ux-consent { left: 8px; right: 8px; width: auto; }
