@@ -51,26 +51,25 @@
     color: var(--text-light);
   }
 
-  /* 首页三栏网格：左栏（标题 → 公告 → 快捷按钮列表）｜中栏（最近新增）｜右栏（日历 → 访问量） */
+  /* 首页三栏：左栏（标题 → 公告 → 快捷跳转卡片）｜中栏（最近新增，从顶部起通栏延伸）｜右栏（日历 → 访问量） */
   .main.home {
     display: grid;
     grid-template-columns: 268px minmax(0, 1fr) 320px;
-    grid-template-areas:
-      "hero    hero     cal"
-      "notice  recent   traffic"
-      "links   recent   traffic";
     column-gap: 16px;
-    row-gap: 16px;
-    align-items: start;
+    align-items: stretch;
   }
-  .main.home > .hero { grid-area: hero; }
-  .main.home > .fortune-widget { grid-area: cal; width: 100%; min-width: 0; }
-  .main.home > .traffic-widget { grid-area: traffic; width: 100%; min-width: 0; }
-  .main.home > .notice-card { grid-area: notice; min-width: 0; }
-  .main.home > .recent-card { grid-area: recent; align-self: start; min-width: 0; }
-  .main.home > .quick-links { grid-area: links; }
+  .home-col {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-width: 0;
+  }
+  .home-col > * { min-width: 0; }
+  .main.home > .recent-card { align-self: stretch; min-width: 0; }
+  .home-right > .fortune-widget,
+  .home-right > .traffic-widget { width: 100%; }
 
-  /* 欢迎区：加大标题并在“来到”后换行；副标题与数字等比缩小 */
+  /* 欢迎区：标题留在左栏内（不占用中栏上部分），继续加大；副标题与数字保持等比缩小 */
   .hero {
     text-align: left;
     margin: 0;
@@ -78,8 +77,8 @@
   }
 
   .hero h1 {
-    font-size: 36px;
-    line-height: 1.22;
+    font-size: 44px;
+    line-height: 1.16;
     color: var(--primary-dark);
     margin-bottom: 8px;
   }
@@ -103,16 +102,15 @@
   /* 访问量卡片：移到日历下方，宽度随右栏（320px） */
   .traffic-widget .u047 { width: 100%; }
 
+  /* 经典风：三张卡片统一入场淡入（原先仅匹配 .main > .notice-card） */
+  :root[data-style="classic"] .main.home .notice-card {
+    animation: classic-fade-in 0.26s ease-out both;
+  }
+
   @media (max-width: 900px) {
     .main.home {
       grid-template-columns: minmax(0, 1fr);
-      grid-template-areas:
-        "hero"
-        "notice"
-        "links"
-        "recent"
-        "cal"
-        "traffic";
+      row-gap: 16px;
     }
   }
 
@@ -235,12 +233,12 @@
 
   /* 窄屏流量卡片宽度上限 320px、高度 210px，日历同比跟随保持同宽同高 */
   @media (max-width: 700px) {
-    .main.home > .fortune-widget { max-width: 320px; }
+    .home-right > .fortune-widget { max-width: 320px; }
     .fortune-calendar { height: 210px; }
   }
 
   @media (max-width: 640px) {
-    .hero h1 { font-size: 30px; }
+    .hero h1 { font-size: 34px; }
     .notice-header { padding: 12px 16px; font-size: 16px; }
     .notice-body { padding: 8px 16px 12px; }
     .notice-body p { display: block; }
@@ -248,62 +246,80 @@
     .notice-body p .date { font-size: 12px; }
   }
 
-  /* 快捷跳转栏：左栏紧凑按钮列表样式 */
-  .quick-links {
+  /* 快捷跳转卡片：7 个按钮收进同一张卡片里，作为紧凑按钮列表 */
+  .links-card .quick-links {
     display: flex;
     flex-direction: column;
     align-items: stretch;
-    gap: 6px;
-    margin-top: 0;
+    gap: 2px;
+    padding: 8px 8px 10px;
   }
 
-  .quick-links a {
+  .links-card .quick-links a {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    height: 38px;
-    min-height: 38px;
-    max-height: 38px;
+    height: 36px;
+    min-height: 36px;
+    max-height: 36px;
     flex: 0 0 auto;
-    padding: 0 12px 0 14px;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 4px;
-    box-shadow: 0 1px 4px rgba(249, 115, 22, 0.05);
+    padding: 0 10px 0 12px;
+    border-radius: 3px;
     color: var(--primary-dark);
     font-size: 14px;
     font-weight: bold;
     text-decoration: none;
     white-space: nowrap;
-    transition: background 0.15s, border-color 0.15s;
   }
 
-  .quick-links a::after {
+  .links-card .quick-links a::after {
     content: "›";
     font-size: 17px;
     line-height: 1;
     opacity: 0.6;
   }
 
-  .quick-links a:hover {
-    background: var(--primary-light);
-    border-color: var(--primary);
+  /* 卡片统一承载边框/底色/阴影，内部按钮退为无边框列表行（覆盖各风格按钮规则） */
+  :root[data-style] .main.home .links-card .quick-links a {
+    border: 0 !important;
+    background: transparent !important;
+    color: var(--primary-dark) !important;
+    box-shadow: none !important;
+    font-weight: bold !important;
+    transition: background 0.15s, color 0.15s !important;
+    height: 36px;
+    min-height: 36px;
+    max-height: 36px;
+    transform: none !important;
   }
 
-  .quick-links a.current {
-    background: var(--primary);
-    border-color: var(--primary-dark);
-    color: var(--white);
+  :root[data-style] .main.home .links-card .quick-links a:hover {
+    background: var(--primary-light) !important;
+    color: var(--primary-dark) !important;
+    box-shadow: none !important;
+    transform: none !important;
   }
 
-  .quick-links a.current:hover { background: var(--primary-dark); }
+  :root:is([data-theme="dark"], [data-theme="deep"]) .main.home .links-card .quick-links a:hover {
+    background: var(--surface-soft) !important;
+  }
 
-  .quick-links a.disabled,
-  .quick-links a.disabled:hover {
-    background: var(--disabled-bg);
-    border-color: var(--disabled-border);
-    color: var(--disabled-text);
+  :root[data-style] .main.home .links-card .quick-links a.current,
+  :root[data-style] .main.home .links-card .quick-links a.current:hover {
+    background: var(--primary) !important;
+    color: var(--white) !important;
+  }
+
+  :root[data-style="accessible"] .main.home .links-card .quick-links a.current,
+  :root[data-style="accessible"] .main.home .links-card .quick-links a.current:hover {
+    color: #111111 !important;
+  }
+
+  :root[data-style] .main.home .links-card .quick-links a.disabled,
+  :root[data-style] .main.home .links-card .quick-links a.disabled:hover {
+    background: var(--disabled-bg) !important;
+    color: var(--disabled-text) !important;
     cursor: not-allowed;
   }
 
@@ -387,45 +403,42 @@
 <script src="/ux/410-preferences.js"></script>
 <script src="/ux/409-consent.js"></script>
 
-<!-- 主体：左栏（标题/公告/快捷按钮列表）｜中栏（最近新增）｜右栏（日历/访问量） -->
+<!-- 主体：左栏（标题/公告/快捷跳转卡片）｜中栏（最近新增，从顶部通栏延伸）｜右栏（日历/访问量） -->
 <main class="main home">
 
-  <!-- 欢迎区：标题在“来到”后换行并加大，副标题等比变小 -->
-  <section class="hero">
-    <h1>欢迎来到<br>励洋辅助站</h1>
-    <p class="od-sub">励洋辅助站已经建立<span class="od-num" id="odNum">0</span>天！</p>
-  </section>
+  <!-- 左栏 -->
+  <div class="home-col home-left">
+    <!-- 欢迎区：标题在“来到”后换行并加大，仅占左栏；副标题等比变小 -->
+    <section class="hero">
+      <h1>欢迎来到<br>励洋辅助站</h1>
+      <p class="od-sub">励洋辅助站已经建立<span class="od-num" id="odNum">0</span>天！</p>
+    </section>
 
-  <!-- 日历：右栏顶部 -->
-  <div class="fortune-widget">
-    <button class="fortune-calendar" id="fortuneCalendar" type="button" aria-expanded="false" aria-controls="fortunePanel">
-      <span class="cal-view" id="calView">
-        <span class="cal-head" id="calHead">日历</span>
-        <span class="cal-week" aria-hidden="true"><span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span></span>
-        <span class="cal-days" id="calDays" aria-hidden="true"></span>
-        <span class="cal-foot">查看今日人品</span>
-      </span>
-      <span class="fortune-panel" id="fortunePanel" hidden aria-live="polite">
-        <span class="fortune-row"><span>今日人品值</span><strong id="fortuneValue">--</strong></span>
-        <span class="fortune-row"><span>今日运势</span><strong id="fortuneLabel">--</strong></span>
-        <span class="fortune-foot">再点一次返回日历</span>
-      </span>
-    </button>
+    <!-- 公告栏：标题下方 -->
+    <section class="notice-card">
+      <div class="notice-header">公告版</div>
+
+      <div class="notice-body" id="noticeBody">
+        <p><span>公告加载中…</span></p>
+      </div>
+    </section>
+
+    <!-- 快捷跳转：7 个按钮收进一张卡片，作为紧凑按钮列表 -->
+    <section class="notice-card links-card" aria-label="快捷跳转">
+      <div class="notice-header">快捷跳转</div>
+      <nav class="quick-links">
+        <a href="/" class="current">首页</a>
+        <a href="/lesson">课程（试运行）</a>
+        <a href="/problem">问题</a>
+        <a href="/open/">OPEN 站点</a>
+        <a href="/user/">查询励洋用户</a>
+        <a href="/status/">查询提交记录</a>
+        <a href="https://github.com/FCFstudio/LiYangCodingPlus" target="_blank" rel="noopener">查看源代码</a>
+      </nav>
+    </section>
   </div>
 
-  <!-- 访问量：挪到日历下面 -->
-  <div class="traffic-widget" id="trafficChart"></div>
-
-  <!-- 公告栏：标题下方 -->
-  <section class="notice-card">
-    <div class="notice-header">公告版</div>
-
-    <div class="notice-body" id="noticeBody">
-      <p><span>公告加载中…</span></p>
-    </div>
-  </section>
-
-  <!-- 最近新增的问题和课程：公告右侧、访问量卡片左侧 -->
+  <!-- 中栏：最近新增的问题和课程（从顶部开始，不再被标题占用上部分） -->
   <section class="notice-card recent-card" aria-label="最近新增的问题和课程">
     <div class="notice-header">最近新增的问题和课程</div>
 
@@ -441,16 +454,27 @@
     </div>
   </section>
 
-  <!-- 快捷跳转栏：左栏紧凑按钮列表 -->
-  <nav class="quick-links" aria-label="快捷跳转">
-    <a href="/" class="current">首页</a>
-    <a href="/lesson">课程（试运行）</a>
-    <a href="/problem">问题</a>
-    <a href="/open/">OPEN 站点</a>
-    <a href="/user/">查询励洋用户</a>
-    <a href="/status/">查询提交记录</a>
-    <a href="https://github.com/FCFstudio/LiYangCodingPlus" target="_blank" rel="noopener">查看源代码</a>
-  </nav>
+  <!-- 右栏：日历在上、访问量在下 -->
+  <div class="home-col home-right">
+    <div class="fortune-widget">
+      <button class="fortune-calendar" id="fortuneCalendar" type="button" aria-expanded="false" aria-controls="fortunePanel">
+        <span class="cal-view" id="calView">
+          <span class="cal-head" id="calHead">日历</span>
+          <span class="cal-week" aria-hidden="true"><span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span></span>
+          <span class="cal-days" id="calDays" aria-hidden="true"></span>
+          <span class="cal-foot">查看今日人品</span>
+        </span>
+        <span class="fortune-panel" id="fortunePanel" hidden aria-live="polite">
+          <span class="fortune-row"><span>今日人品值</span><strong id="fortuneValue">--</strong></span>
+          <span class="fortune-row"><span>今日运势</span><strong id="fortuneLabel">--</strong></span>
+          <span class="fortune-foot">再点一次返回日历</span>
+        </span>
+      </button>
+    </div>
+
+    <!-- 访问量：日历下面 -->
+    <div class="traffic-widget" id="trafficChart"></div>
+  </div>
 
 </main>
 
