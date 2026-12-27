@@ -108,19 +108,18 @@
     flex-direction: column;
     gap: 5px;
     padding: 11px;
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    /* 与左侧访问量卡片顶部分段条同色（--ux-surface-2 = --surface-soft），全主题一致 */
-    background: var(--surface-soft);
-    box-shadow: 0 0 0 1px var(--border), 0 2px 8px rgba(0, 0, 0, 0.06);
+    border: 0;
+    border-radius: 22px;
+    /* 与左侧访问量卡片主体同色同描边（--ux-surface = --surface），全风格全主题一致 */
+    background: var(--ux-surface);
+    box-shadow: 0 0 0 1px var(--ux-line), 0 30px 60px -38px var(--ux-shadow-strong);
     color: var(--text);
     text-align: center;
     cursor: pointer;
-    transition: border-color 0.15s, filter 0.15s;
+    transition: filter 0.15s;
   }
 
   .fortune-calendar:hover {
-    border-color: var(--primary);
     filter: brightness(0.97);
   }
 

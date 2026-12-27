@@ -38,13 +38,16 @@
 .ux, .ux *, .ux *::before, .ux *::after { box-sizing: border-box; }
 .ux { font-family: inherit; }
 
+/* 首页日历框与左侧访问量卡片 .u047 完全同款底色/描边/圆角/阴影，全风格全主题一致 */
+:root :is(.fortune-calendar) { background: var(--ux-surface); box-shadow: 0 0 0 1px var(--ux-line), 0 30px 60px -38px var(--ux-shadow-strong); }
+
 /* AI 风：lucian 主卡片沿用 22px 深度圆角分层（其余控件 11px 由全局规则负责） */
-:root[data-style="ai"] :is(.u047, .u409-card, .u410-s) { border-radius: 22px; }
+:root[data-style="ai"] :is(.u047, .fortune-calendar, .u409-card, .u410-s) { border-radius: 22px; }
 :root[data-style="ai"] :is(.u206, .u409, .u410) { border-radius: 22px; }
 
 /* 经典风：lucian 主卡片收敛为站点经典风的小圆角与轻阴影，内部按钮/分段控件同步减小圆角 */
-:root[data-style="classic"] :is(.u047, .u409-card, .u410-s, .u206, .u449-nav) { border-radius: 6px; }
-:root[data-style="classic"] .u047 { box-shadow: 0 0 0 1px var(--ux-line), 0 2px 8px rgba(0, 0, 0, 0.06); }
+:root[data-style="classic"] :is(.u047, .fortune-calendar, .u409-card, .u410-s, .u206, .u449-nav) { border-radius: 6px; }
+:root[data-style="classic"] :is(.u047, .fortune-calendar) { box-shadow: 0 0 0 1px var(--ux-line), 0 2px 8px rgba(0, 0, 0, 0.06); }
 :root[data-style="classic"] :is(.u409-card, .u410-s, .u206) { box-shadow: 0 0 0 1px var(--ux-line), 0 6px 20px rgba(0, 0, 0, 0.1); }
 :root[data-style="classic"] .ux :is(.u047-seg) { border-radius: 6px; }
 :root[data-style="classic"] .ux :is(.u047-knob, .u047-opt, .u047-chg, .u409-act button, .u409-pill, .u410-r, .u410-go, .u449-ar, .u449-pill, .u449-n, .u206-lg button) { border-radius: 4px; }
@@ -98,14 +101,14 @@
 :root:is([data-style="brutalism"], [data-style="swiss"], [data-style="accessible"], [data-style="flat-design"]) .fab-gooey .u460-fab svg { transition: none !important; }
 
 /* 主卡片边框/阴影（避免与同色页面背景融为一体） */
-:root[data-style="brutalism"] :is(.u047, .u409-card, .u410-s, .u206, .u449-nav) { border: 2px solid var(--ux-line-2) !important; box-shadow: 4px 4px 0 var(--ux-line-2) !important; }
+:root[data-style="brutalism"] :is(.u047, .fortune-calendar, .u409-card, .u410-s, .u206, .u449-nav) { border: 2px solid var(--ux-line-2) !important; box-shadow: 4px 4px 0 var(--ux-line-2) !important; }
 :root[data-style="brutalism"] .ux :is(.u460-a, .u460-fab) { border: 2px solid var(--ux-line-2) !important; box-shadow: 2px 2px 0 var(--ux-line-2) !important; }
-:root[data-style="swiss"] :is(.u047, .u409-card, .u410-s, .u206, .u449-nav) { border: 1px solid var(--ux-line-2) !important; box-shadow: none !important; }
+:root[data-style="swiss"] :is(.u047, .fortune-calendar, .u409-card, .u410-s, .u206, .u449-nav) { border: 1px solid var(--ux-line-2) !important; box-shadow: none !important; }
 :root[data-style="swiss"] .ux :is(.u460-a, .u460-fab) { border: 1px solid var(--ux-line-2) !important; }
-:root[data-style="accessible"] :is(.u047, .u409-card, .u410-s, .u206, .u449-nav) { border: 2px solid var(--ux-line-2) !important; box-shadow: none !important; }
+:root[data-style="accessible"] :is(.u047, .fortune-calendar, .u409-card, .u410-s, .u206, .u449-nav) { border: 2px solid var(--ux-line-2) !important; box-shadow: none !important; }
 :root[data-style="accessible"] .ux :is(.u460-a, .u460-fab) { min-width: 44px; min-height: 44px; border: 2px solid var(--ux-line-2) !important; }
 :root[data-style="accessible"] .ux :is(button, [tabindex]):focus-visible { outline: 3px solid var(--ux-accent) !important; outline-offset: 3px !important; }
-:root[data-style="flat-design"] :is(.u047, .u409-card, .u410-s, .u206, .u449-nav) { box-shadow: none !important; border: 1px solid var(--ux-line) !important; }
+:root[data-style="flat-design"] :is(.u047, .fortune-calendar, .u409-card, .u410-s, .u206, .u449-nav) { box-shadow: none !important; border: 1px solid var(--ux-line) !important; }
 /* 移动端：右下角同意弹窗不超出视口 */
 @media (max-width: 360px) {
   .ux-consent { left: 8px; right: 8px; width: auto; }
