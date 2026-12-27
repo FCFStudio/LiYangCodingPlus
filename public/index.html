@@ -51,21 +51,29 @@
     color: var(--text-light);
   }
 
-  /* 首页布局：左侧主区（左栏：标题 → 站点数据 → 公告；中栏：最近新增；下部：跨左/中栏的快捷跳转卡片）｜右栏（日历 → 访问量） */
+  /* 首页布局：左侧主区（上排：左栏 标题 → 站点数据 → 公告 ｜ 中栏 最近新增；下排：跨左/中栏的快捷跳转卡片）｜右栏（日历 → 访问量 → 最近贡献者） */
   .main.home {
+    --home-left: clamp(240px, 30vw, 320px);
+    --home-right: clamp(280px, 34vw, 384px);
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 320px;
-    column-gap: 16px;
+    grid-template-columns: minmax(0, 1fr) var(--home-right);
+    column-gap: 20px;
     align-items: stretch;
+    max-width: 1280px;
   }
   .home-main {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-width: 0;
+  }
+  .home-top {
+    flex: 1;
     display: grid;
-    grid-template-columns: 268px minmax(0, 1fr);
-    grid-template-areas:
-      "left   recent"
-      "links  links";
+    grid-template-columns: var(--home-left) minmax(0, 1fr);
+    grid-template-areas: "left recent";
     column-gap: 16px;
-    row-gap: 16px;
+    align-items: stretch;
     min-width: 0;
   }
   .home-col {
@@ -76,12 +84,12 @@
   }
   .home-col > * { min-width: 0; }
   .home-left { grid-area: left; }
-  /* 右栏拉伸到与左侧主区等高，日历贴顶、访问量贴底，三栏底部齐平 */
-  .home-right { justify-content: space-between; }
-  .home-main > .recent-card { grid-area: recent; align-self: stretch; min-width: 0; }
-  .home-main > .links-card { grid-area: links; min-width: 0; }
+  .home-top > .recent-card { grid-area: recent; min-width: 0; }
+  .home-main > .links-card { min-width: 0; }
   .home-right > .fortune-widget,
   .home-right > .traffic-widget { width: 100%; }
+  /* 最近贡献者卡片填满右栏剩余高度，右栏底部与左侧快捷卡片底部齐平；访问量卡片紧跟日历下方 */
+  .home-right > .contrib-card { flex: 1 1 auto; display: flex; flex-direction: column; }
 
   /* 欢迎区：标题留在左栏内（不占用中栏上部分），继续加大（原建立天数副标题已由 #426 站点数据卡片替代） */
   .hero {
@@ -97,10 +105,10 @@
     margin-bottom: 0;
   }
 
-  /* 访问量卡片：移到日历下方，宽度随右栏（320px） */
+  /* 访问量卡片：紧跟日历下方，宽度随右栏 */
   .traffic-widget .u047 { width: 100%; }
 
-  /* 经典风：三张卡片统一入场淡入（原先仅匹配 .main > .notice-card） */
+  /* 经典风：卡片统一入场淡入（原先仅匹配 .main > .notice-card） */
   :root[data-style="classic"] .main.home .notice-card {
     animation: classic-fade-in 0.26s ease-out both;
   }
@@ -110,12 +118,12 @@
       grid-template-columns: minmax(0, 1fr);
       row-gap: 16px;
     }
-    .home-main {
+    .home-top {
       grid-template-columns: minmax(0, 1fr);
       grid-template-areas:
         "left"
-        "recent"
-        "links";
+        "recent";
+      row-gap: 16px;
     }
   }
 
@@ -370,6 +378,63 @@
     font-size: 13px;
     color: var(--text-light);
   }
+
+  /* 最近贡献者：列表行样式（带虚线分隔，与公告列表同一语言） */
+  .contrib-card { overflow: hidden; }
+
+  .contrib-list {
+    list-style: none;
+    margin: 0;
+    padding: 8px 16px 10px;
+  }
+
+  .contrib-list li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 8px 0;
+    border-bottom: 1px dashed var(--border);
+    color: var(--text);
+    font-size: 14px;
+  }
+
+  .contrib-list li:last-child { border-bottom: none; }
+
+  .contrib-name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* 非 AI 风格：卡片内边距与间距更紧凑（AI 风保留宽松留白） */
+  :root:not([data-style="ai"]) .main.home { column-gap: 14px; }
+  :root:not([data-style="ai"]) .home-main,
+  :root:not([data-style="ai"]) .home-col { gap: 12px; }
+  :root:not([data-style="ai"]) .home-top { column-gap: 14px; }
+  :root:not([data-style="ai"]) .notice-card .notice-header { padding: 9px 14px; font-size: 15px; }
+  :root:not([data-style="ai"]) .notice-card .notice-body { padding: 6px 14px 8px; }
+  :root:not([data-style="ai"]) .notice-card .notice-body p { padding: 7px 0; font-size: 14px; line-height: 1.5; }
+  :root:not([data-style="ai"]) .u426-cd { padding: 12px 4px; }
+  :root:not([data-style="ai"]) .u426-c { gap: 2px; padding: 2px 0; }
+  :root:not([data-style="ai"]) .recent-body { padding: 8px 12px 10px; gap: 8px; }
+  :root:not([data-style="ai"]) .recent-sub { margin: 0 0 2px; font-size: 12.5px; }
+  :root:not([data-style="ai"]) .recent-list a { padding: 4px 6px; }
+  :root:not([data-style="ai"]) .links-card .quick-links { padding: 8px 10px 10px; gap: 6px; }
+  :root:not([data-style="ai"]) .links-card .quick-links a { height: 36px; min-height: 36px; max-height: 36px; font-size: 13.5px; }
+  :root:not([data-style="ai"]) .contrib-list { padding: 4px 12px 6px; }
+  :root:not([data-style="ai"]) .contrib-list li { padding: 6px 0; font-size: 13px; }
+
+  @media (max-width: 900px) {
+    :root:not([data-style="ai"]) .main.home,
+    :root:not([data-style="ai"]) .home-top { row-gap: 12px; }
+  }
+
+  @media (max-width: 640px) {
+    :root:not([data-style="ai"]) .main.home .links-card .quick-links { padding: 8px 6px 10px; gap: 6px; }
+    :root:not([data-style="ai"]) .main.home .links-card .quick-links a { font-size: 12.5px; padding: 0 3px; }
+  }
 </style>
 </head>
 <body>
@@ -381,52 +446,55 @@
 <script src="/ux/410-preferences.js"></script>
 <script src="/ux/409-consent.js"></script>
 
-<!-- 主体：左侧主区（左栏：标题 → 公告；中栏：最近新增；下部：跨左/中栏的快捷跳转卡片）｜右栏（日历/访问量） -->
+<!-- 主体：左侧主区（上排：左栏 标题 → 站点数据 → 公告 ｜ 中栏 最近新增；下排：跨左/中栏的快捷跳转卡片）｜右栏（日历 → 访问量 → 最近贡献者） -->
 <main class="main home">
   <div class="home-main">
+    <div class="home-top">
 
-    <!-- 左栏：标题、站点数据、公告 -->
-    <div class="home-col home-left">
-      <!-- 欢迎区：标题在“来到”后换行并加大，仅占左栏（原建立天数副标题由下方 #426 替代） -->
-      <section class="hero">
-        <h1>欢迎来到<br>励洋辅助站</h1>
-      </section>
+      <!-- 左栏：标题、站点数据、公告 -->
+      <div class="home-col home-left">
+        <!-- 欢迎区：标题在“来到”后换行并加大，仅占左栏（原建立天数副标题由下方 #426 替代） -->
+        <section class="hero">
+          <h1>欢迎来到<br>励洋辅助站</h1>
+        </section>
 
-      <!-- 站点数据：建立天数 / 总题目数 / 总课程数 -->
-      <!-- Lucian UX/UI Prompt #426 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#426 -->
-      <div class="ux u426" aria-label="站点数据">
-        <ul class="u426-cd">
-          <li class="u426-c" data-v="0"><span class="u426-n"></span><small>建立天数</small></li>
-          <li class="u426-c" data-v="0"><span class="u426-n"></span><small>总题目数</small></li>
-          <li class="u426-c" data-v="0"><span class="u426-n"></span><small>总课程数</small></li>
-        </ul>
+        <!-- 站点数据：建立天数 / 总题目数 / 总课程数 -->
+        <!-- Lucian UX/UI Prompt #426 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#426 -->
+        <div class="ux u426" aria-label="站点数据">
+          <ul class="u426-cd">
+            <li class="u426-c" data-v="0"><span class="u426-n"></span><small>建立天数</small></li>
+            <li class="u426-c" data-v="0"><span class="u426-n"></span><small>总题目数</small></li>
+            <li class="u426-c" data-v="0"><span class="u426-n"></span><small>总课程数</small></li>
+          </ul>
+        </div>
+
+        <!-- 公告栏：站点数据下方 -->
+        <section class="notice-card">
+          <div class="notice-header">公告版</div>
+
+          <div class="notice-body" id="noticeBody">
+            <p><span>公告加载中…</span></p>
+          </div>
+        </section>
       </div>
 
-      <!-- 公告栏：站点数据下方 -->
-      <section class="notice-card">
-        <div class="notice-header">公告版</div>
+      <!-- 中栏：最近新增的问题和课程（从顶部开始，不再被标题占用上部分） -->
+      <section class="notice-card recent-card" aria-label="最近新增的问题和课程">
+        <div class="notice-header">最近新增的问题和课程</div>
 
-        <div class="notice-body" id="noticeBody">
-          <p><span>公告加载中…</span></p>
+        <div class="recent-body">
+          <div class="recent-group">
+            <h2 class="recent-sub">问题</h2>
+            <ul class="recent-list" id="recentProblems"><li class="recent-empty">加载中…</li></ul>
+          </div>
+          <div class="recent-group">
+            <h2 class="recent-sub">课程</h2>
+            <ul class="recent-list" id="recentLessons"><li class="recent-empty">加载中…</li></ul>
+          </div>
         </div>
       </section>
+
     </div>
-
-    <!-- 中栏：最近新增的问题和课程（从顶部开始，不再被标题占用上部分） -->
-    <section class="notice-card recent-card" aria-label="最近新增的问题和课程">
-      <div class="notice-header">最近新增的问题和课程</div>
-
-      <div class="recent-body">
-        <div class="recent-group">
-          <h2 class="recent-sub">问题</h2>
-          <ul class="recent-list" id="recentProblems"><li class="recent-empty">加载中…</li></ul>
-        </div>
-        <div class="recent-group">
-          <h2 class="recent-sub">课程</h2>
-          <ul class="recent-list" id="recentLessons"><li class="recent-empty">加载中…</li></ul>
-        </div>
-      </div>
-    </section>
 
     <!-- 快捷跳转：6 个按钮按 2 行 × 3 列平铺在一张卡片内，横跨左栏与中栏下部 -->
     <section class="notice-card links-card" aria-label="快捷跳转">
@@ -443,7 +511,7 @@
 
   </div>
 
-  <!-- 右栏：日历在上、访问量在下 -->
+  <!-- 右栏：日历 → 访问量 → 最近贡献者 -->
   <div class="home-col home-right">
     <div class="fortune-widget">
       <button class="fortune-calendar" id="fortuneCalendar" type="button" aria-expanded="false" aria-controls="fortunePanel">
@@ -461,8 +529,17 @@
       </button>
     </div>
 
-    <!-- 访问量：日历下面 -->
+    <!-- 访问量：紧跟日历下面 -->
     <div class="traffic-widget" id="trafficChart"></div>
+
+    <!-- 最近贡献者：右栏下部 -->
+    <section class="notice-card contrib-card" aria-label="最近贡献者">
+      <div class="notice-header">最近贡献者</div>
+      <ul class="contrib-list">
+        <li><span class="contrib-name">FCF工作室</span></li>
+        <li><span class="contrib-name">洛谷_jiabingheng1010</span></li>
+      </ul>
+    </section>
   </div>
 
 </main>
