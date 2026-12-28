@@ -13,7 +13,7 @@
   /* 公告栏 */
   .notice-card { overflow: hidden; }
 
-  /* 首页卡片：描边与标题栏底色收敛，弱化次要卡片、突出欢迎区主标题 */
+  /* 首页卡片：描边收敛；标题栏去底色，仅保留细分隔线，通过标题色/字重区分层级 */
   .main.home .notice-card { border-color: color-mix(in srgb, var(--border) 78%, transparent); }
 
   .notice-card .notice-header {
@@ -21,11 +21,26 @@
     align-items: center;
     gap: 8px;
     padding: 14px 20px;
-    background: color-mix(in srgb, var(--primary-light) 66%, var(--surface));
-    border-bottom: 1px solid color-mix(in srgb, var(--border) 72%, transparent);
+    background: transparent;
+    border-bottom: 1px solid color-mix(in srgb, var(--border) 80%, transparent);
     font-size: 16px;
-    font-weight: 700;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  /* 二级卡片（最近新增、快捷跳转）：橙色标题强调核心内容与入口 */
+  .main.home .recent-card .notice-header,
+  .main.home .links-card .notice-header {
     color: var(--primary-dark);
+    font-weight: 700;
+  }
+
+  /* 三级卡片（公告、最近贡献者）：中性标题色 + 更轻的分隔线，降低视觉权重 */
+  .main.home .home-left > .notice-card .notice-header,
+  .main.home .contrib-card .notice-header {
+    color: var(--text);
+    font-weight: 600;
+    border-bottom-color: color-mix(in srgb, var(--border) 65%, transparent);
   }
 
   .notice-card .notice-body {
@@ -372,11 +387,12 @@
     display: flex;
     align-items: baseline;
     justify-content: space-between;
-    gap: 14px;
+    gap: 16px;
     padding: 6px 8px;
     border-radius: 4px;
     color: var(--text);
     font-size: 14px;
+    line-height: 1.6;
     text-decoration: none;
     transition: background 0.15s, color 0.15s;
   }
@@ -395,6 +411,8 @@
 
   .recent-meta {
     flex-shrink: 0;
+    min-width: 44px;
+    text-align: right;
     font-size: 12.5px;
     font-weight: 600;
     color: color-mix(in srgb, var(--text-light) 65%, var(--text));
@@ -462,10 +480,18 @@
   /* 站点数据标签：字号与字重略增，提高可读性 */
   .home-left .u426-c small { font-size: 12px; font-weight: 600; color: var(--text-light); }
 
-  /* 首页：降低背景装饰星星的存在感，避免与卡片内容争夺视觉焦点 */
-  body.home-page::before { opacity: 0.45; }
+  /* 首页：降低背景装饰星星的存在感，移动端不显示装饰星星 */
+  body.home-page::before { opacity: 0.4; }
   :root[data-theme="dark"] body.home-page::before,
-  :root[data-theme="deep"] body.home-page::before { opacity: 0.6; }
+  :root[data-theme="deep"] body.home-page::before { opacity: 0.55; }
+
+  /* 键盘焦点可见态 */
+  .main.home a:focus-visible,
+  .main.home button:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+  @media (max-width: 768px) {
+    body.home-page::before { background-image: none !important; }
+  }
 
   @media (max-width: 900px) {
     :root:not([data-style="ai"]) .main.home,
@@ -828,9 +854,10 @@
         return;
       }
       box.innerHTML = items.map(function (it) {
+        var meta = metaOf(it);
         return '<li><a href="' + base + encodeURIComponent(it.id) + '">' +
           '<span class="recent-name" title="' + esc(it.label) + '">' + esc(it.label) + '</span>' +
-          '<span class="recent-meta">' + esc(metaOf(it)) + '</span></a></li>';
+          '<span class="recent-meta" title="' + esc(meta) + '">' + esc(meta) + '</span></a></li>';
       }).join("");
     }
 
@@ -862,7 +889,7 @@
       .then(function (d) {
         var items = d.items || [];
         fill("recentLessons", items.map(function (l) {
-          return { id: l.id, label: l.name || l.title || l.id, meta: l.title || ("#" + l.id), recentRank: l.recentRank };
+          return { id: l.id, label: l.name || l.title || l.id, meta: (l.title ? l.title + " · " : "") + "#" + l.id, recentRank: l.recentRank };
         }), "/lesson/", function (l) { return l.meta; }, 6, "暂无课程");
         totals.lessons = items.length;
         pushStats();
