@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>论坛帖子 - 励洋辅助站</title>
+<link rel="icon" href="/favicon/favicon.ico">
+<link rel="stylesheet" href="/common.css">
+<link rel="stylesheet" href="/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="/md.css">
+<link rel="stylesheet" href="/admin/admin.css">
+<link rel="stylesheet" href="/open/user/forum/forum.css">
+<script src="/vendor/katex/katex.min.js"></script>
+<script src="/vendor/marked.min.js"></script>
+<script src="/md.js"></script>
+</head>
+<body>
+
+<div id="siteNav"></div>
+<script src="/nav.js"></script>
+
+<main class="admin-main">
+  <section class="admin-card">
+    <div class="forum-head">
+      <div>
+        <h1 id="postTitle">论坛帖子</h1>
+        <p class="login-sub" id="postSub">正在加载帖子…</p>
+      </div>
+      <div class="forum-actions">
+        <button class="admin-btn" id="favBtn" type="button" aria-pressed="false" title="收藏帖子" disabled>
+          <i id="favIcon" class="fa-regular fa-star" aria-hidden="true"></i> <span id="favText">收藏</span>
+        </button>
+      </div>
+    </div>
+
+    <div id="postState" class="forum-empty" role="status" aria-live="polite">正在加载帖子…</div>
+
+    <article id="postArticle" hidden>
+      <div class="md-body forum-post-body" id="postContent"></div>
+
+      <h2 class="forum-section-title" id="commentHeading">评论（0）</h2>
+      <div class="forum-comments" id="commentList"></div>
+
+      <div class="forum-compose forum-comment-form">
+        <h2>发表评论</h2>
+        <form id="commentForm" class="admin-form">
+          <div class="field">
+            <label for="commentAuthor">昵称（可选）</label>
+            <input id="commentAuthor" type="text" maxlength="40" placeholder="不填则显示为匿名用户">
+            <span class="field-hint">最多 40 个字符</span>
+          </div>
+
+          <div class="field">
+            <label for="commentContent">评论内容（Markdown）*</label>
+            <textarea id="commentContent" maxlength="20000" rows="6" placeholder="支持 Markdown：标题、列表、代码块、表格、$公式$ 等" required></textarea>
+            <span class="field-hint">必填，最多 20000 个字符；原始 HTML 标签不会解析</span>
+          </div>
+
+          <section class="preview-panel">
+            <div class="panel-head"><h2>评论预览</h2></div>
+            <div class="preview-content md-body" id="commentPreview"><p class="preview-empty">填写评论后在此预览。</p></div>
+          </section>
+
+          <div class="form-actions">
+            <button id="submitCommentBtn" class="admin-btn primary" type="submit">发表评论</button>
+            <p id="commentStatus" class="status-bar" role="alert" aria-live="polite"></p>
+          </div>
+        </form>
+      </div>
+    </article>
+
+    <a class="forum-back" href="/open/user/forum/">← 返回论坛列表</a>
+  </section>
+</main>
+
+<script>
+(function () {
+  var AUTHOR_KEY = "liyang-forum-author";
+  var L = window.LiYangLocal;
+  var postTitle = document.getElementById("postTitle");
+  var postSub = document.getElementById("postSub");
+  var postState = document.getElementById("postState");
+  var postArticle = document.getElementById("postArticle");
+  var postContent = document.getElementById("postContent");
+  var commentHeading = document.getElementById("commentHeading");
+  var commentList = document.getElementById("commentList");
+  var commentForm = document.getElementById("commentForm");
+  var commentAuthor = document.getElementById("commentAuthor");
+  var commentContent = document.getElementById("commentContent");
+  var commentPreview = document.getElementById("commentPreview");
+  var commentStatus = document.getElementById("commentStatus");
+  var submitCommentBtn = document.getElementById("submitCommentBtn");
+  var favBtn = document.getElementById("favBtn");
+  var favIcon = document.getElementById("favIcon");
+  var favText = document.getElementById("favText");
+
+  var CURRENT = null;
+
+  function esc(value) {
+    if (window.LiYangEscape) return window.LiYangEscape(value);
+    return String(value == null ? "" : value).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  function setStatus(text, type) {
+    commentStatus.textContent = text;
+    commentStatus.className = "status-bar" + (type ? " " + type : "");
+  }
+
+  function renderMarkdown(text) {
+    if (typeof renderMD === "function") return renderMD(text || "");
+    return "<p>" + esc(text || "").replace(/\n/g, "<br>") + "</p>";
+  }
+
+  function showState(message) {
+    postState.textContent = message;
+    postState.hidden = false;
+    postArticle.hidden = true;
+    favBtn.disabled = true;
+  }
+
+  try {
+    var savedAuthor = localStorage.getItem(AUTHOR_KEY);
+    if (savedAuthor) commentAuthor.value = savedAuthor;
+  } catch (e) {}
+
+  function refreshFav() {
+    if (!CURRENT || !L) {
+      favBtn.disabled = true;
+      return;
+    }
+    var on = L.isFavorite("post", CURRENT.id);
+    favBtn.disabled = false;
+    favBtn.setAttribute("aria-pressed", on ? "true" : "false");
+    favBtn.classList.toggle("active", on);
+    favBtn.title = on ? "取消收藏" : "收藏帖子";
+    favIcon.className = on ? "fa-solid fa-star" : "fa-regular fa-star";
+    favText.textContent = on ? "已收藏" : "收藏";
+  }
+
+  function renderComments(comments) {
+    commentHeading.textContent = "评论（" + comments.length + "）";
+    if (!comments.length) {
+      commentList.innerHTML = '<div class="forum-empty">还没有评论，来发表第一条评论吧。</div>';
+      return;
+    }
+    commentList.innerHTML = comments.map(function (c) {
+      var author = esc(c.author || "匿名用户");
+      var date = esc(c.createdAt || "");
+      return '<div class="forum-comment">'
+        + '<div class="forum-meta">'
+        + '<span class="forum-id">C' + esc(c.id) + '</span>'
+        + '<span>作者：' + author + '</span>'
+        + (date ? '<span>发布于 ' + date + '</span>' : '')
+        + '</div>'
+        + '<div class="md-body">' + renderMarkdown(c.content) + '</div>'
+        + '</div>';
+    }).join("");
+  }
+
+  function fetchPost(id) {
+    return fetch("/api/open/forum/" + encodeURIComponent(id), { credentials: "same-origin" })
+      .then(function (r) {
+        return r.json().catch(function () { return null; }).then(function (d) {
+          return { ok: r.ok, status: r.status, data: d };
+        });
+      });
+  }
+
+  function renderPost(data) {
+    var post = data.post;
+    var comments = Array.isArray(data.comments) ? data.comments : [];
+    CURRENT = { id: String(post.id), title: post.title };
+
+    postTitle.textContent = post.title;
+    document.title = post.title + " - 论坛 - 励洋辅助站";
+    postSub.textContent = "F" + post.id
+      + " · 作者：" + (post.author || "匿名用户")
+      + (post.createdAt ? " · 发布于 " + post.createdAt : "");
+    postContent.innerHTML = renderMarkdown(post.content);
+    renderComments(comments);
+
+    postState.hidden = true;
+    postArticle.hidden = false;
+    refreshFav();
+
+    if (L) L.addRecent("post", CURRENT.id, post.title);
+  }
+
+  function refreshComments(comments) {
+    if (!postArticle.hidden) renderComments(Array.isArray(comments) ? comments : []);
+  }
+
+  var rawId = "";
+  try { rawId = new URLSearchParams(window.location.search).get("id") || ""; } catch (e) {}
+  rawId = rawId.trim();
+  var validId = /^[0-9]{1,12}$/.test(rawId) && Number(rawId) > 0 ? rawId : "";
+
+  if (!validId) {
+    postTitle.textContent = "帖子不存在";
+    postSub.textContent = "请检查帖子链接是否正确。";
+    showState("帖子编号不合法，无法加载帖子。");
+  } else {
+    fetchPost(validId)
+      .then(function (res) {
+        if (res.ok && res.data && res.data.post) {
+          renderPost(res.data);
+        } else if (res.status === 404) {
+          postTitle.textContent = "帖子不存在";
+          postSub.textContent = "该帖子可能已被删除。";
+          showState("帖子不存在或已被删除。");
+        } else {
+          postTitle.textContent = "加载失败";
+          postSub.textContent = "请稍后重试。";
+          showState((res.data && res.data.error) || "帖子加载失败，请稍后刷新重试。");
+        }
+      })
+      .catch(function () {
+        postTitle.textContent = "加载失败";
+        postSub.textContent = "请检查网络连接后重试。";
+        showState("网络异常，帖子加载失败，请稍后刷新重试。");
+      });
+  }
+
+  favBtn.addEventListener("click", function () {
+    if (!CURRENT || !L) return;
+    L.toggleFavorite("post", CURRENT.id, CURRENT.title);
+    refreshFav();
+  });
+  if (L) {
+    document.addEventListener(L.eventName, refreshFav);
+    window.addEventListener("storage", refreshFav);
+  }
+
+  var previewTimer = null;
+  commentContent.addEventListener("input", function () {
+    if (previewTimer) clearTimeout(previewTimer);
+    previewTimer = setTimeout(function () {
+      var text = commentContent.value;
+      if (!text.trim()) {
+        commentPreview.innerHTML = '<p class="preview-empty">填写评论后在此预览。</p>';
+        return;
+      }
+      commentPreview.innerHTML = renderMarkdown(text);
+    }, 150);
+  });
+
+  commentForm.addEventListener("submit", function (e) {
+    e.preventDefault();
+    if (!CURRENT) {
+      setStatus("帖子尚未加载完成，请稍后再试", "error");
+      return;
+    }
+    var payload = {
+      content: commentContent.value.trim(),
+      author: commentAuthor.value.trim()
+    };
+    if (!payload.content) {
+      setStatus("请填写评论内容", "error");
+      commentContent.focus();
+      return;
+    }
+
+    setStatus("正在发表评论…", "");
+    submitCommentBtn.disabled = true;
+
+    fetch("/api/open/forum/" + encodeURIComponent(CURRENT.id), {
+      method: "POST",
+      credentials: "same-origin",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(payload)
+    })
+      .then(function (r) {
+        return r.json().catch(function () { return null; }).then(function (d) {
+          return { ok: r.ok, data: d };
+        });
+      })
+      .then(function (res) {
+        if (res.ok && res.data && res.data.ok) {
+          try {
+            if (payload.author) localStorage.setItem(AUTHOR_KEY, payload.author);
+            else localStorage.removeItem(AUTHOR_KEY);
+          } catch (e) {}
+          commentContent.value = "";
+          commentPreview.innerHTML = '<p class="preview-empty">填写评论后在此预览。</p>';
+          setStatus("评论发表成功", "success");
+          return fetchPost(CURRENT.id).then(function (fresh) {
+            if (fresh.ok && fresh.data && fresh.data.post) {
+              refreshComments(fresh.data.comments);
+            }
+          }).catch(function () {});
+        }
+        var msg = res.data && res.data.error ? res.data.error : "评论发表失败，请稍后重试";
+        setStatus(msg, "error");
+      })
+      .catch(function () {
+        setStatus("网络异常，请稍后重试", "error");
+      })
+      .finally(function () {
+        submitCommentBtn.disabled = false;
+      });
+  });
+})();
+</script>
+
+</body>
+</html>

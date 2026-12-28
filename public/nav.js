@@ -105,7 +105,14 @@
   var LOCAL_LESSON_TAG_PREFIX = "liyang-tags-lesson-";  // 课程本地标签（每课一个 key）
   var LOCAL_KINDS = {
     problem: { recent: "liyang-recent-problems", fav: "liyang-favorite-problems", prefix: "P", label: "问题" },
-    lesson: { recent: "liyang-recent-lessons", fav: "liyang-favorite-lessons", prefix: "L", label: "课程" }
+    lesson: { recent: "liyang-recent-lessons", fav: "liyang-favorite-lessons", prefix: "L", label: "课程" },
+    post: {
+      recent: "liyang-recent-posts",
+      fav: "liyang-favorite-posts",
+      prefix: "F",
+      label: "帖子",
+      href: function (id) { return "/open/user/forum/post?id=" + encodeURIComponent(id); }
+    }
   };
 
   function configOf(kind) { return LOCAL_KINDS[kind] || LOCAL_KINDS.problem; }
@@ -114,7 +121,7 @@
 
   // 兼容旧调用：addRecent(id, title) 等价于 addRecent("problem", id, title)
   function targetOf(kind, id, title) {
-    if (kind === "problem" || kind === "lesson") return { kind: kind, id: String(id), title: title };
+    if (kind === "problem" || kind === "lesson" || kind === "post") return { kind: kind, id: String(id), title: title };
     return { kind: "problem", id: String(kind), title: id };
   }
 

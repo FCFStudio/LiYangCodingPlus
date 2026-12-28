@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>论坛 - 励洋辅助站</title>
+<link rel="icon" href="/favicon/favicon.ico">
+<link rel="stylesheet" href="/common.css">
+<link rel="stylesheet" href="/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="/md.css">
+<link rel="stylesheet" href="/admin/admin.css">
+<link rel="stylesheet" href="/open/user/forum/forum.css">
+<script src="/vendor/katex/katex.min.js"></script>
+<script src="/vendor/marked.min.js"></script>
+<script src="/md.js"></script>
+</head>
+<body>
+
+<div id="siteNav"></div>
+<script src="/nav.js"></script>
+
+<main class="admin-main">
+  <section class="admin-card">
+    <div class="forum-head">
+      <div>
+        <h1>论坛</h1>
+        <p class="login-sub">发表 Markdown 帖子，分享题解、学习经验与想法。</p>
+      </div>
+      <div class="forum-actions">
+        <a class="admin-btn" href="/local/history/#post">帖子历史</a>
+        <a class="admin-btn" href="/local/history/#favorites">帖子收藏</a>
+        <button class="admin-btn primary" id="newPostBtn" type="button" aria-expanded="false" aria-controls="composeBox">发布帖子</button>
+      </div>
+    </div>
+
+    <section class="forum-compose" id="composeBox" hidden>
+      <h2>发布新帖</h2>
+      <form id="postForm" class="admin-form">
+        <div class="field">
+          <label for="postTitle">帖子标题 *</label>
+          <input id="postTitle" name="title" type="text" maxlength="120" placeholder="给帖子起个标题" required>
+          <span class="field-hint">必填，最多 120 个字符</span>
+        </div>
+
+        <div class="field">
+          <label for="postAuthor">昵称（可选）</label>
+          <input id="postAuthor" name="author" type="text" maxlength="40" placeholder="不填则显示为匿名用户">
+          <span class="field-hint">最多 40 个字符</span>
+        </div>
+
+        <div class="field">
+          <label for="postContent">正文（Markdown）*</label>
+          <textarea id="postContent" name="content" maxlength="50000" rows="12" placeholder="支持 Markdown：标题、列表、代码块、表格、$公式$ 等" required></textarea>
+          <span class="field-hint">必填，最多 50000 个字符；原始 HTML 标签不会解析</span>
+        </div>
+
+        <section class="preview-panel">
+          <div class="panel-head"><h2>实时预览</h2></div>
+          <div class="preview-content md-body" id="postPreview"><p class="preview-empty">填写正文后在此预览。</p></div>
+        </section>
+
+        <div class="form-actions">
+          <button id="submitPostBtn" class="admin-btn primary" type="submit">发布帖子</button>
+          <button id="cancelPostBtn" class="admin-btn" type="button">取消</button>
+          <p id="postStatus" class="status-bar" role="alert" aria-live="polite"></p>
+        </div>
+      </form>
+    </section>
+
+    <div class="forum-list" id="postList" aria-live="polite">
+      <div class="forum-empty">正在加载帖子…</div>
+    </div>
+
+    <a class="forum-back" href="/open/user/">← 返回使用者的OPEN</a>
+  </section>
+</main>
+
+<script>
+(function () {
+  var AUTHOR_KEY = "liyang-forum-author";
+  var listBox = document.getElementById("postList");
+  var composeBox = document.getElementById("composeBox");
+  var newPostBtn = document.getElementById("newPostBtn");
+  var cancelPostBtn = document.getElementById("cancelPostBtn");
+  var form = document.getElementById("postForm");
+  var titleInput = document.getElementById("postTitle");
+  var authorInput = document.getElementById("postAuthor");
+  var contentInput = document.getElementById("postContent");
+  var previewBox = document.getElementById("postPreview");
+  var submitBtn = document.getElementById("submitPostBtn");
+  var status = document.getElementById("postStatus");
+
+  function esc(value) {
+    if (window.LiYangEscape) return window.LiYangEscape(value);
+    return String(value == null ? "" : value).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  function setStatus(text, type) {
+    status.textContent = text;
+    status.className = "status-bar" + (type ? " " + type : "");
+  }
+
+  try {
+    var savedAuthor = localStorage.getItem(AUTHOR_KEY);
+    if (savedAuthor) authorInput.value = savedAuthor;
+  } catch (e) {}
+
+  function setComposeOpen(open) {
+    composeBox.hidden = !open;
+    newPostBtn.setAttribute("aria-expanded", open ? "true" : "false");
+    newPostBtn.textContent = open ? "收起发布" : "发布帖子";
+    if (open) titleInput.focus();
+  }
+
+  newPostBtn.addEventListener("click", function () {
+    setComposeOpen(composeBox.hidden);
+  });
+  cancelPostBtn.addEventListener("click", function () {
+    setComposeOpen(false);
+    setStatus("", "");
+  });
+
+  var previewTimer = null;
+  function updatePreview() {
+    if (previewTimer) clearTimeout(previewTimer);
+    previewTimer = setTimeout(function () {
+      var text = contentInput.value;
+      if (!text.trim()) {
+        previewBox.innerHTML = '<p class="preview-empty">填写正文后在此预览。</p>';
+        return;
+      }
+      if (typeof renderMD === "function") previewBox.innerHTML = renderMD(text);
+      else previewBox.textContent = text;
+    }, 150);
+  }
+  contentInput.addEventListener("input", updatePreview);
+
+  function renderList(items) {
+    if (!items.length) {
+      listBox.innerHTML = '<div class="forum-empty">还没有帖子，点击右上角“发布帖子”来发第一帖吧。</div>';
+      return;
+    }
+    listBox.innerHTML = items.map(function (it) {
+      var title = esc(it.title);
+      var author = esc(it.author || "匿名用户");
+      var date = esc(it.createdAt || "");
+      var excerpt = esc(it.excerpt || "").replace(/\s+/g, " ").trim();
+      var count = Number(it.commentCount) || 0;
+      var href = "/open/user/forum/post?id=" + encodeURIComponent(it.id);
+      return '<a class="forum-item" href="' + href + '">'
+        + '<h2>' + title + '</h2>'
+        + '<div class="forum-meta">'
+        + '<span class="forum-id">F' + esc(it.id) + '</span>'
+        + '<span>作者：' + author + '</span>'
+        + (date ? '<span>发布于 ' + date + '</span>' : '')
+        + '<span>评论 ' + count + '</span>'
+        + '</div>'
+        + (excerpt ? '<p class="forum-excerpt">' + excerpt + '</p>' : '')
+        + '</a>';
+    }).join("");
+  }
+
+  function loadPosts() {
+    listBox.innerHTML = '<div class="forum-empty">正在加载帖子…</div>';
+    fetch("/api/open/forum", { credentials: "same-origin" })
+      .then(function (r) {
+        return r.json().catch(function () { return null; }).then(function (d) {
+          return { ok: r.ok, data: d };
+        });
+      })
+      .then(function (res) {
+        if (res.ok && res.data && Array.isArray(res.data.items)) {
+          renderList(res.data.items);
+        } else {
+          listBox.innerHTML = '<div class="forum-empty">帖子加载失败，请稍后刷新重试。</div>';
+        }
+      })
+      .catch(function () {
+        listBox.innerHTML = '<div class="forum-empty">网络异常，帖子加载失败，请稍后刷新重试。</div>';
+      });
+  }
+
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var payload = {
+      title: titleInput.value.trim(),
+      content: contentInput.value.trim(),
+      author: authorInput.value.trim()
+    };
+    if (!payload.title) {
+      setStatus("请填写帖子标题", "error");
+      titleInput.focus();
+      return;
+    }
+    if (!payload.content) {
+      setStatus("请填写帖子正文", "error");
+      contentInput.focus();
+      return;
+    }
+
+    setStatus("正在发布…", "");
+    submitBtn.disabled = true;
+
+    fetch("/api/open/forum", {
+      method: "POST",
+      credentials: "same-origin",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(payload)
+    })
+      .then(function (r) {
+        return r.json().catch(function () { return null; }).then(function (d) {
+          return { ok: r.ok, data: d };
+        });
+      })
+      .then(function (res) {
+        if (res.ok && res.data && res.data.ok && res.data.id != null) {
+          try {
+            if (payload.author) localStorage.setItem(AUTHOR_KEY, payload.author);
+            else localStorage.removeItem(AUTHOR_KEY);
+          } catch (e) {}
+          setStatus("发布成功，正在跳转到帖子…", "success");
+          window.location.href = "/open/user/forum/post?id=" + encodeURIComponent(res.data.id);
+        } else {
+          var msg = res.data && res.data.error ? res.data.error : "发布失败，请稍后重试";
+          setStatus(msg, "error");
+        }
+      })
+      .catch(function () {
+        setStatus("网络异常，请稍后重试", "error");
+      })
+      .finally(function () {
+        submitBtn.disabled = false;
+      });
+  });
+
+  loadPosts();
+  if (window.location.hash === "#new") setComposeOpen(true);
+})();
+</script>
+
+</body>
+</html>
