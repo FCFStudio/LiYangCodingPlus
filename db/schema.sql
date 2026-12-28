@@ -139,6 +139,8 @@ CREATE TABLE IF NOT EXISTS forum_posts (
     content    TEXT NOT NULL,
     author     TEXT DEFAULT '',
     ip         TEXT DEFAULT '',
+    pinned     INTEGER NOT NULL DEFAULT 0,
+    pinned_at  TEXT DEFAULT '',
     created_at TEXT DEFAULT (datetime('now', 'localtime'))
 );
 
@@ -152,6 +154,7 @@ CREATE TABLE IF NOT EXISTS forum_comments (
 );
 
 CREATE INDEX IF NOT EXISTS idx_forum_comments_post ON forum_comments (post_id);
+CREATE INDEX IF NOT EXISTS idx_forum_posts_pinned ON forum_posts (pinned, pinned_at);
 
 -- 首页“最近新增的问题和课程”隐藏标记：新建题目/课程时由触发器自动打标（只保留每类最新 6 条）
 CREATE TABLE IF NOT EXISTS recent_flags (

@@ -334,7 +334,21 @@
     text-align: left;
     cursor: pointer;
   }
-  .style-option i { width: 16px; text-align: center; color: var(--primary-dark); }
+  .style-option[data-style-value="classic"] { --style-dot: #ea580c; }
+  .style-option[data-style-value="ai"] { --style-dot: #f97316; }
+  .style-option[data-style-value="brutalism"] { --style-dot: #c5c2b9; }
+  .style-option[data-style-value="swiss"] { --style-dot: #f97316; }
+  .style-option[data-style-value="accessible"] { --style-dot: #111111; }
+  .style-option[data-style-value="flat-design"] { --style-dot: #ffedd5; }
+  .style-dot {
+    flex: 0 0 auto;
+    width: 12px;
+    height: 12px;
+    margin: 0 2px;
+    border-radius: 50%;
+    background: var(--style-dot, var(--primary));
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--text) 30%, transparent);
+  }
   .style-option:hover { background: var(--surface-soft); }
   .style-option.active { background: var(--primary-light); color: var(--primary-dark); font-weight: bold; }
   .style-option:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
@@ -1519,7 +1533,8 @@
     background: var(--surface-soft) !important;
     color: var(--text) !important;
   }
-  :root[data-style="accessible"] a:not(.ux *):not(.fortune-calendar) { text-decoration: underline; text-underline-offset: 2px; }
+  :root[data-style="accessible"] a:not(.ux *):not(.fortune-calendar):not(.navbar .logo) { text-decoration: underline; text-underline-offset: 2px; }
+  :root[data-style="accessible"] .navbar .logo { text-decoration: none; }
 
   /* ---------- 扁平设计：零阴影 + 纯色平涂 + 简洁元素 + 无立体感 ---------- */
   :root[data-style="flat-design"] {

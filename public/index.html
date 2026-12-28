@@ -35,7 +35,7 @@
     font-weight: 700;
   }
 
-  /* 三级卡片（公告、最近贡献者）：中性标题色 + 更轻的分隔线，降低视觉权重 */
+  /* 三级卡片（公告、最近活跃与置顶的帖子）：中性标题色 + 更轻的分隔线，降低视觉权重 */
   .main.home .home-left > .notice-card .notice-header,
   .main.home .contrib-card .notice-header {
     color: var(--text);
@@ -69,7 +69,7 @@
     color: var(--text-light);
   }
 
-  /* 首页布局：左侧主区（上排：左栏 标题 → 站点数据 → 公告 ｜ 中栏 最近新增；下排：跨左/中栏的快捷跳转卡片）｜右栏（日历 → 访问量 → 最近贡献者） */
+  /* 首页布局：左侧主区（上排：左栏 标题 → 站点数据 → 公告 ｜ 中栏 最近新增；下排：跨左/中栏的快捷跳转卡片）｜右栏（日历 → 访问量 → 最近活跃与置顶的帖子） */
   .main.home {
     --home-left: clamp(240px, 26vw, 340px);
     --home-right: clamp(280px, 30vw, 420px);
@@ -108,7 +108,7 @@
   .home-main > .links-card { min-width: 0; }
   .home-right > .fortune-widget,
   .home-right > .traffic-widget { width: 100%; }
-  /* 最近贡献者卡片填满右栏剩余高度，右栏底部与左侧快捷卡片底部齐平；访问量紧跟日历下方 */
+  /* 最近活跃与置顶的帖子卡片填满右栏剩余高度，右栏底部与左侧快捷卡片底部齐平；访问量紧跟日历下方 */
   .home-right > .contrib-card { flex: 1 1 auto; display: flex; flex-direction: column; }
   /* 左栏多余高度平分给站点数据卡片与公告板：公告板底部贴到快捷跳转卡片上方，不再留下空缺 */
   .home-left > .u426,
@@ -308,16 +308,16 @@
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 8px;
-    padding: 12px 14px 16px;
+    padding: 14px 16px 18px;
   }
 
   .links-card .quick-links a {
     display: flex;
     align-items: center;
     justify-content: center;
-    height: 48px;
-    min-height: 48px;
-    max-height: 48px;
+    height: 58px;
+    min-height: 58px;
+    max-height: 58px;
     flex: none;
     min-width: 0;
     padding: 0 8px;
@@ -425,7 +425,7 @@
     color: var(--text-light);
   }
 
-  /* 最近贡献者：列表行样式（带虚线分隔，与公告列表同一语言），剩余高度由两行平分居中 */
+  /* 最近活跃与置顶的帖子：卡片填满右栏剩余高度 */
   .contrib-card { overflow: hidden; }
 
   .contrib-list {
@@ -458,6 +458,66 @@
     white-space: nowrap;
   }
 
+  /* 最近活跃与置顶的帖子列表 */
+  .home-right > .contrib-card { min-height: 270px; }
+  .active-posts { justify-content: center; padding-top: 12px; padding-bottom: 12px; }
+  .active-posts li { padding: 0; }
+  .active-posts a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    width: 100%;
+    min-width: 0;
+    padding: 17px 2px;
+    color: var(--text);
+    font-size: 14px;
+    text-decoration: none;
+    transition: color 0.15s;
+  }
+  .active-posts a:hover { color: var(--primary-dark); }
+  .active-posts .active-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+  .active-posts .active-title .contrib-name { min-width: 0; }
+  .active-posts .active-pin {
+    flex-shrink: 0;
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: var(--primary);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.6;
+  }
+  .active-posts .active-meta {
+    flex-shrink: 0;
+    font-size: 12px;
+    font-weight: 600;
+    color: color-mix(in srgb, var(--text-light) 65%, var(--text));
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  .active-posts .active-empty {
+    justify-content: flex-start;
+    padding: 18px 2px;
+    border-bottom: none;
+    color: var(--text-light);
+    font-size: 13.5px;
+  }
+  .active-more {
+    margin-left: auto;
+    color: var(--primary-dark);
+    font-size: 12.5px;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .active-more:hover { text-decoration: underline; }
+
   /* 非 AI 风格：卡片内边距与间距更紧凑（AI 风保留宽松留白） */
   :root:not([data-style="ai"]) .main.home { column-gap: 14px; row-gap: 14px; }
   :root:not([data-style="ai"]) .home-main,
@@ -472,10 +532,13 @@
   :root:not([data-style="ai"]) .recent-body { padding: 8px 12px 10px; gap: 8px; }
   :root:not([data-style="ai"]) .recent-sub { margin: 0 0 2px; font-size: 13px; }
   :root:not([data-style="ai"]) .recent-list a { padding: 5px 8px; }
-  :root:not([data-style="ai"]) .links-card .quick-links { padding: 10px 12px 12px; gap: 6px; }
-  :root:not([data-style="ai"]) .links-card .quick-links a { height: 42px; min-height: 42px; max-height: 42px; font-size: 14px; }
+  :root:not([data-style="ai"]) .links-card .quick-links { padding: 12px 14px 14px; gap: 6px; }
+  :root:not([data-style="ai"]) .links-card .quick-links a { height: 52px; min-height: 52px; max-height: 52px; font-size: 14px; }
   :root:not([data-style="ai"]) .contrib-list { padding: 8px 12px 10px; }
   :root:not([data-style="ai"]) .contrib-list li { padding: 12px 0; font-size: 13.5px; }
+  :root:not([data-style="ai"]) .active-posts { padding-top: 8px; padding-bottom: 8px; }
+  :root:not([data-style="ai"]) .active-posts li { padding: 0; }
+  :root:not([data-style="ai"]) .active-posts a { padding: 15px 2px; font-size: 13.5px; }
 
   /* 站点数据标签：字号与字重略增，提高可读性 */
   .home-left .u426-c small { font-size: 12px; font-weight: 600; color: var(--text-light); }
@@ -499,12 +562,203 @@
   }
 
   @media (max-width: 640px) {
-    :root:not([data-style="ai"]) .main.home .links-card .quick-links { padding: 8px 6px 10px; gap: 6px; }
-    :root:not([data-style="ai"]) .main.home .links-card .quick-links a { font-size: 13px; padding: 0 3px; }
+    :root:not([data-style="ai"]) .main.home .links-card .quick-links { padding: 10px 8px 12px; gap: 6px; }
+    :root:not([data-style="ai"]) .main.home .links-card .quick-links a { font-size: 13px; padding: 0 3px; height: 48px; min-height: 48px; max-height: 48px; }
+  }
+
+  /* ===== 首页首次打开加载动画（Hypotrochoid Loop） ===== */
+  .home-loader {
+    position: fixed;
+    inset: 0;
+    z-index: 320;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: color-mix(in srgb, var(--bg-page) 86%, transparent);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    transition: opacity 0.45s ease, visibility 0.45s ease;
+  }
+  .home-loader.is-leaving { opacity: 0; visibility: hidden; pointer-events: none; }
+  .home-loader-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    width: min(320px, calc(100vw - 40px));
+    padding: 24px 22px 22px;
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    background: var(--surface);
+    color: var(--text);
+    text-align: center;
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--border) 70%, transparent), 0 24px 60px -28px rgba(0, 0, 0, 0.35);
+    animation: home-loader-in 0.4s cubic-bezier(.2, .8, .2, 1) both;
+  }
+  @keyframes home-loader-in {
+    from { opacity: 0; transform: translateY(10px) scale(0.96); }
+  }
+  .home-loader-frame {
+    width: min(58vw, 210px);
+    aspect-ratio: 1;
+    display: grid;
+    place-items: center;
+  }
+  .home-loader-frame svg {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    color: var(--primary);
+  }
+  .home-loader-text {
+    margin: 0;
+    color: var(--primary-dark);
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+  }
+  :root[data-style="classic"] .home-loader-card { border-radius: 6px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12); }
+  :root[data-style="ai"] .home-loader-card { border-radius: 22px; }
+  :root[data-style="brutalism"] .home-loader-card { border: 3px solid var(--border-strong); border-radius: 0; box-shadow: 6px 6px 0 var(--brutal-hard); }
+  :root[data-style="swiss"] .home-loader-card { border: 2px solid var(--border-strong); border-radius: 0; box-shadow: none; }
+  :root[data-style="accessible"] .home-loader-card { border: 2px solid var(--border-strong); border-radius: 0; box-shadow: none; }
+  :root[data-style="accessible"] .home-loader-text { color: var(--text); }
+  :root[data-style="flat-design"] .home-loader-card { border: 1px solid var(--border); border-radius: 0; box-shadow: none; }
+  @media (prefers-reduced-motion: reduce) {
+    .home-loader-card { animation: none; }
   }
 </style>
 </head>
 <body class="home-page">
+
+<!-- 首页首次打开加载动画：居中卡片 + Hypotrochoid Loop 曲线动画 -->
+<div class="home-loader" id="homeLoader" role="status" aria-live="polite">
+  <div class="home-loader-card">
+    <div class="home-loader-frame">
+      <svg viewBox="0 0 100 100" fill="none" aria-hidden="true">
+        <g id="loaderGroup">
+          <path id="loaderPath" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" opacity="0.1"></path>
+        </g>
+      </svg>
+    </div>
+    <p class="home-loader-text">正在将卡片摞起来</p>
+  </div>
+</div>
+<script>
+(function () {
+  var el = document.getElementById("homeLoader");
+  if (!el) return;
+  var KEY = "liyang-home-loader-v1";
+  var reduce = false;
+  try { reduce = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); } catch (e) {}
+  var seen = false;
+  try { seen = localStorage.getItem(KEY) === "1"; } catch (e) {}
+  if (seen || reduce) {
+    if (el.parentNode) el.parentNode.removeChild(el);
+    return;
+  }
+
+  var group = document.getElementById("loaderGroup");
+  var path = document.getElementById("loaderPath");
+  var SVG_NS = "http://www.w3.org/2000/svg";
+  var cfg = {
+    particleCount: 45,
+    trailSpan: 0.21,
+    durationMs: 7600,
+    pulseDurationMs: 6200,
+    strokeWidth: 3.6,
+    spiroR: 8.2,
+    spiror: 2.7,
+    spirorBoost: 0.45,
+    spirod: 4.8,
+    spirodBoost: 1.2,
+    spiroScale: 3.05
+  };
+  if (path) path.setAttribute("stroke-width", String(cfg.strokeWidth));
+
+  var particles = [];
+  for (var i = 0; i < cfg.particleCount; i++) {
+    var circle = document.createElementNS(SVG_NS, "circle");
+    circle.setAttribute("fill", "currentColor");
+    group.appendChild(circle);
+    particles.push(circle);
+  }
+
+  function normalizeProgress(progress) { return ((progress % 1) + 1) % 1; }
+  function getDetailScale(time) {
+    var pulseProgress = (time % cfg.pulseDurationMs) / cfg.pulseDurationMs;
+    var pulseAngle = pulseProgress * Math.PI * 2;
+    return 0.52 + ((Math.sin(pulseAngle + 0.55) + 1) / 2) * 0.48;
+  }
+  function point(progress, detailScale) {
+    var t = progress * Math.PI * 2;
+    var r = cfg.spiror + detailScale * cfg.spirorBoost;
+    var d = cfg.spirod + detailScale * cfg.spirodBoost;
+    var x = (cfg.spiroR - r) * Math.cos(t) + d * Math.cos(((cfg.spiroR - r) / r) * t);
+    var y = (cfg.spiroR - r) * Math.sin(t) - d * Math.sin(((cfg.spiroR - r) / r) * t);
+    return { x: 50 + x * cfg.spiroScale, y: 50 + y * cfg.spiroScale };
+  }
+  function buildPath(detailScale) {
+    var steps = 360;
+    var parts = [];
+    for (var k = 0; k <= steps; k++) {
+      var p = point(k / steps, detailScale);
+      parts.push((k === 0 ? "M " : "L ") + p.x.toFixed(2) + " " + p.y.toFixed(2));
+    }
+    return parts.join(" ");
+  }
+  function getParticle(index, progress, detailScale) {
+    var tailOffset = index / (cfg.particleCount - 1);
+    var p = point(normalizeProgress(progress - tailOffset * cfg.trailSpan), detailScale);
+    var fade = Math.pow(1 - tailOffset, 0.56);
+    return { x: p.x, y: p.y, radius: 0.9 + fade * 2.7, opacity: 0.04 + fade * 0.96 };
+  }
+
+  var rafId = 0;
+  var finished = false;
+  var startedAt = (window.performance && performance.now) ? performance.now() : Date.now();
+  var prevOverflow = document.documentElement.style.overflow;
+  document.documentElement.style.overflow = "hidden";
+
+  function render(now) {
+    var time = now - startedAt;
+    var progress = (time % cfg.durationMs) / cfg.durationMs;
+    var detailScale = getDetailScale(time);
+    if (path) path.setAttribute("d", buildPath(detailScale));
+    for (var j = 0; j < particles.length; j++) {
+      var particle = getParticle(j, progress, detailScale);
+      particles[j].setAttribute("cx", particle.x.toFixed(2));
+      particles[j].setAttribute("cy", particle.y.toFixed(2));
+      particles[j].setAttribute("r", particle.radius.toFixed(2));
+      particles[j].setAttribute("opacity", particle.opacity.toFixed(3));
+    }
+    if (!finished) rafId = requestAnimationFrame(render);
+  }
+
+  var dismissTimer = setTimeout(finish, 3800);
+
+  function onKeydown(e) {
+    if (e.key === "Escape" || e.key === "Enter" || e.key === " ") finish();
+  }
+
+  function finish() {
+    if (finished) return;
+    finished = true;
+    clearTimeout(dismissTimer);
+    try { localStorage.setItem(KEY, "1"); } catch (e) {}
+    if (rafId) cancelAnimationFrame(rafId);
+    document.removeEventListener("keydown", onKeydown);
+    document.documentElement.style.overflow = prevOverflow;
+    el.classList.add("is-leaving");
+    setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 500);
+  }
+
+  el.addEventListener("click", finish);
+  document.addEventListener("keydown", onKeydown);
+  rafId = requestAnimationFrame(render);
+})();
+</script>
 
 <!-- 导航栏（公共组件：nav.js，样式在 common.css） -->
 <div id="siteNav"></div>
@@ -513,7 +767,7 @@
 <script src="/ux/410-preferences.js"></script>
 <script src="/ux/409-consent.js"></script>
 
-<!-- 主体：左侧主区（上排：左栏 标题 → 站点数据 → 公告 ｜ 中栏 最近新增；下排：跨左/中栏的快捷跳转卡片）｜右栏（日历 → 访问量 → 最近贡献者） -->
+<!-- 主体：左侧主区（上排：左栏 标题 → 站点数据 → 公告 ｜ 中栏 最近新增；下排：跨左/中栏的快捷跳转卡片）｜右栏（日历 → 访问量 → 最近活跃与置顶的帖子） -->
 <main class="main home">
   <div class="home-main">
     <div class="home-top">
@@ -578,7 +832,7 @@
 
   </div>
 
-  <!-- 右栏：日历 → 访问量 → 最近贡献者 -->
+  <!-- 右栏：日历 → 访问量 → 最近活跃与置顶的帖子 -->
   <div class="home-col home-right">
     <div class="fortune-widget">
       <button class="fortune-calendar" id="fortuneCalendar" type="button" aria-expanded="false" aria-controls="fortunePanel">
@@ -599,12 +853,11 @@
     <!-- 访问量：紧跟日历下面 -->
     <div class="traffic-widget" id="trafficChart"></div>
 
-    <!-- 最近贡献者：右栏下部 -->
-    <section class="notice-card contrib-card" aria-label="最近贡献者">
-      <div class="notice-header">最近贡献者</div>
-      <ul class="contrib-list">
-        <li><span class="contrib-name">FCF工作室</span></li>
-        <li><span class="contrib-name">洛谷_jiabingheng1010</span></li>
+    <!-- 最近活跃与置顶的帖子：右栏下部 -->
+    <section class="notice-card contrib-card active-card" aria-label="最近活跃与置顶的帖子">
+      <div class="notice-header">最近活跃与置顶的帖子<a class="active-more" href="/open/user/forum/">进入论坛</a></div>
+      <ul class="contrib-list active-posts" id="homeActivePosts">
+        <li class="active-empty">加载中…</li>
       </ul>
     </section>
   </div>
@@ -898,6 +1151,49 @@
         fill("recentLessons", [], "/lesson/", function () { return ""; }, 6, "课程加载失败");
         totals.lessons = 0;
         pushStats();
+      });
+  })();
+
+  // 最近活跃与置顶的帖子：置顶帖子 + 最近一周内发布或有评论的帖子
+  (function () {
+    var box = document.getElementById("homeActivePosts");
+    if (!box) return;
+    var esc = window.LiYangEscape || function (s) { return String(s == null ? "" : s); };
+
+    function shortDate(value) {
+      var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(value || ""));
+      return m ? m[2] + "-" + m[3] : "";
+    }
+
+    fetch("/api/open/forum?home=1")
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        var items = (d && d.items) || [];
+        if (!items.length) {
+          box.innerHTML = '<li class="active-empty">暂无活跃或置顶的帖子</li>';
+          return;
+        }
+        box.innerHTML = items.map(function (it) {
+          var title = esc(it.title);
+          var href = "/open/user/forum/post?id=" + encodeURIComponent(it.id);
+          var pinned = !!it.pinned;
+          var count = Number(it.commentCount) || 0;
+          var meta;
+          if (pinned) {
+            meta = count > 0 ? ("评论 " + count) : (shortDate(it.createdAt) || "置顶");
+          } else {
+            meta = "活跃 " + shortDate(it.lastActivityAt || it.createdAt);
+            if (count > 0) meta += " · 评论 " + count;
+          }
+          return '<li><a href="' + href + '" title="' + title + '">'
+            + '<span class="active-title">' + (pinned ? '<span class="active-pin">置顶</span>' : '')
+            + '<span class="contrib-name">' + title + '</span></span>'
+            + '<span class="active-meta">' + esc(meta) + '</span>'
+            + '</a></li>';
+        }).join("");
+      })
+      .catch(function () {
+        box.innerHTML = '<li class="active-empty">帖子加载失败，请稍后刷新重试</li>';
       });
   })();
 </script>

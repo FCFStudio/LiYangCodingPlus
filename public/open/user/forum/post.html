@@ -27,11 +27,16 @@
         <p class="login-sub" id="postSub">正在加载帖子…</p>
       </div>
       <div class="forum-actions">
+        <button class="admin-btn" id="pinBtn" type="button" hidden>
+          <i class="fa-solid fa-thumbtack" aria-hidden="true"></i> <span id="pinText">置顶到首页</span>
+        </button>
         <button class="admin-btn" id="favBtn" type="button" aria-pressed="false" title="收藏帖子" disabled>
           <i id="favIcon" class="fa-regular fa-star" aria-hidden="true"></i> <span id="favText">收藏</span>
         </button>
       </div>
     </div>
+
+    <p id="pinMessage" class="status-bar" role="status" aria-live="polite"></p>
 
     <div id="postState" class="forum-empty" role="status" aria-live="polite">正在加载帖子…</div>
 
@@ -46,8 +51,8 @@
         <form id="commentForm" class="admin-form">
           <div class="field">
             <label for="commentAuthor">昵称（可选）</label>
-            <input id="commentAuthor" type="text" maxlength="40" placeholder="不填则显示为匿名用户">
-            <span class="field-hint">最多 40 个字符</span>
+            <input id="commentAuthor" type="text" maxlength="40" placeholder="不填则只显示 IP 地址">
+            <span class="field-hint">最多 40 个字符；显示格式为 IP地址-昵称</span>
           </div>
 
           <div class="field">
@@ -93,8 +98,34 @@
   var favBtn = document.getElementById("favBtn");
   var favIcon = document.getElementById("favIcon");
   var favText = document.getElementById("favText");
+  var pinBtn = document.getElementById("pinBtn");
+  var pinText = document.getElementById("pinText");
+  var pinMessage = document.getElementById("pinMessage");
 
   var CURRENT = null;
+  var canPin = false;
+  var pinBusy = false;
+  var pinMsgTimer = null;
+
+  function setPinMessage(text, type) {
+    pinMessage.textContent = text;
+    pinMessage.className = "status-bar" + (type ? " " + type : "");
+    clearTimeout(pinMsgTimer);
+    if (text) pinMsgTimer = setTimeout(function () { setPinMessage("", ""); }, 3500);
+  }
+
+  function updatePinBtn() {
+    if (!canPin || !CURRENT) {
+      pinBtn.hidden = true;
+      return;
+    }
+    pinBtn.hidden = false;
+    pinBtn.disabled = pinBusy;
+    var on = !!CURRENT.pinned;
+    pinBtn.classList.toggle("active", on);
+    pinBtn.title = on ? "取消首页置顶" : "置顶到首页";
+    pinText.textContent = on ? "取消置顶" : "置顶到首页";
+  }
 
   function esc(value) {
     if (window.LiYangEscape) return window.LiYangEscape(value);
@@ -171,7 +202,7 @@
   function renderPost(data) {
     var post = data.post;
     var comments = Array.isArray(data.comments) ? data.comments : [];
-    CURRENT = { id: String(post.id), title: post.title };
+    CURRENT = { id: String(post.id), title: post.title, pinned: !!post.pinned };
 
     postTitle.textContent = post.title;
     document.title = post.title + " - 论坛 - 励洋辅助站";
@@ -184,6 +215,7 @@
     postState.hidden = true;
     postArticle.hidden = false;
     refreshFav();
+    updatePinBtn();
 
     if (L) L.addRecent("post", CURRENT.id, post.title);
   }
@@ -227,6 +259,49 @@
     if (!CURRENT || !L) return;
     L.toggleFavorite("post", CURRENT.id, CURRENT.title);
     refreshFav();
+  });
+
+  fetch("/api/open/forum/pin", { credentials: "same-origin" })
+    .then(function (r) { return r.json().catch(function () { return null; }); })
+    .then(function (d) {
+      if (d && d.canPin) {
+        canPin = true;
+        updatePinBtn();
+      }
+    })
+    .catch(function () {});
+
+  pinBtn.addEventListener("click", function () {
+    if (!CURRENT || !canPin || pinBusy) return;
+    pinBusy = true;
+    updatePinBtn();
+    fetch("/api/open/forum/pin", {
+      method: "POST",
+      credentials: "same-origin",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ id: CURRENT.id, pinned: !CURRENT.pinned })
+    })
+      .then(function (r) {
+        return r.json().catch(function () { return null; }).then(function (d) {
+          return { ok: r.ok, data: d };
+        });
+      })
+      .then(function (res) {
+        pinBusy = false;
+        if (res.ok && res.data && res.data.ok) {
+          CURRENT.pinned = !!res.data.pinned;
+          updatePinBtn();
+          setPinMessage(res.data.pinned ? "已置顶到首页" : "已取消首页置顶", "success");
+        } else {
+          updatePinBtn();
+          setPinMessage((res.data && res.data.error) || "置顶操作失败，请稍后重试", "error");
+        }
+      })
+      .catch(function () {
+        pinBusy = false;
+        updatePinBtn();
+        setPinMessage("网络异常，请稍后重试", "error");
+      });
   });
   if (L) {
     document.addEventListener(L.eventName, refreshFav);

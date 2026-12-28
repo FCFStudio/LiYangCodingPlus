@@ -27,8 +27,6 @@
         <p class="login-sub">发表 Markdown 帖子，分享题解、学习经验与想法。</p>
       </div>
       <div class="forum-actions">
-        <a class="admin-btn" href="/local/history/#post">帖子历史</a>
-        <a class="admin-btn" href="/local/history/#favorites">帖子收藏</a>
         <button class="admin-btn primary" id="newPostBtn" type="button" aria-expanded="false" aria-controls="composeBox">发布帖子</button>
       </div>
     </div>
@@ -44,8 +42,8 @@
 
         <div class="field">
           <label for="postAuthor">昵称（可选）</label>
-          <input id="postAuthor" name="author" type="text" maxlength="40" placeholder="不填则显示为匿名用户">
-          <span class="field-hint">最多 40 个字符</span>
+          <input id="postAuthor" name="author" type="text" maxlength="40" placeholder="不填则只显示 IP 地址">
+          <span class="field-hint">最多 40 个字符；显示格式为 IP地址-昵称</span>
         </div>
 
         <div class="field">
@@ -66,6 +64,8 @@
         </div>
       </form>
     </section>
+
+    <p id="listStatus" class="status-bar" role="status" aria-live="polite"></p>
 
     <div class="forum-list" id="postList" aria-live="polite">
       <div class="forum-empty">正在加载帖子…</div>
@@ -89,6 +89,18 @@
   var previewBox = document.getElementById("postPreview");
   var submitBtn = document.getElementById("submitPostBtn");
   var status = document.getElementById("postStatus");
+  var listStatus = document.getElementById("listStatus");
+  var currentItems = [];
+  var canPin = false;
+  var pinBusy = false;
+  var listStatusTimer = null;
+
+  function setListStatus(text, type) {
+    listStatus.textContent = text;
+    listStatus.className = "status-bar" + (type ? " " + type : "");
+    clearTimeout(listStatusTimer);
+    if (text) listStatusTimer = setTimeout(function () { setListStatus("", ""); }, 3500);
+  }
 
   function esc(value) {
     if (window.LiYangEscape) return window.LiYangEscape(value);
@@ -138,6 +150,7 @@
   contentInput.addEventListener("input", updatePreview);
 
   function renderList(items) {
+    currentItems = items;
     if (!items.length) {
       listBox.innerHTML = '<div class="forum-empty">还没有帖子，点击右上角“发布帖子”来发第一帖吧。</div>';
       return;
@@ -148,9 +161,11 @@
       var date = esc(it.createdAt || "");
       var excerpt = esc(it.excerpt || "").replace(/\s+/g, " ").trim();
       var count = Number(it.commentCount) || 0;
+      var pinned = !!it.pinned;
       var href = "/open/user/forum/post?id=" + encodeURIComponent(it.id);
-      return '<a class="forum-item" href="' + href + '">'
-        + '<h2>' + title + '</h2>'
+      return '<div class="forum-item">'
+        + '<a class="forum-item-link" href="' + href + '">'
+        + '<h2>' + (pinned ? '<span class="forum-pin-tag">置顶</span>' : '') + title + '</h2>'
         + '<div class="forum-meta">'
         + '<span class="forum-id">F' + esc(it.id) + '</span>'
         + '<span>作者：' + author + '</span>'
@@ -158,9 +173,71 @@
         + '<span>评论 ' + count + '</span>'
         + '</div>'
         + (excerpt ? '<p class="forum-excerpt">' + excerpt + '</p>' : '')
-        + '</a>';
+        + '</a>'
+        + '<div class="forum-item-actions"' + (canPin ? '' : ' hidden') + '>'
+        + '<button type="button" class="admin-btn forum-pin-btn" data-pin-id="' + esc(it.id) + '" data-pinned="' + (pinned ? '1' : '0') + '"' + (pinBusy ? ' disabled' : '') + '>'
+        + (pinned ? '取消置顶' : '置顶到首页')
+        + '</button>'
+        + '</div>'
+        + '</div>';
     }).join("");
   }
+
+  function loadPinPermission() {
+    fetch("/api/open/forum/pin", { credentials: "same-origin" })
+      .then(function (r) { return r.json().catch(function () { return null; }); })
+      .then(function (d) {
+        if (d && d.canPin) {
+          canPin = true;
+          if (currentItems.length) renderList(currentItems);
+        }
+      })
+      .catch(function () {});
+  }
+
+  listBox.addEventListener("click", function (e) {
+    var btn = e.target.closest(".forum-pin-btn");
+    if (!btn || !canPin) return;
+    e.preventDefault();
+    if (pinBusy) return;
+    var id = btn.getAttribute("data-pin-id");
+    var nextPinned = btn.getAttribute("data-pinned") !== "1";
+    pinBusy = true;
+    btn.disabled = true;
+    fetch("/api/open/forum/pin", {
+      method: "POST",
+      credentials: "same-origin",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ id: id, pinned: nextPinned })
+    })
+      .then(function (r) {
+        return r.json().catch(function () { return null; }).then(function (d) {
+          return { ok: r.ok, data: d };
+        });
+      })
+      .then(function (res) {
+        pinBusy = false;
+        if (res.ok && res.data && res.data.ok) {
+          currentItems.forEach(function (it) {
+            if (String(it.id) === String(id)) it.pinned = !!res.data.pinned;
+          });
+          currentItems.sort(function (a, b) {
+            if (!!a.pinned !== !!b.pinned) return a.pinned ? -1 : 1;
+            return (parseInt(b.id, 10) || 0) - (parseInt(a.id, 10) || 0);
+          });
+          renderList(currentItems);
+          setListStatus(res.data.pinned ? "已置顶到首页" : "已取消置顶", "success");
+        } else {
+          renderList(currentItems);
+          setListStatus((res.data && res.data.error) || "置顶操作失败，请稍后重试", "error");
+        }
+      })
+      .catch(function () {
+        pinBusy = false;
+        renderList(currentItems);
+        setListStatus("网络异常，请稍后重试", "error");
+      });
+  });
 
   function loadPosts() {
     listBox.innerHTML = '<div class="forum-empty">正在加载帖子…</div>';
@@ -236,6 +313,7 @@
   });
 
   loadPosts();
+  loadPinPermission();
   if (window.location.hash === "#new") setComposeOpen(true);
 })();
 </script>

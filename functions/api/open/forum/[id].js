@@ -1,34 +1,20 @@
 // GET  /api/open/forum/:id —— 帖子详情 + 评论列表
 // POST /api/open/forum/:id —— 发表 Markdown 评论 { content, author? }
 import { json, badRequest, notFound, serverError } from "../../_lib.js";
-
-function clientIP(request) {
-  const cf = request.headers.get("CF-Connecting-IP");
-  if (cf) return cf.split(",")[0].trim();
-  const xff = request.headers.get("X-Forwarded-For");
-  if (xff) return xff.split(",")[0].trim();
-  return "";
-}
-
-function parseId(value) {
-  const raw = String(value == null ? "" : value).trim();
-  if (!/^[0-9]{1,12}$/.test(raw)) return 0;
-  const id = Number(raw);
-  return Number.isSafeInteger(id) && id > 0 ? id : 0;
-}
+import { clientIP, displayAuthor, parsePostId } from "./_utils.js";
 
 export async function onRequestGet({ env, params }) {
   try {
-    const id = parseId(params.id);
+    const id = parsePostId(params.id);
     if (!id) return badRequest("帖子编号不合法");
 
     const post = await env.DB.prepare(
-      "SELECT id, title, content, author, created_at FROM forum_posts WHERE id = ?"
+      "SELECT id, title, content, author, ip, created_at, pinned FROM forum_posts WHERE id = ?"
     ).bind(id).first();
     if (!post) return notFound("帖子不存在");
 
     const comments = await env.DB.prepare(
-      "SELECT id, author, content, created_at FROM forum_comments WHERE post_id = ? ORDER BY id ASC"
+      "SELECT id, author, ip, content, created_at FROM forum_comments WHERE post_id = ? ORDER BY id ASC"
     ).bind(id).all();
 
     return json({
@@ -36,12 +22,13 @@ export async function onRequestGet({ env, params }) {
         id: post.id,
         title: post.title,
         content: post.content,
-        author: post.author || "",
+        author: displayAuthor(post.ip, post.author),
         createdAt: post.created_at,
+        pinned: !!post.pinned,
       },
       comments: comments.results.map((row) => ({
         id: row.id,
-        author: row.author || "",
+        author: displayAuthor(row.ip, row.author),
         content: row.content,
         createdAt: row.created_at,
       })),
@@ -53,7 +40,7 @@ export async function onRequestGet({ env, params }) {
 
 export async function onRequestPost({ request, env, params }) {
   try {
-    const id = parseId(params.id);
+    const id = parsePostId(params.id);
     if (!id) return badRequest("帖子编号不合法");
 
     const post = await env.DB.prepare("SELECT id FROM forum_posts WHERE id = ?").bind(id).first();
@@ -76,15 +63,16 @@ export async function onRequestPost({ request, env, params }) {
     const author = String(data.author == null ? "" : data.author).trim();
     if (author.length > 40) return badRequest("昵称不能超过 40 个字符");
 
+    const ip = clientIP(request);
     const info = await env.DB.prepare(
       "INSERT INTO forum_comments (post_id, author, content, ip) VALUES (?, ?, ?, ?)"
-    ).bind(id, author, content, clientIP(request)).run();
+    ).bind(id, author, content, ip).run();
 
     const commentId = info && info.meta && info.meta.last_row_id != null
       ? info.meta.last_row_id
       : info && info.lastInsertRowid;
 
-    return json({ ok: true, id: commentId }, 201, "no-store");
+    return json({ ok: true, id: commentId, author: displayAuthor(ip, author) }, 201, "no-store");
   } catch (err) {
     return serverError(err);
   }
