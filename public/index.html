@@ -13,15 +13,18 @@
   /* 公告栏 */
   .notice-card { overflow: hidden; }
 
+  /* 首页卡片：描边与标题栏底色收敛，弱化次要卡片、突出欢迎区主标题 */
+  .main.home .notice-card { border-color: color-mix(in srgb, var(--border) 78%, transparent); }
+
   .notice-card .notice-header {
     display: flex;
     align-items: center;
     gap: 8px;
     padding: 14px 20px;
-    background: var(--primary-light);
-    border-bottom: 1px solid var(--border);
-    font-size: 17px;
-    font-weight: bold;
+    background: color-mix(in srgb, var(--primary-light) 66%, var(--surface));
+    border-bottom: 1px solid color-mix(in srgb, var(--border) 72%, transparent);
+    font-size: 16px;
+    font-weight: 700;
     color: var(--primary-dark);
   }
 
@@ -53,13 +56,14 @@
 
   /* 首页布局：左侧主区（上排：左栏 标题 → 站点数据 → 公告 ｜ 中栏 最近新增；下排：跨左/中栏的快捷跳转卡片）｜右栏（日历 → 访问量 → 最近贡献者） */
   .main.home {
-    --home-left: clamp(240px, 30vw, 320px);
-    --home-right: clamp(280px, 34vw, 384px);
+    --home-left: clamp(240px, 26vw, 340px);
+    --home-right: clamp(280px, 30vw, 420px);
     display: grid;
     grid-template-columns: minmax(0, 1fr) var(--home-right);
-    column-gap: 20px;
+    column-gap: 16px;
+    row-gap: 16px;
     align-items: stretch;
-    max-width: 1280px;
+    max-width: 1440px;
   }
   .home-main {
     display: flex;
@@ -73,6 +77,7 @@
     grid-template-columns: var(--home-left) minmax(0, 1fr);
     grid-template-areas: "left recent";
     column-gap: 16px;
+    row-gap: 16px;
     align-items: stretch;
     min-width: 0;
   }
@@ -99,16 +104,31 @@
   .home-left > .notice-card { display: flex; flex-direction: column; }
   .home-left > .notice-card .notice-body { flex: 1; display: flex; flex-direction: column; justify-content: center; }
 
-  /* 欢迎区：标题留在左栏内（不占用中栏上部分），继续加大（原建立天数副标题已由 #426 站点数据卡片替代） */
+  /* 欢迎区：标题留在左栏内，加大字重并加橙色侧条强化首页主视觉 */
   .hero {
+    position: relative;
     text-align: left;
     margin: 0;
+    padding-left: 14px;
     min-width: 0;
   }
 
+  .hero::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 4px;
+    bottom: 4px;
+    width: 4px;
+    border-radius: 999px;
+    background: var(--primary);
+  }
+
   .hero h1 {
-    font-size: 44px;
-    line-height: 1.16;
+    font-size: clamp(44px, 3.2vw, 50px);
+    line-height: 1.14;
+    font-weight: 800;
+    letter-spacing: -0.01em;
     color: var(--primary-dark);
     margin-bottom: 0;
   }
@@ -345,18 +365,18 @@
     padding: 0;
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    gap: 4px;
   }
 
   .recent-list a {
     display: flex;
     align-items: baseline;
     justify-content: space-between;
-    gap: 10px;
-    padding: 5px 6px;
-    border-radius: 3px;
+    gap: 14px;
+    padding: 6px 8px;
+    border-radius: 4px;
     color: var(--text);
-    font-size: 13px;
+    font-size: 14px;
     text-decoration: none;
     transition: background 0.15s, color 0.15s;
   }
@@ -375,22 +395,27 @@
 
   .recent-meta {
     flex-shrink: 0;
-    font-size: 12px;
-    color: var(--text-light);
+    font-size: 12.5px;
+    font-weight: 600;
+    color: color-mix(in srgb, var(--text-light) 65%, var(--text));
     font-variant-numeric: tabular-nums;
   }
 
   .recent-empty {
-    padding: 5px 6px;
-    font-size: 13px;
+    padding: 6px 8px;
+    font-size: 14px;
     color: var(--text-light);
   }
 
-  /* 最近贡献者：列表行样式（带虚线分隔，与公告列表同一语言） */
+  /* 最近贡献者：列表行样式（带虚线分隔，与公告列表同一语言），剩余高度由两行平分居中 */
   .contrib-card { overflow: hidden; }
 
   .contrib-list {
     list-style: none;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
     margin: 0;
     padding: 8px 16px 10px;
   }
@@ -400,7 +425,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 10px;
-    padding: 8px 0;
+    padding: 9px 0;
     border-bottom: 1px dashed var(--border);
     color: var(--text);
     font-size: 14px;
@@ -416,35 +441,44 @@
   }
 
   /* 非 AI 风格：卡片内边距与间距更紧凑（AI 风保留宽松留白） */
-  :root:not([data-style="ai"]) .main.home { column-gap: 14px; }
+  :root:not([data-style="ai"]) .main.home { column-gap: 14px; row-gap: 14px; }
   :root:not([data-style="ai"]) .home-main,
-  :root:not([data-style="ai"]) .home-col { gap: 12px; }
-  :root:not([data-style="ai"]) .home-top { column-gap: 14px; }
+  :root:not([data-style="ai"]) .home-col { gap: 14px; }
+  :root:not([data-style="ai"]) .home-top { column-gap: 14px; row-gap: 14px; }
   :root:not([data-style="ai"]) .notice-card .notice-header { padding: 9px 14px; font-size: 15px; }
   :root:not([data-style="ai"]) .notice-card .notice-body { padding: 6px 14px 8px; }
-  :root:not([data-style="ai"]) .notice-card .notice-body p { padding: 7px 0; font-size: 14px; line-height: 1.5; }
+  :root:not([data-style="ai"]) .notice-card .notice-body p { padding: 7px 0; font-size: 14.5px; line-height: 1.55; }
+  :root:not([data-style="ai"]) .notice-card .notice-body p .date { font-size: 13px; font-weight: 600; color: color-mix(in srgb, var(--text-light) 65%, var(--text)); }
   :root:not([data-style="ai"]) .u426-cd { padding: 12px 4px; }
   :root:not([data-style="ai"]) .u426-c { gap: 2px; padding: 2px 0; }
   :root:not([data-style="ai"]) .recent-body { padding: 8px 12px 10px; gap: 8px; }
-  :root:not([data-style="ai"]) .recent-sub { margin: 0 0 2px; font-size: 12.5px; }
-  :root:not([data-style="ai"]) .recent-list a { padding: 4px 6px; }
+  :root:not([data-style="ai"]) .recent-sub { margin: 0 0 2px; font-size: 13px; }
+  :root:not([data-style="ai"]) .recent-list a { padding: 5px 8px; }
   :root:not([data-style="ai"]) .links-card .quick-links { padding: 8px 10px 10px; gap: 6px; }
-  :root:not([data-style="ai"]) .links-card .quick-links a { height: 36px; min-height: 36px; max-height: 36px; font-size: 13.5px; }
+  :root:not([data-style="ai"]) .links-card .quick-links a { height: 36px; min-height: 36px; max-height: 36px; font-size: 14px; }
   :root:not([data-style="ai"]) .contrib-list { padding: 4px 12px 6px; }
-  :root:not([data-style="ai"]) .contrib-list li { padding: 6px 0; font-size: 13px; }
+  :root:not([data-style="ai"]) .contrib-list li { padding: 8px 0; font-size: 13.5px; }
+
+  /* 站点数据标签：字号与字重略增，提高可读性 */
+  .home-left .u426-c small { font-size: 12px; font-weight: 600; color: var(--text-light); }
+
+  /* 首页：降低背景装饰星星的存在感，避免与卡片内容争夺视觉焦点 */
+  body.home-page::before { opacity: 0.45; }
+  :root[data-theme="dark"] body.home-page::before,
+  :root[data-theme="deep"] body.home-page::before { opacity: 0.6; }
 
   @media (max-width: 900px) {
     :root:not([data-style="ai"]) .main.home,
-    :root:not([data-style="ai"]) .home-top { row-gap: 12px; }
+    :root:not([data-style="ai"]) .home-top { row-gap: 14px; }
   }
 
   @media (max-width: 640px) {
     :root:not([data-style="ai"]) .main.home .links-card .quick-links { padding: 8px 6px 10px; gap: 6px; }
-    :root:not([data-style="ai"]) .main.home .links-card .quick-links a { font-size: 12.5px; padding: 0 3px; }
+    :root:not([data-style="ai"]) .main.home .links-card .quick-links a { font-size: 13px; padding: 0 3px; }
   }
 </style>
 </head>
-<body>
+<body class="home-page">
 
 <!-- 导航栏（公共组件：nav.js，样式在 common.css） -->
 <div id="siteNav"></div>

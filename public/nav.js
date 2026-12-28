@@ -515,6 +515,26 @@
     document.body.insertAdjacentHTML("afterbegin", html);
   }
 
+  // ===== 标记当前页面所在的导航菜单项（首页 / 课程 / 问题 等），避免高亮与当前页不符 =====
+  (function () {
+    var path = String(window.location.pathname || "/");
+    if (path.length > 1) path = path.replace(/\/+$/, "");
+    if (path === "/index.html") path = "/";
+    var links = document.querySelectorAll(".navbar .dropdown-menu a[href]");
+    Array.prototype.forEach.call(links, function (a) {
+      var href = a.getAttribute("href") || "";
+      if (href.charAt(0) !== "/" || href.indexOf("#") !== -1) return;
+      var target = href.split("?")[0].replace(/\/+$/, "");
+      if (!target) target = "/";
+      var hit = target === "/"
+        ? path === "/"
+        : (path === target || path === target + ".html" || path.indexOf(target + "/") === 0);
+      if (!hit) return;
+      a.classList.add("current");
+      a.setAttribute("aria-current", "page");
+    });
+  })();
+
   // ===== 输入框聚焦：只给独立背景层加高斯模糊，前景内容不受影响 =====
   var blurRestoreTimer = null;
   var TEXT_INPUT_TYPES = ["text", "search", "email", "number", "password", "tel", "url"];

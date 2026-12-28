@@ -446,6 +446,14 @@
     color: var(--primary-dark);
   }
 
+  /* 当前页面所在的菜单项：与下拉按钮悬停态一致的浅橙底高亮 */
+  .dropdown-menu a.current,
+  .dropdown-menu a.current:hover {
+    background: var(--primary-light);
+    color: var(--primary-dark);
+    font-weight: bold;
+  }
+
   .dropdown-menu a .tag {
     float: right;
     font-size: 11px;
