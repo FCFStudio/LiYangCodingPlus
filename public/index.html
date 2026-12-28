@@ -646,15 +646,39 @@
   </div>
 </div>
 <script>
+// 首页数据缓存：找不到缓存时播放加载动画；数据加载成功后写入缓存
 (function () {
+  var HOME_CACHE_KEY = "liyang-home-cache-v1";
+
+  function readHomeCache() {
+    try {
+      var raw = localStorage.getItem(HOME_CACHE_KEY);
+      if (!raw) return null;
+      var data = JSON.parse(raw);
+      return data && typeof data === "object" && !Array.isArray(data) && data.ts ? data : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function writeHomeCache(patch) {
+    if (!patch || typeof patch !== "object") return;
+    var cur = readHomeCache() || {};
+    for (var key in patch) {
+      if (Object.prototype.hasOwnProperty.call(patch, key)) cur[key] = patch[key];
+    }
+    cur.ts = Date.now();
+    try { localStorage.setItem(HOME_CACHE_KEY, JSON.stringify(cur)); } catch (e) {}
+  }
+
+  window.LiYangHomeCache = { read: readHomeCache, write: writeHomeCache, key: HOME_CACHE_KEY };
+
   var el = document.getElementById("homeLoader");
   if (!el) return;
-  var KEY = "liyang-home-loader-v1";
   var reduce = false;
   try { reduce = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); } catch (e) {}
-  var seen = false;
-  try { seen = localStorage.getItem(KEY) === "1"; } catch (e) {}
-  if (seen || reduce) {
+  var homeCache = readHomeCache();
+  if (homeCache || reduce) {
     if (el.parentNode) el.parentNode.removeChild(el);
     return;
   }
@@ -746,7 +770,6 @@
     if (finished) return;
     finished = true;
     clearTimeout(dismissTimer);
-    try { localStorage.setItem(KEY, "1"); } catch (e) {}
     if (rafId) cancelAnimationFrame(rafId);
     document.removeEventListener("keydown", onKeydown);
     document.documentElement.style.overflow = prevOverflow;
@@ -1060,26 +1083,36 @@
     });
   })();
 
-  // 公告：从数据库读取，改库即生效，无需重新部署
+  // 公告：从数据库读取，改库即生效，无需重新部署；优先显示首页缓存
   (function () {
     var box = document.getElementById("noticeBody");
+    var esc = window.LiYangEscape || function (s) { return String(s == null ? "" : s); };
+    var cache = window.LiYangHomeCache && window.LiYangHomeCache.read();
+
+    function render(items) {
+      if (!items.length) {
+        box.innerHTML = "<p><span>暂无公告</span></p>";
+        return;
+      }
+      var html = "";
+      items.forEach(function (a) {
+        html += "<p><span>" + esc(a.content) + "</span><span class=\"date\">" + esc(a.date) + "</span></p>";
+      });
+      box.innerHTML = html;
+    }
+
+    if (cache && Array.isArray(cache.announcements)) render(cache.announcements);
     fetch("/api/announcements")
       .then(function (r) { return r.json(); })
       .then(function (d) {
-        var items = d.items || [];
-        if (!items.length) {
-          box.innerHTML = "<p><span>暂无公告</span></p>";
-          return;
-        }
-        var esc = window.LiYangEscape || function (s) { return String(s == null ? "" : s); };
-        var html = "";
-        items.forEach(function (a) {
-          html += "<p><span>" + esc(a.content) + "</span><span class=\"date\">" + esc(a.date) + "</span></p>";
-        });
-        box.innerHTML = html;
+        var items = (d && d.items) || [];
+        render(items);
+        if (window.LiYangHomeCache) window.LiYangHomeCache.write({ announcements: items });
       })
       .catch(function () {
-        box.innerHTML = "<p><span>公告加载失败，请刷新重试</span></p>";
+        if (!(cache && Array.isArray(cache.announcements))) {
+          box.innerHTML = "<p><span>公告加载失败，请刷新重试</span></p>";
+        }
       });
   })();
 
@@ -1121,79 +1154,123 @@
       if (window.LiYangSetStats426) window.LiYangSetStats426([window.LiYangOpenDays || 0, totals.problems, totals.lessons]);
     }
 
+    function renderProblems(items) {
+      fill("recentProblems", items.map(function (p) {
+        return { id: p.id, label: p.name, meta: "#" + p.id, recentRank: p.recentRank };
+      }), "/problem/", function (p) { return p.meta; }, 6, "暂无题目");
+      totals.problems = items.length;
+      pushStats();
+    }
+
+    function renderLessons(items) {
+      fill("recentLessons", items.map(function (l) {
+        return { id: l.id, label: l.name || l.title || l.id, meta: (l.title ? l.title + " · " : "") + "#" + l.id, recentRank: l.recentRank };
+      }), "/lesson/", function (l) { return l.meta; }, 6, "暂无课程");
+      totals.lessons = items.length;
+      pushStats();
+    }
+
+    var cache = window.LiYangHomeCache && window.LiYangHomeCache.read();
+    if (cache && Array.isArray(cache.problems)) renderProblems(cache.problems);
+    if (cache && Array.isArray(cache.lessons)) renderLessons(cache.lessons);
+
     fetch("/api/problems")
       .then(function (r) { return r.json(); })
       .then(function (d) {
-        var items = d.items || [];
-        fill("recentProblems", items.map(function (p) {
-          return { id: p.id, label: p.name, meta: "#" + p.id, recentRank: p.recentRank };
-        }), "/problem/", function (p) { return p.meta; }, 6, "暂无题目");
-        totals.problems = items.length;
-        pushStats();
+        var items = ((d && d.items) || []).map(function (p) {
+          return { id: p.id, name: p.name, recentRank: p.recentRank };
+        });
+        renderProblems(items);
+        if (window.LiYangHomeCache) window.LiYangHomeCache.write({ problems: items });
       })
       .catch(function () {
-        fill("recentProblems", [], "/problem/", function () { return ""; }, 6, "题目加载失败");
-        totals.problems = 0;
-        pushStats();
+        if (!(cache && Array.isArray(cache.problems))) {
+          fill("recentProblems", [], "/problem/", function () { return ""; }, 6, "题目加载失败");
+          totals.problems = 0;
+          pushStats();
+        }
       });
 
     fetch("/api/lessons")
       .then(function (r) { return r.json(); })
       .then(function (d) {
-        var items = d.items || [];
-        fill("recentLessons", items.map(function (l) {
-          return { id: l.id, label: l.name || l.title || l.id, meta: (l.title ? l.title + " · " : "") + "#" + l.id, recentRank: l.recentRank };
-        }), "/lesson/", function (l) { return l.meta; }, 6, "暂无课程");
-        totals.lessons = items.length;
-        pushStats();
+        var items = ((d && d.items) || []).map(function (l) {
+          return { id: l.id, name: l.name, title: l.title, recentRank: l.recentRank };
+        });
+        renderLessons(items);
+        if (window.LiYangHomeCache) window.LiYangHomeCache.write({ lessons: items });
       })
       .catch(function () {
-        fill("recentLessons", [], "/lesson/", function () { return ""; }, 6, "课程加载失败");
-        totals.lessons = 0;
-        pushStats();
+        if (!(cache && Array.isArray(cache.lessons))) {
+          fill("recentLessons", [], "/lesson/", function () { return ""; }, 6, "课程加载失败");
+          totals.lessons = 0;
+          pushStats();
+        }
       });
   })();
 
-  // 最近活跃与置顶的帖子：置顶帖子 + 最近一周内发布或有评论的帖子
+  // 最近活跃与置顶的帖子：置顶帖子 + 最近一周内发布或有评论的帖子；优先显示首页缓存
   (function () {
     var box = document.getElementById("homeActivePosts");
     if (!box) return;
     var esc = window.LiYangEscape || function (s) { return String(s == null ? "" : s); };
+    var cache = window.LiYangHomeCache && window.LiYangHomeCache.read();
 
     function shortDate(value) {
       var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(value || ""));
       return m ? m[2] + "-" + m[3] : "";
     }
 
+    function render(items) {
+      if (!items.length) {
+        box.innerHTML = '<li class="active-empty">暂无活跃或置顶的帖子</li>';
+        return;
+      }
+      box.innerHTML = items.map(function (it) {
+        var title = esc(it.title);
+        var href = "/open/user/forum/post?id=" + encodeURIComponent(it.id);
+        var pinned = !!it.pinned;
+        var count = Number(it.commentCount) || 0;
+        var meta;
+        if (pinned) {
+          meta = count > 0 ? ("评论 " + count) : (shortDate(it.createdAt) || "置顶");
+        } else {
+          meta = "活跃 " + shortDate(it.lastActivityAt || it.createdAt);
+          if (count > 0) meta += " · 评论 " + count;
+        }
+        return '<li><a href="' + href + '" title="' + title + '">'
+          + '<span class="active-title">' + (pinned ? '<span class="active-pin">置顶</span>' : '')
+          + '<span class="contrib-name">' + title + '</span></span>'
+          + '<span class="active-meta">' + esc(meta) + '</span>'
+          + '</a></li>';
+      }).join("");
+    }
+
+    if (cache && Array.isArray(cache.activePosts)) render(cache.activePosts);
     fetch("/api/open/forum?home=1")
       .then(function (r) { return r.json(); })
       .then(function (d) {
         var items = (d && d.items) || [];
-        if (!items.length) {
-          box.innerHTML = '<li class="active-empty">暂无活跃或置顶的帖子</li>';
-          return;
+        render(items);
+        if (window.LiYangHomeCache) {
+          window.LiYangHomeCache.write({
+            activePosts: items.map(function (it) {
+              return {
+                id: it.id,
+                title: it.title,
+                createdAt: it.createdAt,
+                lastActivityAt: it.lastActivityAt,
+                pinned: !!it.pinned,
+                commentCount: Number(it.commentCount) || 0,
+              };
+            }),
+          });
         }
-        box.innerHTML = items.map(function (it) {
-          var title = esc(it.title);
-          var href = "/open/user/forum/post?id=" + encodeURIComponent(it.id);
-          var pinned = !!it.pinned;
-          var count = Number(it.commentCount) || 0;
-          var meta;
-          if (pinned) {
-            meta = count > 0 ? ("评论 " + count) : (shortDate(it.createdAt) || "置顶");
-          } else {
-            meta = "活跃 " + shortDate(it.lastActivityAt || it.createdAt);
-            if (count > 0) meta += " · 评论 " + count;
-          }
-          return '<li><a href="' + href + '" title="' + title + '">'
-            + '<span class="active-title">' + (pinned ? '<span class="active-pin">置顶</span>' : '')
-            + '<span class="contrib-name">' + title + '</span></span>'
-            + '<span class="active-meta">' + esc(meta) + '</span>'
-            + '</a></li>';
-        }).join("");
       })
       .catch(function () {
-        box.innerHTML = '<li class="active-empty">帖子加载失败，请稍后刷新重试</li>';
+        if (!(cache && Array.isArray(cache.activePosts))) {
+          box.innerHTML = '<li class="active-empty">帖子加载失败，请稍后刷新重试</li>';
+        }
       });
   })();
 </script>
