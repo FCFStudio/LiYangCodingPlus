@@ -32,7 +32,7 @@
   style.textContent = CSS;
   document.head.appendChild(style);
 
-  window.LiYangInitTraffic047 = function () {
+  window.LiYangInitTraffic047 = function (options) {
     var host = document.getElementById("trafficChart");
     if (!host) return;
     host.innerHTML = [
@@ -111,12 +111,12 @@
       }
       return out;
     }
-    function tween(to) {
+    function tween(to, done, snap) {
       cancelAnimationFrame(raf);
+      if (snap || rm) { shown = { v: to.v, p: to.p, pts: to.pts.slice() }; paint(); if (done) done(); return; }
       var from = { v: shown.v, p: shown.p, pts: resample(shown.pts, to.pts.length) }, t0 = 0, dur = 750;
-      if (rm) { shown = { v: to.v, p: to.p, pts: to.pts.slice() }; paint(); return; }
       function step(now) {
-        if (!root.isConnected) return;
+        if (!root.isConnected) { if (done) done(); return; }
         if (!t0) t0 = now;
         var k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 4);
         shown.v = from.v + (to.v - from.v) * e;
@@ -124,6 +124,7 @@
         shown.pts = from.pts.map(function (v, i) { return v + (to.pts[i] - v) * e; });
         paint();
         if (k < 1) raf = requestAnimationFrame(step);
+        else if (done) done();
       }
       raf = requestAnimationFrame(step);
     }
@@ -134,8 +135,8 @@
       knob.style.setProperty('--l', o.offsetLeft + 'px');
       knob.style.setProperty('--r', (seg.clientWidth - o.offsetLeft - o.offsetWidth) + 'px');
     }
-    function select(i, focus, first) {
-      if (i === cur && !first) return;
+    function select(i, focus, first, done, snap) {
+      if (i === cur && !first) { if (done) done(); return; }
       var dir = first ? 0 : i > cur ? 1 : -1;
       cur = i;
       opts.forEach(function (o, k) { o.setAttribute('aria-checked', String(k === i)); o.tabIndex = k === i ? 0 : -1; });
@@ -145,7 +146,7 @@
       lab.textContent = d.l;
       chg.classList.toggle('down', d.p < 0);
       chg.setAttribute('aria-label', (d.p < 0 ? '较上期下降 ' : '较上期上升 ') + Math.abs(d.p).toFixed(1) + '%');
-      tween(d);
+      tween(d, done, snap);
     }
     opts.forEach(function (o, i) {
       o.addEventListener('click', function () { select(i); });
@@ -171,26 +172,38 @@
     }
     function sum(a) { return a.reduce(function (x, y) { return x + y; }, 0); }
     function pctChange(curSum, prevSum) { return prevSum > 0 ? (curSum - prevSum) / prevSum * 100 : (curSum > 0 ? 100 : 0); }
-    fetch('/api/traffic')
+    function applyData(data, opts) {
+      if (!data || !Array.isArray(data.days) || !data.days.length) return false;
+      var counts = data.days.map(function (d) { return Number(d.count) || 0; });
+      var N = counts.length;
+      function slice(days) { return counts.slice(Math.max(0, N - days)); }
+      function prevSlice(days) { return counts.slice(Math.max(0, N - days * 2), Math.max(0, N - days)); }
+      var specs = [
+        { l: '今日访问量', days: 1, ptsN: 7 },
+        { l: '近 7 天访问量', days: 7, ptsN: 14 },
+        { l: '近 30 天访问量', days: 30, ptsN: 14 },
+        { l: '近一年访问量', days: 365, ptsN: 14 }
+      ];
+      DATA = specs.map(function (s) {
+        var c = slice(s.days), p = prevSlice(s.days);
+        return { l: s.l, v: sum(c), p: pctChange(sum(c), sum(p)), pts: sample(c, s.ptsN) };
+      });
+      opts = opts || {};
+      select(cur, false, true, opts.done, opts.snap);
+      return true;
+    }
+
+    // 有缓存时立即用缓存数据渲染，避免访问量先显示为 0
+    if (options && options.initial) applyData(options.initial, { snap: true });
+
+    // 返回在数据渲染（及数字过渡动画）完成后 resolve 的 Promise，供首页加载动画等待
+    return fetch('/api/traffic')
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (data) {
-        if (!data || !Array.isArray(data.days) || !data.days.length) return;
-        var counts = data.days.map(function (d) { return Number(d.count) || 0; });
-        var N = counts.length;
-        function slice(days) { return counts.slice(Math.max(0, N - days)); }
-        function prevSlice(days) { return counts.slice(Math.max(0, N - days * 2), Math.max(0, N - days)); }
-        var specs = [
-          { l: '今日访问量', days: 1, ptsN: 7 },
-          { l: '近 7 天访问量', days: 7, ptsN: 14 },
-          { l: '近 30 天访问量', days: 30, ptsN: 14 },
-          { l: '近一年访问量', days: 365, ptsN: 14 }
-        ];
-        DATA = specs.map(function (s) {
-          var c = slice(s.days), p = prevSlice(s.days);
-          return { l: s.l, v: sum(c), p: pctChange(sum(c), sum(p)), pts: sample(c, s.ptsN) };
+        return new Promise(function (resolve) {
+          if (!applyData(data, { done: function () { resolve(data); } })) resolve(null);
         });
-        select(cur, false, true);
       })
-      .catch(function () {});
+      .catch(function () { return null; });
   };
 })();

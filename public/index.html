@@ -673,13 +673,15 @@
 
   window.LiYangHomeCache = { read: readHomeCache, write: writeHomeCache, key: HOME_CACHE_KEY };
 
+  var loading = { track: function () {}, seal: function () {} };
+  window.LiYangHomeLoading = loading;
+
   var el = document.getElementById("homeLoader");
-  if (!el) return;
   var reduce = false;
   try { reduce = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); } catch (e) {}
   var homeCache = readHomeCache();
-  if (homeCache || reduce) {
-    if (el.parentNode) el.parentNode.removeChild(el);
+  if (!el || homeCache || reduce) {
+    if (el && el.parentNode) el.parentNode.removeChild(el);
     return;
   }
 
@@ -760,7 +762,32 @@
     if (!finished) rafId = requestAnimationFrame(render);
   }
 
-  var dismissTimer = setTimeout(finish, 3800);
+  var pendingTasks = 0;
+  var sealed = false;
+  var minElapsed = false;
+
+  function maybeFinish() {
+    if (!sealed || pendingTasks > 0 || !minElapsed) return;
+    finish();
+  }
+
+  loading.track = function (task) {
+    if (finished) return;
+    pendingTasks++;
+    var settle = function () {
+      pendingTasks = Math.max(0, pendingTasks - 1);
+      maybeFinish();
+    };
+    if (task && typeof task.then === "function") task.then(settle, settle);
+    else settle();
+  };
+  loading.seal = function () {
+    sealed = true;
+    maybeFinish();
+  };
+
+  var minTimer = setTimeout(function () { minElapsed = true; maybeFinish(); }, 1000);
+  var maxTimer = setTimeout(finish, 12000);
 
   function onKeydown(e) {
     if (e.key === "Escape" || e.key === "Enter" || e.key === " ") finish();
@@ -769,7 +796,8 @@
   function finish() {
     if (finished) return;
     finished = true;
-    clearTimeout(dismissTimer);
+    clearTimeout(minTimer);
+    clearTimeout(maxTimer);
     if (rafId) cancelAnimationFrame(rafId);
     document.removeEventListener("keydown", onKeydown);
     document.documentElement.style.overflow = prevOverflow;
@@ -962,8 +990,19 @@
     };
   })();
 
-  // 首页流量图表：lucian-uxui #047，按天更新的访问量折线
-  if (window.LiYangInitTraffic047) window.LiYangInitTraffic047();
+  // 首页流量图表：lucian-uxui #047，按天更新的访问量折线；优先使用首页缓存并纳入加载动画等待
+  (function () {
+    if (!window.LiYangInitTraffic047) return;
+    var cache = window.LiYangHomeCache && window.LiYangHomeCache.read();
+    var req = window.LiYangInitTraffic047({ initial: cache && cache.traffic });
+    var tracked = Promise.resolve(req).then(function (data) {
+      if (data && Array.isArray(data.days) && window.LiYangHomeCache) {
+        window.LiYangHomeCache.write({ traffic: { days: data.days, updated: data.updated || "" } });
+      }
+      return data;
+    });
+    if (window.LiYangHomeLoading) window.LiYangHomeLoading.track(tracked);
+  })();
 
   // 首页右下角本地偏好同意弹窗：lucian-uxui #409 / #410，同意 30 天后再问，仅必要项 5 天后再问
   if (window.LiYangInitConsent409) window.LiYangInitConsent409();
@@ -1102,7 +1141,7 @@
     }
 
     if (cache && Array.isArray(cache.announcements)) render(cache.announcements);
-    fetch("/api/announcements")
+    var req = fetch("/api/announcements")
       .then(function (r) { return r.json(); })
       .then(function (d) {
         var items = (d && d.items) || [];
@@ -1114,6 +1153,7 @@
           box.innerHTML = "<p><span>公告加载失败，请刷新重试</span></p>";
         }
       });
+    if (window.LiYangHomeLoading) window.LiYangHomeLoading.track(req);
   })();
 
   // 最近新增的问题和课程：读取数据库里新增时自动打上的隐藏标记（每类保留最新 6 条）；
@@ -1174,7 +1214,7 @@
     if (cache && Array.isArray(cache.problems)) renderProblems(cache.problems);
     if (cache && Array.isArray(cache.lessons)) renderLessons(cache.lessons);
 
-    fetch("/api/problems")
+    var problemsReq = fetch("/api/problems")
       .then(function (r) { return r.json(); })
       .then(function (d) {
         var items = ((d && d.items) || []).map(function (p) {
@@ -1190,8 +1230,9 @@
           pushStats();
         }
       });
+    if (window.LiYangHomeLoading) window.LiYangHomeLoading.track(problemsReq);
 
-    fetch("/api/lessons")
+    var lessonsReq = fetch("/api/lessons")
       .then(function (r) { return r.json(); })
       .then(function (d) {
         var items = ((d && d.items) || []).map(function (l) {
@@ -1207,6 +1248,7 @@
           pushStats();
         }
       });
+    if (window.LiYangHomeLoading) window.LiYangHomeLoading.track(lessonsReq);
   })();
 
   // 最近活跃与置顶的帖子：置顶帖子 + 最近一周内发布或有评论的帖子；优先显示首页缓存
@@ -1247,7 +1289,7 @@
     }
 
     if (cache && Array.isArray(cache.activePosts)) render(cache.activePosts);
-    fetch("/api/open/forum?home=1")
+    var req = fetch("/api/open/forum?home=1")
       .then(function (r) { return r.json(); })
       .then(function (d) {
         var items = (d && d.items) || [];
@@ -1272,7 +1314,11 @@
           box.innerHTML = '<li class="active-empty">帖子加载失败，请稍后刷新重试</li>';
         }
       });
+    if (window.LiYangHomeLoading) window.LiYangHomeLoading.track(req);
   })();
+
+  // 所有首页数据请求均已登记，数据全部完成后结束加载动画
+  if (window.LiYangHomeLoading) window.LiYangHomeLoading.seal();
 </script>
 </body>
 </html>
