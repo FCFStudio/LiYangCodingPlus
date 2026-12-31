@@ -1456,7 +1456,7 @@
   /* 夜间 / 深色模式：在星星背景上叠一层半透明黑，降低亮度但保留图案 */
   :root[data-theme="dark"] body::before,
   :root[data-theme="deep"] body::before {
-    background-image: linear-gradient(var(--overlay), var(--overlay)), url("/background/background.png");
+    background-image: linear-gradient(color-mix(in srgb, var(--neutral-900) 55%, transparent), color-mix(in srgb, var(--neutral-900) 55%, transparent)), url("/background/background.png");
   }
 
   /* 输入框获得焦点时，只模糊背景层 */
@@ -1478,7 +1478,7 @@
     padding: 0 32px;
     background: var(--surface);
     /* 底部边缘阴影（仿励洋 OJ / Semantic UI menu 的 0 1px 3px rgba(0,0,0,.1)） */
-    box-shadow: 0 1px 3px 0 var(--overlay-light), 0 2px 8px 0 var(--overlay-light);
+    box-shadow: 0 1px 3px 0 color-mix(in srgb, var(--neutral-900) 15%, transparent), 0 2px 8px 0 color-mix(in srgb, var(--neutral-900) 5%, transparent);
   }
 
   .navbar .logo {
@@ -1642,7 +1642,7 @@
     min-width: 180px;
     background: var(--surface);
     border-radius: 4px;
-    box-shadow: 0 2px 8px var(--overlay-light);
+    box-shadow: 0 2px 8px color-mix(in srgb, var(--neutral-900) 6%, transparent);
     padding: 6px;
     opacity: 0;
     visibility: hidden;
@@ -1771,7 +1771,7 @@
   .ripple-host .ripple {
     position: absolute;
     border-radius: 50%;
-    background: var(--overlay-light);
+    background: color-mix(in srgb, var(--neutral-900) 12%, transparent);
     transform: scale(0);
     opacity: 1;
     pointer-events: none;
@@ -2341,14 +2341,14 @@
 
   /* ---------- 经典风：当前样式，去除 AI 感的橙光渐变，收敛为中性阴影与克制动效 ---------- */
   :root[data-style="classic"] .navbar {
-    box-shadow: 0 1px 3px var(--overlay-light);
+    box-shadow: 0 1px 3px color-mix(in srgb, var(--neutral-900) 10%, transparent);
   }
   :root[data-style="classic"] .err-card,
   :root[data-style="classic"] .status-card,
   :root[data-style="classic"] .user-card,
   :root[data-style="classic"] .admin-card,
   :root[data-style="classic"] .open-card {
-    box-shadow: 0 2px 10px var(--overlay-light);
+    box-shadow: 0 2px 10px color-mix(in srgb, var(--neutral-900) 6%, transparent);
   }
   :root[data-style="classic"] .notice-card,
   :root[data-style="classic"] .about-card,
@@ -2357,14 +2357,14 @@
   :root[data-style="classic"] .lesson-list,
   :root[data-style="classic"] .problem-list,
   :root[data-style="classic"] .detail-error {
-    box-shadow: 0 1px 3px var(--overlay-light);
+    box-shadow: 0 1px 3px color-mix(in srgb, var(--neutral-900) 5%, transparent);
   }
   :root[data-style="classic"] .ms-panel,
   :root[data-style="classic"] .soon-notice {
-    box-shadow: 0 6px 20px var(--overlay-light);
+    box-shadow: 0 6px 20px color-mix(in srgb, var(--neutral-900) 10%, transparent);
   }
   :root[data-style="classic"] .dropdown-menu {
-    box-shadow: 0 4px 14px var(--overlay-light);
+    box-shadow: 0 4px 14px color-mix(in srgb, var(--neutral-900) 8%, transparent);
   }
   /* 经典风：卡片轻量入场淡入（借鉴 uxui 的克制过渡，不用夸张位移） */
   @keyframes classic-fade-in {
@@ -2427,7 +2427,7 @@
     .detail-error, .admin-card, .open-card, .change-item, .review-item
   ) {
     background-image: linear-gradient(135deg, rgba(255, 255, 255, 0.6), rgba(255, 237, 213, 0.3));
-    box-shadow: 0 10px 30px var(--overlay-light), 0 2px 8px color-mix(in srgb, var(--primary) 8%, transparent);
+    box-shadow: 0 10px 30px color-mix(in srgb, var(--neutral-900) 9%, transparent), 0 2px 8px color-mix(in srgb, var(--primary) 8%, transparent);
   }
   :root[data-style="ai"][data-theme="dark"] :is(
     .notice-card, .about-card, .lesson-card, .problem-card,
@@ -2435,7 +2435,7 @@
     .detail-error, .admin-card, .open-card, .change-item, .review-item
   ) {
     background-image: linear-gradient(135deg, rgba(255, 255, 255, 0.05), rgba(249, 115, 22, 0.04));
-    box-shadow: 0 12px 34px var(--overlay), 0 2px 8px color-mix(in srgb, var(--primary) 8%, transparent);
+    box-shadow: 0 12px 34px color-mix(in srgb, var(--neutral-900) 45%, transparent), 0 2px 8px color-mix(in srgb, var(--primary) 8%, transparent);
   }
   :root[data-style="ai"][data-theme="deep"] :is(
     .notice-card, .about-card, .lesson-card, .problem-card,
@@ -2443,15 +2443,15 @@
     .detail-error, .admin-card, .open-card, .change-item, .review-item
   ) {
     background-image: linear-gradient(135deg, rgba(255, 255, 255, 0.06), rgba(249, 115, 22, 0.05));
-    box-shadow: 0 12px 34px var(--overlay), 0 2px 8px color-mix(in srgb, var(--primary) 10%, transparent);
+    box-shadow: 0 12px 34px color-mix(in srgb, var(--neutral-900) 40%, transparent), 0 2px 8px color-mix(in srgb, var(--primary) 10%, transparent);
   }
   :root[data-style="ai"] .dropdown-menu,
   :root[data-style="ai"] .ms-panel,
   :root[data-style="ai"] .soon-notice {
-    box-shadow: 0 12px 32px var(--overlay-light);
+    box-shadow: 0 12px 32px color-mix(in srgb, var(--neutral-900) 16%, transparent);
   }
   :root[data-style="ai"] .navbar {
-    box-shadow: 0 4px 20px var(--overlay-light);
+    box-shadow: 0 4px 20px color-mix(in srgb, var(--neutral-900) 8%, transparent);
   }
   /* 按钮点击短暂上移（由 nav.js 在点击时加 .ai-pop） */
   @keyframes ai-pop {

@@ -24,7 +24,7 @@
     '.u409.is-pill .u409-main,.u409.is-dot .u409-main{opacity:0}',
     '.u409.is-pill .u409-pill{opacity:1;transform:none;transition-delay:.22s}',
     '.u409-ck{--tx:0px;--ty:0px;--sc:1;--rt:0deg;position:absolute;z-index:2;left:50%;top:0;width:88px;height:88px;margin:-44px 0 0 -44px;transform:translate(var(--tx),var(--ty)) scale(var(--sc)) rotate(var(--rt));transition:transform .65s var(--ux-spring)}',
-    '.u409-ck>svg{position:absolute;inset:0;width:88px;height:88px;overflow:visible;--cs:var(--overlay);filter:drop-shadow(0 6px 7px var(--cs));transform-origin:50% 56%;animation:u409-wob 3.6s ease-in-out infinite 1.2s}',
+    '.u409-ck>svg{position:absolute;inset:0;width:88px;height:88px;overflow:visible;--cs:color-mix(in srgb, var(--primary-900) 30%, transparent);filter:drop-shadow(0 6px 7px var(--cs));transform-origin:50% 56%;animation:u409-wob 3.6s ease-in-out infinite 1.2s}',
     '@keyframes u409-wob{0%,62%,100%{transform:rotate(0)}68%{transform:rotate(-5deg) scale(1.02)}76%{transform:rotate(4deg)}84%{transform:rotate(-2deg)}92%{transform:rotate(1deg)}}',
     '.u409-wrap.is-in .u409-ck>svg{animation:u409-pop .65s var(--ux-spring) .12s both}',
     '@keyframes u409-pop{from{transform:scale(.4) rotate(-30deg);opacity:0}}',

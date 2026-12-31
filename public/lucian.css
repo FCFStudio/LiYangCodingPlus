@@ -20,8 +20,8 @@
   --ux-danger: var(--danger);
   --ux-glass: var(--surface);
   --ux-glass-line: var(--border);
-  --ux-shadow: var(--overlay-light);
-  --ux-shadow-strong: var(--overlay);
+  --ux-shadow: color-mix(in srgb, var(--neutral-900) 14%, transparent);
+  --ux-shadow-strong: color-mix(in srgb, var(--neutral-900) 30%, transparent);
   --ux-grad: linear-gradient(120deg, var(--primary), var(--primary-dark));
   --ux-ease: cubic-bezier(.2, .8, .2, 1);
   --ux-spring: cubic-bezier(.34, 1.45, .64, 1);
@@ -64,11 +64,11 @@
 
 /* 经典风：lucian 主卡片收敛为站点经典风的小圆角与轻阴影，内部按钮/分段控件同步减小圆角 */
 :root[data-style="classic"] :is(.u047, .fortune-calendar, .u409-card, .u410-s, .u206, .u449-nav, .u426-cd) { border-radius: 6px; }
-:root[data-style="classic"] :is(.u047, .fortune-calendar, .u426-cd) { box-shadow: 0 0 0 1px var(--ux-line), 0 2px 8px var(--overlay-light); }
-:root[data-style="classic"] :is(.u409-card, .u410-s, .u206) { box-shadow: 0 0 0 1px var(--ux-line), 0 6px 20px var(--overlay-light); }
+:root[data-style="classic"] :is(.u047, .fortune-calendar, .u426-cd) { box-shadow: 0 0 0 1px var(--ux-line), 0 2px 8px color-mix(in srgb, var(--neutral-900) 6%, transparent); }
+:root[data-style="classic"] :is(.u409-card, .u410-s, .u206) { box-shadow: 0 0 0 1px var(--ux-line), 0 6px 20px color-mix(in srgb, var(--neutral-900) 10%, transparent); }
 :root[data-style="classic"] .ux :is(.u047-seg) { border-radius: 6px; }
 :root[data-style="classic"] .ux :is(.u047-knob, .u047-opt, .u047-chg, .u409-act button, .u409-pill, .u410-r, .u410-go, .u449-ar, .u449-pill, .u449-n, .u206-lg button) { border-radius: 4px; }
-:root[data-style="classic"] .ux .u449-nav { box-shadow: inset 0 0 0 1px var(--ux-line), 0 2px 8px var(--overlay-light); }
+:root[data-style="classic"] .ux .u449-nav { box-shadow: inset 0 0 0 1px var(--ux-line), 0 2px 8px color-mix(in srgb, var(--neutral-900) 6%, transparent); }
 :root[data-style="classic"] .ux .u206-cv:focus-visible { border-radius: 6px; }
 
 /* ============================================================================

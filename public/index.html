@@ -593,7 +593,7 @@
     background: var(--surface);
     color: var(--text);
     text-align: center;
-    box-shadow: 0 0 0 1px color-mix(in srgb, var(--border) 70%, transparent), 0 24px 60px -28px var(--overlay);
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--border) 70%, transparent), 0 24px 60px -28px color-mix(in srgb, var(--neutral-900) 35%, transparent);
     animation: home-loader-in 0.4s cubic-bezier(.2, .8, .2, 1) both;
   }
   @keyframes home-loader-in {
@@ -618,7 +618,7 @@
     font-weight: 700;
     letter-spacing: 0.02em;
   }
-  :root[data-style="classic"] .home-loader-card { border-radius: 6px; box-shadow: 0 8px 24px var(--overlay-light); }
+  :root[data-style="classic"] .home-loader-card { border-radius: 6px; box-shadow: 0 8px 24px color-mix(in srgb, var(--neutral-900) 12%, transparent); }
   :root[data-style="ai"] .home-loader-card { border-radius: 22px; }
   :root[data-style="brutalism"] .home-loader-card { border: 3px solid var(--border-strong); border-radius: 0; box-shadow: 6px 6px 0 var(--brutal-hard); }
   :root[data-style="swiss"] .home-loader-card { border: 2px solid var(--border-strong); border-radius: 0; box-shadow: none; }

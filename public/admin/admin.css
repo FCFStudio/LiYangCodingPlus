@@ -9,7 +9,7 @@
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 8px;
-  box-shadow: 0 4px 18px var(--overlay-light);
+  box-shadow: 0 4px 18px color-mix(in srgb, var(--neutral-900) 8%, transparent);
   padding: 28px;
 }
 
@@ -141,7 +141,7 @@
   border: 1px solid var(--border);
   border-radius: 8px;
   background: var(--surface);
-  box-shadow: 0 12px 40px var(--overlay);
+  box-shadow: 0 12px 40px color-mix(in srgb, var(--neutral-900) 25%, transparent);
 }
 .admin-modal-card h3 { color: var(--primary-dark); font-size: 18px; margin-bottom: 10px; }
 .admin-modal-card p { color: var(--text-light); font-size: 14px; line-height: 1.7; margin-bottom: 20px; }
