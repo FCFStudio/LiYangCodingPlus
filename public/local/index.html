@@ -38,13 +38,13 @@
     transition: background 0.15s, color 0.15s;
   }
   .pref-tab:hover { background: var(--surface-soft); color: var(--text); }
-  .pref-tab[aria-selected="true"] { background: var(--primary); color: #fff !important; }
-  .pref-tab[aria-selected="true"]:hover { background: var(--primary); color: #fff !important; }
+  .pref-tab[aria-selected="true"] { background: var(--primary); color: var(--white) !important; }
+  .pref-tab[aria-selected="true"]:hover { background: var(--primary); color: var(--white) !important; }
   .pref-tab:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
   :root:is([data-style="brutalism"], [data-style="swiss"], [data-style="accessible"], [data-style="flat-design"]) .pref-tabs .pref-tab[aria-selected="true"],
   :root:is([data-style="brutalism"], [data-style="swiss"], [data-style="accessible"], [data-style="flat-design"]) .pref-tabs .pref-tab[aria-selected="true"]:hover {
     background: var(--primary) !important;
-    color: #fff !important;
+    color: var(--white) !important;
   }
   :root:is([data-style="brutalism"], [data-style="swiss"], [data-style="accessible"], [data-style="flat-design"]) .pref-tabs .pref-tab:hover { background: var(--surface-soft) !important; }
   :root:is([data-style="brutalism"], [data-style="swiss"], [data-style="accessible"], [data-style="flat-design"]) .pref-tabs .pref-tab[aria-selected="true"]:hover { background: var(--primary) !important; }
@@ -81,7 +81,7 @@
   :root:is([data-style="brutalism"], [data-style="swiss"], [data-style="accessible"], [data-style="flat-design"]) .local-filters .local-filter.active:hover {
     background: var(--primary) !important;
     border-color: var(--primary) !important;
-    color: #fff !important;
+    color: var(--white) !important;
   }
   .local-kind {
     flex-shrink: 0;

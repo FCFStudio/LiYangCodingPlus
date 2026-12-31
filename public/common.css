@@ -1,93 +1,1338 @@
 /* 励洋辅助站 - 全站公共样式（主题变量 / 基础重置 / 导航栏 / 主体容器）
    各页面通过 <link> 引入；页面特有样式仍留在各自文件中 */
-:root {
-    color-scheme: light;
+  :root {
+    /* ===== 颜色表（颜色表.xlsx）· 经典风 / 亮色模式 ===== */
+    --primary-900: #9a3412;
+    --primary-800: #c2410c;
+    --primary-700: #ea580c;
     --primary: #f97316;
-    --primary-dark: #ea580c;
-    --primary-light: #ffedd5;
-    --text: #3f3f46;
-    --text-light: #71717a;
+    --primary-400: #fb923c;
+    --primary-300: #fdba74;
+    --primary-100: #ffedd5;
+    --neutral-900: #18181b;
+    --neutral-800: #27272a;
+    --neutral-700: #3f3f46;
+    --neutral-600: #52525b;
+    --neutral-500: #71717a;
+    --neutral-400: #a1a1aa;
+    --neutral-300: #d4d4d8;
+    --overlay: rgba(0,0,0,.45);
+    --overlay-light: rgba(0,0,0,.12);
+    --overlay-strong: rgba(0,0,0,.55);
     --bg: #fff7ed;
-    --bg-page: #fffdfa;
-    --white: #ffffff;
-    --surface: #ffffff;
-    --surface-soft: #ffedd5;
-    --border: #fed7aa;
-    --border-strong: #fdba74;
-    --checkbox-border: #d0d7de;
-    --danger: #dc2626;
-    --success: #2da44e;
-    --disabled-bg: #f4f4f5;
-    --disabled-border: #e4e4e7;
-    --disabled-text: #a1a1aa;
-    --tag-info-bg: #dbeafe;
-    --tag-info-text: #1d4ed8;
-    --tag-success-bg: #dcfce7;
-    --tag-success-text: #15803d;
-    /* Markdown 代码块（亮色：VSCode Light+） */
-    --md-code-bg: #ffffff;
-    --md-code-text: #1e1e1e;
-    --md-code-border: #e5e5e5;
+    --bg-soft: #fffdfa;
+    --bg-strong: #ffedd5;
+    --selection-text: #ffedd5;
+    --selection-link: #fed7aa;
+    --selection-code-block: #dbeafe;
+    --selection-code-inline: #e0f2fe;
+    --selection-katex: #fef3c7;
+    --selection-markdown: #ede9fe;
+    --selection-locked: #e4e4e7;
+    --tip-text: #9a3412;
+    --tip-bg: #ffedd5;
+    --tip-border: #fdba74;
+    --info-text: #1d4ed8;
+    --info-bg: #dbeafe;
+    --info-border: #93c5fd;
+    --warning-text: #92400e;
+    --warning-bg: #fef3c7;
+    --warning-border: #fcd34d;
+    --success-text: #15803d;
+    --success-bg: #dcfce7;
+    --success-border: #86efac;
+    --dev-text: #7e22ce;
+    --dev-bg: #f3e8ff;
+    --dev-border: #d8b4fe;
+    --danger-text: #b91c1c;
+    --danger-bg: #fee2e2;
+    --danger-border: #fca5a5;
+    --red-deep: #b91c1c;
+    --yellow-deep: #b45309;
+    --green-deep: #15803d;
+    --blue-deep: #1e40af;
+    --purple-deep: #6b21a8;
+    --red: #dc2626;
+    --yellow: #eab308;
+    --green: #2da44e;
+    --blue: #1d4ed8;
+    --purple: #9333ea;
+    --red-light: #fee2e2;
+    --yellow-light: #fef9c3;
+    --green-light: #dcfce7;
+    --blue-light: #dbeafe;
+    --purple-light: #f3e8ff;
+    /* 旧变量兼容别名（全部指向颜色表令牌） */
+    --primary-dark: var(--primary-700);
+    --primary-light: var(--primary-100);
+    --white: var(--bg-soft);
+    --bg-page: var(--bg);
+    --surface: var(--bg-soft);
+    --surface-soft: var(--bg-strong);
+    --danger: var(--red);
+    --success: var(--green);
+    --tag-info-bg: var(--info-bg);
+    --tag-info-text: var(--info-text);
+    --tag-success-bg: var(--success-bg);
+    --tag-success-text: var(--success-text);
+    --md-code-bg: var(--bg-soft);
+    --md-code-text: var(--neutral-900);
+    --md-code-border: var(--neutral-300);
+    --text: var(--neutral-700);
+    --text-light: var(--neutral-500);
+    --border: var(--primary-300);
+    --border-strong: var(--primary-400);
+    --checkbox-border: var(--neutral-300);
+    --disabled-bg: var(--bg-soft);
+    --disabled-border: var(--neutral-300);
+    --disabled-text: var(--neutral-400);
+    --brutal-hard: var(--border-strong);
+  }
+
+  :root[data-style="brutalism"] {
+    /* ===== 颜色表（颜色表.xlsx）· 新粗野主义 / 亮色模式 ===== */
+    --primary-900: #9a3412;
+    --primary-800: #c2410c;
+    --primary-700: #ea580c;
+    --primary: #f97316;
+    --primary-400: #fb923c;
+    --primary-300: #fdba74;
+    --primary-100: #ffedd5;
+    --neutral-900: #141414;
+    --neutral-800: #1a1a1a;
+    --neutral-700: #32322c;
+    --neutral-600: #444444;
+    --neutral-500: #6e6a5e;
+    --neutral-400: #8a8578;
+    --neutral-300: #c8c4b8;
+    --overlay: rgba(0,0,0,.45);
+    --overlay-light: rgba(0,0,0,.12);
+    --overlay-strong: rgba(0,0,0,.55);
+    --bg: #f5f1e6;
+    --bg-soft: #fffdf7;
+    --bg-strong: #ebe5d5;
+    --selection-text: #ffedd5;
+    --selection-link: #fed7aa;
+    --selection-code-block: #dbeafe;
+    --selection-code-inline: #e0f2fe;
+    --selection-katex: #fef3c7;
+    --selection-markdown: #ede9fe;
+    --selection-locked: #e4e4e7;
+    --tip-text: #9a3412;
+    --tip-bg: #ffedd5;
+    --tip-border: #fdba74;
+    --info-text: #1d4ed8;
+    --info-bg: #dbeafe;
+    --info-border: #93c5fd;
+    --warning-text: #92400e;
+    --warning-bg: #fef3c7;
+    --warning-border: #fcd34d;
+    --success-text: #15803d;
+    --success-bg: #dcfce7;
+    --success-border: #86efac;
+    --dev-text: #7e22ce;
+    --dev-bg: #f3e8ff;
+    --dev-border: #d8b4fe;
+    --danger-text: #b91c1c;
+    --danger-bg: #fee2e2;
+    --danger-border: #fca5a5;
+    --red-deep: #b91c1c;
+    --yellow-deep: #b45309;
+    --green-deep: #15803d;
+    --blue-deep: #1e40af;
+    --purple-deep: #6b21a8;
+    --red: #dc2626;
+    --yellow: #eab308;
+    --green: #2da44e;
+    --blue: #1d4ed8;
+    --purple: #9333ea;
+    --red-light: #fee2e2;
+    --yellow-light: #fef9c3;
+    --green-light: #dcfce7;
+    --blue-light: #dbeafe;
+    --purple-light: #f3e8ff;
+    /* 旧变量兼容别名（全部指向颜色表令牌） */
+    --primary-dark: var(--primary-700);
+    --primary-light: var(--primary-100);
+    --white: var(--bg-soft);
+    --bg-page: var(--bg);
+    --surface: var(--bg-soft);
+    --surface-soft: var(--bg-strong);
+    --danger: var(--red);
+    --success: var(--green);
+    --tag-info-bg: var(--info-bg);
+    --tag-info-text: var(--info-text);
+    --tag-success-bg: var(--success-bg);
+    --tag-success-text: var(--success-text);
+    --md-code-bg: var(--bg-soft);
+    --md-code-text: var(--neutral-900);
+    --md-code-border: var(--neutral-300);
+    --text: var(--neutral-900);
+    --text-light: var(--neutral-600);
+    --border: var(--neutral-800);
+    --border-strong: var(--neutral-800);
+    --checkbox-border: var(--neutral-800);
+    --disabled-bg: var(--bg-strong);
+    --disabled-border: var(--neutral-800);
+    --disabled-text: var(--neutral-400);
+    --brutal-hard: var(--neutral-800);
+  }
+
+  :root[data-style="swiss"] {
+    /* ===== 颜色表（颜色表.xlsx）· 瑞士风格 / 亮色模式 ===== */
+    --primary-900: #9a3412;
+    --primary-800: #c2410c;
+    --primary-700: #ea580c;
+    --primary: #f97316;
+    --primary-400: #fb923c;
+    --primary-300: #fdba74;
+    --primary-100: #ffedd5;
+    --neutral-900: #111111;
+    --neutral-800: #1a1a1a;
+    --neutral-700: #333333;
+    --neutral-600: #4b5563;
+    --neutral-500: #6b7280;
+    --neutral-400: #999999;
+    --neutral-300: #d1d5db;
+    --overlay: rgba(0,0,0,.45);
+    --overlay-light: rgba(0,0,0,.12);
+    --overlay-strong: rgba(0,0,0,.55);
+    --bg: #fafaf9;
+    --bg-soft: #ffffff;
+    --bg-strong: #f3f3f3;
+    --selection-text: #ffedd5;
+    --selection-link: #fed7aa;
+    --selection-code-block: #dbeafe;
+    --selection-code-inline: #e0f2fe;
+    --selection-katex: #fef3c7;
+    --selection-markdown: #ede9fe;
+    --selection-locked: #e4e4e7;
+    --tip-text: #9a3412;
+    --tip-bg: #ffedd5;
+    --tip-border: #fdba74;
+    --info-text: #1d4ed8;
+    --info-bg: #dbeafe;
+    --info-border: #93c5fd;
+    --warning-text: #92400e;
+    --warning-bg: #fef3c7;
+    --warning-border: #fcd34d;
+    --success-text: #15803d;
+    --success-bg: #dcfce7;
+    --success-border: #86efac;
+    --dev-text: #7e22ce;
+    --dev-bg: #f3e8ff;
+    --dev-border: #d8b4fe;
+    --danger-text: #b91c1c;
+    --danger-bg: #fee2e2;
+    --danger-border: #fca5a5;
+    --red-deep: #b91c1c;
+    --yellow-deep: #b45309;
+    --green-deep: #15803d;
+    --blue-deep: #1e40af;
+    --purple-deep: #6b21a8;
+    --red: #dc2626;
+    --yellow: #eab308;
+    --green: #2da44e;
+    --blue: #1d4ed8;
+    --purple: #9333ea;
+    --red-light: #fee2e2;
+    --yellow-light: #fef9c3;
+    --green-light: #dcfce7;
+    --blue-light: #dbeafe;
+    --purple-light: #f3e8ff;
+    /* 旧变量兼容别名（全部指向颜色表令牌） */
+    --primary-dark: var(--primary-700);
+    --primary-light: var(--primary-100);
+    --white: var(--bg-soft);
+    --bg-page: var(--bg);
+    --surface: var(--bg-soft);
+    --surface-soft: var(--bg-strong);
+    --danger: var(--red);
+    --success: var(--green);
+    --tag-info-bg: var(--info-bg);
+    --tag-info-text: var(--info-text);
+    --tag-success-bg: var(--success-bg);
+    --tag-success-text: var(--success-text);
+    --md-code-bg: var(--bg-soft);
+    --md-code-text: var(--neutral-900);
+    --md-code-border: var(--neutral-300);
+    --text: var(--neutral-800);
+    --text-light: var(--neutral-500);
+    --border: var(--neutral-900);
+    --border-strong: var(--neutral-900);
+    --checkbox-border: var(--neutral-900);
+    --disabled-bg: var(--bg-strong);
+    --disabled-border: var(--neutral-900);
+    --disabled-text: var(--neutral-400);
+    --brutal-hard: var(--neutral-900);
+  }
+
+  :root[data-style="accessible"] {
+    /* ===== 颜色表（颜色表.xlsx）· 无障碍伦理 / 亮色模式 ===== */
+    --primary-900: #9a3412;
+    --primary-800: #c2410c;
+    --primary-700: #ea580c;
+    --primary: #f97316;
+    --primary-400: #fb923c;
+    --primary-300: #fdba74;
+    --primary-100: #ffedd5;
+    --neutral-900: #0d0d0d;
+    --neutral-800: #111111;
+    --neutral-700: #222222;
+    --neutral-600: #333333;
+    --neutral-500: #555555;
+    --neutral-400: #666666;
+    --neutral-300: #999999;
+    --overlay: rgba(0,0,0,.45);
+    --overlay-light: rgba(0,0,0,.12);
+    --overlay-strong: rgba(0,0,0,.55);
+    --bg: #ffffff;
+    --bg-soft: #ffffff;
+    --bg-strong: #f0f0f0;
+    --selection-text: #ffedd5;
+    --selection-link: #fed7aa;
+    --selection-code-block: #dbeafe;
+    --selection-code-inline: #e0f2fe;
+    --selection-katex: #fef3c7;
+    --selection-markdown: #ede9fe;
+    --selection-locked: #e4e4e7;
+    --tip-text: #9a3412;
+    --tip-bg: #ffedd5;
+    --tip-border: #fdba74;
+    --info-text: #1d4ed8;
+    --info-bg: #dbeafe;
+    --info-border: #93c5fd;
+    --warning-text: #92400e;
+    --warning-bg: #fef3c7;
+    --warning-border: #fcd34d;
+    --success-text: #15803d;
+    --success-bg: #dcfce7;
+    --success-border: #86efac;
+    --dev-text: #7e22ce;
+    --dev-bg: #f3e8ff;
+    --dev-border: #d8b4fe;
+    --danger-text: #b91c1c;
+    --danger-bg: #fee2e2;
+    --danger-border: #fca5a5;
+    --red-deep: #b91c1c;
+    --yellow-deep: #b45309;
+    --green-deep: #15803d;
+    --blue-deep: #1e40af;
+    --purple-deep: #6b21a8;
+    --red: #dc2626;
+    --yellow: #eab308;
+    --green: #2da44e;
+    --blue: #1d4ed8;
+    --purple: #9333ea;
+    --red-light: #fee2e2;
+    --yellow-light: #fef9c3;
+    --green-light: #dcfce7;
+    --blue-light: #dbeafe;
+    --purple-light: #f3e8ff;
+    /* 旧变量兼容别名（全部指向颜色表令牌） */
+    --primary-dark: var(--primary-700);
+    --primary-light: var(--primary-100);
+    --white: var(--bg-soft);
+    --bg-page: var(--bg);
+    --surface: var(--bg-soft);
+    --surface-soft: var(--bg-strong);
+    --danger: var(--red);
+    --success: var(--green);
+    --tag-info-bg: var(--info-bg);
+    --tag-info-text: var(--info-text);
+    --tag-success-bg: var(--success-bg);
+    --tag-success-text: var(--success-text);
+    --md-code-bg: var(--bg-soft);
+    --md-code-text: var(--neutral-900);
+    --md-code-border: var(--neutral-300);
+    --text: var(--neutral-900);
+    --text-light: var(--neutral-600);
+    --border: var(--neutral-700);
+    --border-strong: var(--neutral-800);
+    --checkbox-border: var(--neutral-800);
+    --disabled-bg: var(--bg-strong);
+    --disabled-border: var(--neutral-400);
+    --disabled-text: var(--neutral-500);
+    --brutal-hard: var(--neutral-800);
+  }
+
+  :root[data-style="flat-design"] {
+    /* ===== 颜色表（颜色表.xlsx）· 扁平设计 / 亮色模式 ===== */
+    --primary-900: #9a3412;
+    --primary-800: #c2410c;
+    --primary-700: #ea580c;
+    --primary: #f97316;
+    --primary-400: #fb923c;
+    --primary-300: #fdba74;
+    --primary-100: #ffedd5;
+    --neutral-900: #1d2430;
+    --neutral-800: #2b3444;
+    --neutral-700: #3a4557;
+    --neutral-600: #5a6472;
+    --neutral-500: #7c8694;
+    --neutral-400: #9aa5b4;
+    --neutral-300: #c4ccd6;
+    --overlay: rgba(0,0,0,.45);
+    --overlay-light: rgba(0,0,0,.12);
+    --overlay-strong: rgba(0,0,0,.55);
+    --bg: #f0f4f8;
+    --bg-soft: #ffffff;
+    --bg-strong: #eff2f6;
+    --selection-text: #ffedd5;
+    --selection-link: #fed7aa;
+    --selection-code-block: #dbeafe;
+    --selection-code-inline: #e0f2fe;
+    --selection-katex: #fef3c7;
+    --selection-markdown: #ede9fe;
+    --selection-locked: #e4e4e7;
+    --tip-text: #9a3412;
+    --tip-bg: #ffedd5;
+    --tip-border: #fdba74;
+    --info-text: #1d4ed8;
+    --info-bg: #dbeafe;
+    --info-border: #93c5fd;
+    --warning-text: #92400e;
+    --warning-bg: #fef3c7;
+    --warning-border: #fcd34d;
+    --success-text: #15803d;
+    --success-bg: #dcfce7;
+    --success-border: #86efac;
+    --dev-text: #7e22ce;
+    --dev-bg: #f3e8ff;
+    --dev-border: #d8b4fe;
+    --danger-text: #b91c1c;
+    --danger-bg: #fee2e2;
+    --danger-border: #fca5a5;
+    --red-deep: #b91c1c;
+    --yellow-deep: #b45309;
+    --green-deep: #15803d;
+    --blue-deep: #1e40af;
+    --purple-deep: #6b21a8;
+    --red: #dc2626;
+    --yellow: #eab308;
+    --green: #2da44e;
+    --blue: #1d4ed8;
+    --purple: #9333ea;
+    --red-light: #fee2e2;
+    --yellow-light: #fef9c3;
+    --green-light: #dcfce7;
+    --blue-light: #dbeafe;
+    --purple-light: #f3e8ff;
+    /* 旧变量兼容别名（全部指向颜色表令牌） */
+    --primary-dark: var(--primary-700);
+    --primary-light: var(--primary-100);
+    --white: var(--bg-soft);
+    --bg-page: var(--bg);
+    --surface: var(--bg-soft);
+    --surface-soft: var(--bg-strong);
+    --danger: var(--red);
+    --success: var(--green);
+    --tag-info-bg: var(--info-bg);
+    --tag-info-text: var(--info-text);
+    --tag-success-bg: var(--success-bg);
+    --tag-success-text: var(--success-text);
+    --md-code-bg: var(--bg-soft);
+    --md-code-text: var(--neutral-900);
+    --md-code-border: var(--neutral-300);
+    --text: var(--neutral-900);
+    --text-light: var(--neutral-600);
+    --border: var(--neutral-300);
+    --border-strong: var(--neutral-400);
+    --checkbox-border: var(--neutral-400);
+    --disabled-bg: var(--bg-strong);
+    --disabled-border: var(--neutral-300);
+    --disabled-text: var(--neutral-400);
+    --brutal-hard: var(--neutral-400);
   }
 
   :root[data-theme="dark"] {
-    color-scheme: dark;
-    /* 夜间模式：接近 CodeBuddy IDE Dark 的中性深灰配色 */
+    /* ===== 颜色表（颜色表.xlsx）· 经典风 / 夜间模式 ===== */
+    --primary-900: #34251d;
+    --primary-800: #4a2c1b;
+    --primary-700: #6e3f23;
     --primary: #a85f2e;
-    --primary-dark: #d98a55;
-    --primary-light: #34251d;
-    --text: #d4d4d4;
-    --text-light: #9d9d9d;
+    --primary-400: #d98a55;
+    --primary-300: #e8ae86;
+    --primary-100: #f7dcc8;
+    --neutral-900: #111111;
+    --neutral-800: #1f1f1f;
+    --neutral-700: #252526;
+    --neutral-600: #3e3e42;
+    --neutral-500: #565656;
+    --neutral-400: #9d9d9d;
+    --neutral-300: #d4d4d4;
+    --overlay: rgba(0,0,0,.55);
+    --overlay-light: rgba(0,0,0,.25);
+    --overlay-strong: rgba(0,0,0,.75);
     --bg: #1f1f1f;
-    --bg-page: #1f1f1f;
-    --surface: #252526;
-    --surface-soft: #2d2d30;
-    --border: #3e3e42;
-    --border-strong: #565656;
-    --checkbox-border: #6e6e6e;
-    --danger: #f14c4c;
-    --success: #4ec9b0;
-    --disabled-bg: #2a2a2b;
-    --disabled-border: #3e3e42;
-    --disabled-text: #858585;
-    --tag-info-bg: #2a3d5a;
-    --tag-info-text: #9cdcfe;
-    --tag-success-bg: #233d32;
-    --tag-success-text: #85d995;
-    /* Markdown 代码块（夜间：中性深灰 VSCode Dark+） */
-    --md-code-bg: #1e1e1e;
-    --md-code-text: #d4d4d4;
-    --md-code-border: #3e3e42;
+    --bg-soft: #252526;
+    --bg-strong: #2d2d30;
+    --selection-text: #4a2c1b;
+    --selection-link: #6e3f23;
+    --selection-code-block: #1e3a5f;
+    --selection-code-inline: #1f4a5c;
+    --selection-katex: #4a3f17;
+    --selection-markdown: #33294a;
+    --selection-locked: #3a3a40;
+    --tip-text: #fdba74;
+    --tip-bg: #34251d;
+    --tip-border: #a85f2e;
+    --info-text: #9cdcfe;
+    --info-bg: #2a3d5a;
+    --info-border: #3b5b8a;
+    --warning-text: #facc15;
+    --warning-bg: #3b3018;
+    --warning-border: #a16207;
+    --success-text: #85d995;
+    --success-bg: #233d32;
+    --success-border: #3f6b53;
+    --dev-text: #d8b4fe;
+    --dev-bg: #302444;
+    --dev-border: #7e5bb5;
+    --danger-text: #f14c4c;
+    --danger-bg: #3d2427;
+    --danger-border: #a13a3a;
+    --red-deep: #4a1f24;
+    --yellow-deep: #3f3214;
+    --green-deep: #1e3a2b;
+    --blue-deep: #1f304d;
+    --purple-deep: #2f2340;
+    --red: #f87171;
+    --yellow: #facc15;
+    --green: #4ade80;
+    --blue: #60a5fa;
+    --purple: #c084fc;
+    --red-light: #fecaca;
+    --yellow-light: #fef3c7;
+    --green-light: #bbf7d0;
+    --blue-light: #bfdbfe;
+    --purple-light: #e9d5ff;
+    /* 旧变量兼容别名（全部指向颜色表令牌） */
+    --primary-dark: var(--primary-400);
+    --primary-light: var(--primary-900);
+    --white: var(--primary-100);
+    --bg-page: var(--bg);
+    --surface: var(--bg-soft);
+    --surface-soft: var(--bg-strong);
+    --danger: var(--danger-text);
+    --success: var(--success-text);
+    --tag-info-bg: var(--info-bg);
+    --tag-info-text: var(--info-text);
+    --tag-success-bg: var(--success-bg);
+    --tag-success-text: var(--success-text);
+    --md-code-bg: var(--bg);
+    --md-code-text: var(--neutral-300);
+    --md-code-border: var(--neutral-600);
+    --text: var(--neutral-300);
+    --text-light: var(--neutral-400);
+    --border: var(--neutral-600);
+    --border-strong: var(--neutral-500);
+    --checkbox-border: var(--neutral-500);
+    --disabled-bg: var(--bg-strong);
+    --disabled-border: var(--neutral-600);
+    --disabled-text: var(--neutral-400);
+    --brutal-hard: var(--neutral-300);
+  }
+
+  :root[data-style="brutalism"][data-theme="dark"] {
+    /* ===== 颜色表（颜色表.xlsx）· 新粗野主义 / 夜间模式 ===== */
+    --primary-900: #34251d;
+    --primary-800: #4a2c1b;
+    --primary-700: #6e3f23;
+    --primary: #a85f2e;
+    --primary-400: #d98a55;
+    --primary-300: #e8ae86;
+    --primary-100: #f7dcc8;
+    --neutral-900: #121211;
+    --neutral-800: #1a1a18;
+    --neutral-700: #242420;
+    --neutral-600: #32322c;
+    --neutral-500: #8a877d;
+    --neutral-400: #c8c4b8;
+    --neutral-300: #f5f2e8;
+    --overlay: rgba(0,0,0,.55);
+    --overlay-light: rgba(0,0,0,.25);
+    --overlay-strong: rgba(0,0,0,.75);
+    --bg: #1a1a18;
+    --bg-soft: #242420;
+    --bg-strong: #32322c;
+    --selection-text: #4a2c1b;
+    --selection-link: #6e3f23;
+    --selection-code-block: #1e3a5f;
+    --selection-code-inline: #1f4a5c;
+    --selection-katex: #4a3f17;
+    --selection-markdown: #33294a;
+    --selection-locked: #3a3a40;
+    --tip-text: #fdba74;
+    --tip-bg: #34251d;
+    --tip-border: #a85f2e;
+    --info-text: #9cdcfe;
+    --info-bg: #2a3d5a;
+    --info-border: #3b5b8a;
+    --warning-text: #facc15;
+    --warning-bg: #3b3018;
+    --warning-border: #a16207;
+    --success-text: #85d995;
+    --success-bg: #233d32;
+    --success-border: #3f6b53;
+    --dev-text: #d8b4fe;
+    --dev-bg: #302444;
+    --dev-border: #7e5bb5;
+    --danger-text: #f14c4c;
+    --danger-bg: #3d2427;
+    --danger-border: #a13a3a;
+    --red-deep: #4a1f24;
+    --yellow-deep: #3f3214;
+    --green-deep: #1e3a2b;
+    --blue-deep: #1f304d;
+    --purple-deep: #2f2340;
+    --red: #f87171;
+    --yellow: #facc15;
+    --green: #4ade80;
+    --blue: #60a5fa;
+    --purple: #c084fc;
+    --red-light: #fecaca;
+    --yellow-light: #fef3c7;
+    --green-light: #bbf7d0;
+    --blue-light: #bfdbfe;
+    --purple-light: #e9d5ff;
+    /* 旧变量兼容别名（全部指向颜色表令牌） */
+    --primary-dark: var(--primary-400);
+    --primary-light: var(--primary-900);
+    --white: var(--primary-100);
+    --bg-page: var(--bg);
+    --surface: var(--bg-soft);
+    --surface-soft: var(--bg-strong);
+    --danger: var(--danger-text);
+    --success: var(--success-text);
+    --tag-info-bg: var(--info-bg);
+    --tag-info-text: var(--info-text);
+    --tag-success-bg: var(--success-bg);
+    --tag-success-text: var(--success-text);
+    --md-code-bg: var(--bg);
+    --md-code-text: var(--neutral-300);
+    --md-code-border: var(--neutral-600);
+    --text: var(--neutral-300);
+    --text-light: var(--neutral-400);
+    --border: var(--neutral-300);
+    --border-strong: var(--neutral-300);
+    --checkbox-border: var(--neutral-300);
+    --disabled-bg: var(--bg-strong);
+    --disabled-border: var(--neutral-300);
+    --disabled-text: var(--neutral-500);
+    --brutal-hard: var(--neutral-300);
+  }
+
+  :root[data-style="swiss"][data-theme="dark"] {
+    /* ===== 颜色表（颜色表.xlsx）· 瑞士风格 / 夜间模式 ===== */
+    --primary-900: #34251d;
+    --primary-800: #4a2c1b;
+    --primary-700: #6e3f23;
+    --primary: #a85f2e;
+    --primary-400: #d98a55;
+    --primary-300: #e8ae86;
+    --primary-100: #f7dcc8;
+    --neutral-900: #0a0a0a;
+    --neutral-800: #111111;
+    --neutral-700: #1c1c1c;
+    --neutral-600: #333333;
+    --neutral-500: #777777;
+    --neutral-400: #cccccc;
+    --neutral-300: #ffffff;
+    --overlay: rgba(0,0,0,.55);
+    --overlay-light: rgba(0,0,0,.25);
+    --overlay-strong: rgba(0,0,0,.75);
+    --bg: #0a0a0a;
+    --bg-soft: #111111;
+    --bg-strong: #1c1c1c;
+    --selection-text: #4a2c1b;
+    --selection-link: #6e3f23;
+    --selection-code-block: #1e3a5f;
+    --selection-code-inline: #1f4a5c;
+    --selection-katex: #4a3f17;
+    --selection-markdown: #33294a;
+    --selection-locked: #3a3a40;
+    --tip-text: #fdba74;
+    --tip-bg: #34251d;
+    --tip-border: #a85f2e;
+    --info-text: #9cdcfe;
+    --info-bg: #2a3d5a;
+    --info-border: #3b5b8a;
+    --warning-text: #facc15;
+    --warning-bg: #3b3018;
+    --warning-border: #a16207;
+    --success-text: #85d995;
+    --success-bg: #233d32;
+    --success-border: #3f6b53;
+    --dev-text: #d8b4fe;
+    --dev-bg: #302444;
+    --dev-border: #7e5bb5;
+    --danger-text: #f14c4c;
+    --danger-bg: #3d2427;
+    --danger-border: #a13a3a;
+    --red-deep: #4a1f24;
+    --yellow-deep: #3f3214;
+    --green-deep: #1e3a2b;
+    --blue-deep: #1f304d;
+    --purple-deep: #2f2340;
+    --red: #f87171;
+    --yellow: #facc15;
+    --green: #4ade80;
+    --blue: #60a5fa;
+    --purple: #c084fc;
+    --red-light: #fecaca;
+    --yellow-light: #fef3c7;
+    --green-light: #bbf7d0;
+    --blue-light: #bfdbfe;
+    --purple-light: #e9d5ff;
+    /* 旧变量兼容别名（全部指向颜色表令牌） */
+    --primary-dark: var(--primary-400);
+    --primary-light: var(--primary-900);
+    --white: var(--primary-100);
+    --bg-page: var(--bg);
+    --surface: var(--bg-soft);
+    --surface-soft: var(--bg-strong);
+    --danger: var(--danger-text);
+    --success: var(--success-text);
+    --tag-info-bg: var(--info-bg);
+    --tag-info-text: var(--info-text);
+    --tag-success-bg: var(--success-bg);
+    --tag-success-text: var(--success-text);
+    --md-code-bg: var(--bg);
+    --md-code-text: var(--neutral-300);
+    --md-code-border: var(--neutral-600);
+    --text: var(--neutral-300);
+    --text-light: var(--neutral-400);
+    --border: var(--neutral-300);
+    --border-strong: var(--neutral-300);
+    --checkbox-border: var(--neutral-300);
+    --disabled-bg: var(--bg-strong);
+    --disabled-border: var(--neutral-300);
+    --disabled-text: var(--neutral-500);
+    --brutal-hard: var(--neutral-300);
+  }
+
+  :root[data-style="accessible"][data-theme="dark"] {
+    /* ===== 颜色表（颜色表.xlsx）· 无障碍伦理 / 夜间模式 ===== */
+    --primary-900: #34251d;
+    --primary-800: #4a2c1b;
+    --primary-700: #6e3f23;
+    --primary: #a85f2e;
+    --primary-400: #d98a55;
+    --primary-300: #e8ae86;
+    --primary-100: #f7dcc8;
+    --neutral-900: #000000;
+    --neutral-800: #0e0e0e;
+    --neutral-700: #1b1b1b;
+    --neutral-600: #333333;
+    --neutral-500: #999999;
+    --neutral-400: #b0b0b0;
+    --neutral-300: #e6e6e6;
+    --overlay: rgba(0,0,0,.55);
+    --overlay-light: rgba(0,0,0,.25);
+    --overlay-strong: rgba(0,0,0,.75);
+    --bg: #000000;
+    --bg-soft: #0e0e0e;
+    --bg-strong: #1b1b1b;
+    --selection-text: #4a2c1b;
+    --selection-link: #6e3f23;
+    --selection-code-block: #1e3a5f;
+    --selection-code-inline: #1f4a5c;
+    --selection-katex: #4a3f17;
+    --selection-markdown: #33294a;
+    --selection-locked: #3a3a40;
+    --tip-text: #fdba74;
+    --tip-bg: #34251d;
+    --tip-border: #a85f2e;
+    --info-text: #9cdcfe;
+    --info-bg: #2a3d5a;
+    --info-border: #3b5b8a;
+    --warning-text: #facc15;
+    --warning-bg: #3b3018;
+    --warning-border: #a16207;
+    --success-text: #85d995;
+    --success-bg: #233d32;
+    --success-border: #3f6b53;
+    --dev-text: #d8b4fe;
+    --dev-bg: #302444;
+    --dev-border: #7e5bb5;
+    --danger-text: #f14c4c;
+    --danger-bg: #3d2427;
+    --danger-border: #a13a3a;
+    --red-deep: #4a1f24;
+    --yellow-deep: #3f3214;
+    --green-deep: #1e3a2b;
+    --blue-deep: #1f304d;
+    --purple-deep: #2f2340;
+    --red: #f87171;
+    --yellow: #facc15;
+    --green: #4ade80;
+    --blue: #60a5fa;
+    --purple: #c084fc;
+    --red-light: #fecaca;
+    --yellow-light: #fef3c7;
+    --green-light: #bbf7d0;
+    --blue-light: #bfdbfe;
+    --purple-light: #e9d5ff;
+    /* 旧变量兼容别名（全部指向颜色表令牌） */
+    --primary-dark: var(--primary-400);
+    --primary-light: var(--primary-900);
+    --white: var(--primary-100);
+    --bg-page: var(--bg);
+    --surface: var(--bg-soft);
+    --surface-soft: var(--bg-strong);
+    --danger: var(--danger-text);
+    --success: var(--success-text);
+    --tag-info-bg: var(--info-bg);
+    --tag-info-text: var(--info-text);
+    --tag-success-bg: var(--success-bg);
+    --tag-success-text: var(--success-text);
+    --md-code-bg: var(--bg);
+    --md-code-text: var(--neutral-300);
+    --md-code-border: var(--neutral-600);
+    --text: var(--neutral-300);
+    --text-light: var(--neutral-400);
+    --border: var(--neutral-300);
+    --border-strong: var(--neutral-300);
+    --checkbox-border: var(--neutral-300);
+    --disabled-bg: var(--bg-strong);
+    --disabled-border: var(--neutral-500);
+    --disabled-text: var(--neutral-400);
+    --brutal-hard: var(--neutral-300);
+  }
+
+  :root[data-style="flat-design"][data-theme="dark"] {
+    /* ===== 颜色表（颜色表.xlsx）· 扁平设计 / 夜间模式 ===== */
+    --primary-900: #34251d;
+    --primary-800: #4a2c1b;
+    --primary-700: #6e3f23;
+    --primary: #a85f2e;
+    --primary-400: #d98a55;
+    --primary-300: #e8ae86;
+    --primary-100: #f7dcc8;
+    --neutral-900: #0e1014;
+    --neutral-800: #161a20;
+    --neutral-700: #232830;
+    --neutral-600: #343c48;
+    --neutral-500: #565f6d;
+    --neutral-400: #7c8694;
+    --neutral-300: #bcc3ce;
+    --overlay: rgba(0,0,0,.55);
+    --overlay-light: rgba(0,0,0,.25);
+    --overlay-strong: rgba(0,0,0,.75);
+    --bg: #0e1014;
+    --bg-soft: #161a20;
+    --bg-strong: #232830;
+    --selection-text: #4a2c1b;
+    --selection-link: #6e3f23;
+    --selection-code-block: #1e3a5f;
+    --selection-code-inline: #1f4a5c;
+    --selection-katex: #4a3f17;
+    --selection-markdown: #33294a;
+    --selection-locked: #3a3a40;
+    --tip-text: #fdba74;
+    --tip-bg: #34251d;
+    --tip-border: #a85f2e;
+    --info-text: #9cdcfe;
+    --info-bg: #2a3d5a;
+    --info-border: #3b5b8a;
+    --warning-text: #facc15;
+    --warning-bg: #3b3018;
+    --warning-border: #a16207;
+    --success-text: #85d995;
+    --success-bg: #233d32;
+    --success-border: #3f6b53;
+    --dev-text: #d8b4fe;
+    --dev-bg: #302444;
+    --dev-border: #7e5bb5;
+    --danger-text: #f14c4c;
+    --danger-bg: #3d2427;
+    --danger-border: #a13a3a;
+    --red-deep: #4a1f24;
+    --yellow-deep: #3f3214;
+    --green-deep: #1e3a2b;
+    --blue-deep: #1f304d;
+    --purple-deep: #2f2340;
+    --red: #f87171;
+    --yellow: #facc15;
+    --green: #4ade80;
+    --blue: #60a5fa;
+    --purple: #c084fc;
+    --red-light: #fecaca;
+    --yellow-light: #fef3c7;
+    --green-light: #bbf7d0;
+    --blue-light: #bfdbfe;
+    --purple-light: #e9d5ff;
+    /* 旧变量兼容别名（全部指向颜色表令牌） */
+    --primary-dark: var(--primary-400);
+    --primary-light: var(--primary-900);
+    --white: var(--primary-100);
+    --bg-page: var(--bg);
+    --surface: var(--bg-soft);
+    --surface-soft: var(--bg-strong);
+    --danger: var(--danger-text);
+    --success: var(--success-text);
+    --tag-info-bg: var(--info-bg);
+    --tag-info-text: var(--info-text);
+    --tag-success-bg: var(--success-bg);
+    --tag-success-text: var(--success-text);
+    --md-code-bg: var(--bg);
+    --md-code-text: var(--neutral-300);
+    --md-code-border: var(--neutral-600);
+    --text: var(--neutral-300);
+    --text-light: var(--neutral-400);
+    --border: var(--neutral-600);
+    --border-strong: var(--neutral-500);
+    --checkbox-border: var(--neutral-500);
+    --disabled-bg: var(--bg-strong);
+    --disabled-border: var(--neutral-500);
+    --disabled-text: var(--neutral-400);
+    --brutal-hard: var(--neutral-500);
   }
 
   :root[data-theme="deep"] {
-    color-scheme: dark;
-    /* 深色模式：深蓝灰底色（接近示例 #1e1e2e），配柔和橙金色强调 */
+    /* ===== 颜色表（颜色表.xlsx）· 经典风 / 深色模式 ===== */
+    --primary-900: #3b2d2b;
+    --primary-800: #59392e;
+    --primary-700: #8a5236;
     --primary: #c97b44;
-    --primary-dark: #fab387;
-    --primary-light: #3b2d2b;
-    --text: #cdd6f4;
-    --text-light: #a6adc8;
+    --primary-400: #fab387;
+    --primary-300: #fbc7a6;
+    --primary-100: #fde4d3;
+    --neutral-900: #151521;
+    --neutral-800: #1e1e2e;
+    --neutral-700: #2a2a3d;
+    --neutral-600: #45475a;
+    --neutral-500: #585b70;
+    --neutral-400: #a6adc8;
+    --neutral-300: #cdd6f4;
+    --overlay: rgba(0,0,0,.60);
+    --overlay-light: rgba(0,0,0,.30);
+    --overlay-strong: rgba(0,0,0,.80);
     --bg: #1e1e2e;
-    --bg-page: #1e1e2e;
-    --surface: #2a2a3d;
-    --surface-soft: #313244;
-    --border: #45475a;
-    --border-strong: #585b70;
-    --checkbox-border: #585b70;
-    --danger: #f38ba8;
-    --success: #a6e3a1;
-    --disabled-bg: #313244;
-    --disabled-border: #45475a;
-    --disabled-text: #7f849c;
-    --tag-info-bg: #2a3a5a;
-    --tag-info-text: #89b4fa;
-    --tag-success-bg: #2a4234;
-    --tag-success-text: #a6e3a1;
-    /* Markdown 代码块（深色：深蓝灰 Catppuccin） */
-    --md-code-bg: #24242f;
-    --md-code-text: #cdd6f4;
-    --md-code-border: #45475a;
+    --bg-soft: #2a2a3d;
+    --bg-strong: #313244;
+    --selection-text: #4b372f;
+    --selection-link: #6b4530;
+    --selection-code-block: #223a5e;
+    --selection-code-inline: #1f4657;
+    --selection-katex: #4a3e1f;
+    --selection-markdown: #3a2e52;
+    --selection-locked: #3a3a48;
+    --tip-text: #fab387;
+    --tip-bg: #3b2d2b;
+    --tip-border: #c97b44;
+    --info-text: #89b4fa;
+    --info-bg: #2a3a5a;
+    --info-border: #4a6a9e;
+    --warning-text: #f9e2af;
+    --warning-bg: #3a3320;
+    --warning-border: #b08a3e;
+    --success-text: #a6e3a1;
+    --success-bg: #2a4234;
+    --success-border: #4e7a5e;
+    --dev-text: #cba6f7;
+    --dev-bg: #34294a;
+    --dev-border: #8a6bb8;
+    --danger-text: #f38ba8;
+    --danger-bg: #3d2430;
+    --danger-border: #a95369;
+    --red-deep: #3d2430;
+    --yellow-deep: #3a3320;
+    --green-deep: #243a30;
+    --blue-deep: #223355;
+    --purple-deep: #33294a;
+    --red: #f38ba8;
+    --yellow: #f9e2af;
+    --green: #a6e3a1;
+    --blue: #89b4fa;
+    --purple: #cba6f7;
+    --red-light: #fecdd3;
+    --yellow-light: #fef3c7;
+    --green-light: #d1fae5;
+    --blue-light: #dbeafe;
+    --purple-light: #ede9fe;
+    /* 旧变量兼容别名（全部指向颜色表令牌） */
+    --primary-dark: var(--primary-400);
+    --primary-light: var(--primary-900);
+    --white: var(--primary-100);
+    --bg-page: var(--bg);
+    --surface: var(--bg-soft);
+    --surface-soft: var(--bg-strong);
+    --danger: var(--danger-text);
+    --success: var(--success-text);
+    --tag-info-bg: var(--info-bg);
+    --tag-info-text: var(--info-text);
+    --tag-success-bg: var(--success-bg);
+    --tag-success-text: var(--success-text);
+    --md-code-bg: var(--bg);
+    --md-code-text: var(--neutral-300);
+    --md-code-border: var(--neutral-600);
+    --text: var(--neutral-300);
+    --text-light: var(--neutral-400);
+    --border: var(--neutral-600);
+    --border-strong: var(--neutral-500);
+    --checkbox-border: var(--neutral-500);
+    --disabled-bg: var(--bg-strong);
+    --disabled-border: var(--neutral-600);
+    --disabled-text: var(--neutral-400);
+    --brutal-hard: var(--neutral-300);
+  }
+
+  :root[data-style="brutalism"][data-theme="deep"] {
+    /* ===== 颜色表（颜色表.xlsx）· 新粗野主义 / 深色模式 ===== */
+    --primary-900: #3b2d2b;
+    --primary-800: #59392e;
+    --primary-700: #8a5236;
+    --primary: #c97b44;
+    --primary-400: #fab387;
+    --primary-300: #fbc7a6;
+    --primary-100: #fde4d3;
+    --neutral-900: #121827;
+    --neutral-800: #1b2438;
+    --neutral-700: #27324b;
+    --neutral-600: #4a5c85;
+    --neutral-500: #8a94ad;
+    --neutral-400: #c2cade;
+    --neutral-300: #f0f2f8;
+    --overlay: rgba(0,0,0,.60);
+    --overlay-light: rgba(0,0,0,.30);
+    --overlay-strong: rgba(0,0,0,.80);
+    --bg: #121827;
+    --bg-soft: #1b2438;
+    --bg-strong: #27324b;
+    --selection-text: #4b372f;
+    --selection-link: #6b4530;
+    --selection-code-block: #223a5e;
+    --selection-code-inline: #1f4657;
+    --selection-katex: #4a3e1f;
+    --selection-markdown: #3a2e52;
+    --selection-locked: #3a3a48;
+    --tip-text: #fab387;
+    --tip-bg: #3b2d2b;
+    --tip-border: #c97b44;
+    --info-text: #89b4fa;
+    --info-bg: #2a3a5a;
+    --info-border: #4a6a9e;
+    --warning-text: #f9e2af;
+    --warning-bg: #3a3320;
+    --warning-border: #b08a3e;
+    --success-text: #a6e3a1;
+    --success-bg: #2a4234;
+    --success-border: #4e7a5e;
+    --dev-text: #cba6f7;
+    --dev-bg: #34294a;
+    --dev-border: #8a6bb8;
+    --danger-text: #f38ba8;
+    --danger-bg: #3d2430;
+    --danger-border: #a95369;
+    --red-deep: #3d2430;
+    --yellow-deep: #3a3320;
+    --green-deep: #243a30;
+    --blue-deep: #223355;
+    --purple-deep: #33294a;
+    --red: #f38ba8;
+    --yellow: #f9e2af;
+    --green: #a6e3a1;
+    --blue: #89b4fa;
+    --purple: #cba6f7;
+    --red-light: #fecdd3;
+    --yellow-light: #fef3c7;
+    --green-light: #d1fae5;
+    --blue-light: #dbeafe;
+    --purple-light: #ede9fe;
+    /* 旧变量兼容别名（全部指向颜色表令牌） */
+    --primary-dark: var(--primary-400);
+    --primary-light: var(--primary-900);
+    --white: var(--primary-100);
+    --bg-page: var(--bg);
+    --surface: var(--bg-soft);
+    --surface-soft: var(--bg-strong);
+    --danger: var(--danger-text);
+    --success: var(--success-text);
+    --tag-info-bg: var(--info-bg);
+    --tag-info-text: var(--info-text);
+    --tag-success-bg: var(--success-bg);
+    --tag-success-text: var(--success-text);
+    --md-code-bg: var(--bg);
+    --md-code-text: var(--neutral-300);
+    --md-code-border: var(--neutral-600);
+    --text: var(--neutral-300);
+    --text-light: var(--neutral-400);
+    --border: var(--neutral-300);
+    --border-strong: var(--neutral-300);
+    --checkbox-border: var(--neutral-300);
+    --disabled-bg: var(--bg-strong);
+    --disabled-border: var(--neutral-300);
+    --disabled-text: var(--neutral-500);
+    --brutal-hard: var(--neutral-300);
+  }
+
+  :root[data-style="swiss"][data-theme="deep"] {
+    /* ===== 颜色表（颜色表.xlsx）· 瑞士风格 / 深色模式 ===== */
+    --primary-900: #3b2d2b;
+    --primary-800: #59392e;
+    --primary-700: #8a5236;
+    --primary: #c97b44;
+    --primary-400: #fab387;
+    --primary-300: #fbc7a6;
+    --primary-100: #fde4d3;
+    --neutral-900: #0b1324;
+    --neutral-800: #111c33;
+    --neutral-700: #1b2a48;
+    --neutral-600: #2c4266;
+    --neutral-500: #8a96b3;
+    --neutral-400: #d0d8ea;
+    --neutral-300: #ffffff;
+    --overlay: rgba(0,0,0,.60);
+    --overlay-light: rgba(0,0,0,.30);
+    --overlay-strong: rgba(0,0,0,.80);
+    --bg: #0b1324;
+    --bg-soft: #111c33;
+    --bg-strong: #1b2a48;
+    --selection-text: #4b372f;
+    --selection-link: #6b4530;
+    --selection-code-block: #223a5e;
+    --selection-code-inline: #1f4657;
+    --selection-katex: #4a3e1f;
+    --selection-markdown: #3a2e52;
+    --selection-locked: #3a3a48;
+    --tip-text: #fab387;
+    --tip-bg: #3b2d2b;
+    --tip-border: #c97b44;
+    --info-text: #89b4fa;
+    --info-bg: #2a3a5a;
+    --info-border: #4a6a9e;
+    --warning-text: #f9e2af;
+    --warning-bg: #3a3320;
+    --warning-border: #b08a3e;
+    --success-text: #a6e3a1;
+    --success-bg: #2a4234;
+    --success-border: #4e7a5e;
+    --dev-text: #cba6f7;
+    --dev-bg: #34294a;
+    --dev-border: #8a6bb8;
+    --danger-text: #f38ba8;
+    --danger-bg: #3d2430;
+    --danger-border: #a95369;
+    --red-deep: #3d2430;
+    --yellow-deep: #3a3320;
+    --green-deep: #243a30;
+    --blue-deep: #223355;
+    --purple-deep: #33294a;
+    --red: #f38ba8;
+    --yellow: #f9e2af;
+    --green: #a6e3a1;
+    --blue: #89b4fa;
+    --purple: #cba6f7;
+    --red-light: #fecdd3;
+    --yellow-light: #fef3c7;
+    --green-light: #d1fae5;
+    --blue-light: #dbeafe;
+    --purple-light: #ede9fe;
+    /* 旧变量兼容别名（全部指向颜色表令牌） */
+    --primary-dark: var(--primary-400);
+    --primary-light: var(--primary-900);
+    --white: var(--primary-100);
+    --bg-page: var(--bg);
+    --surface: var(--bg-soft);
+    --surface-soft: var(--bg-strong);
+    --danger: var(--danger-text);
+    --success: var(--success-text);
+    --tag-info-bg: var(--info-bg);
+    --tag-info-text: var(--info-text);
+    --tag-success-bg: var(--success-bg);
+    --tag-success-text: var(--success-text);
+    --md-code-bg: var(--bg);
+    --md-code-text: var(--neutral-300);
+    --md-code-border: var(--neutral-600);
+    --text: var(--neutral-300);
+    --text-light: var(--neutral-400);
+    --border: var(--neutral-300);
+    --border-strong: var(--neutral-300);
+    --checkbox-border: var(--neutral-300);
+    --disabled-bg: var(--bg-strong);
+    --disabled-border: var(--neutral-300);
+    --disabled-text: var(--neutral-500);
+    --brutal-hard: var(--neutral-300);
+  }
+
+  :root[data-style="accessible"][data-theme="deep"] {
+    /* ===== 颜色表（颜色表.xlsx）· 无障碍伦理 / 深色模式 ===== */
+    --primary-900: #3b2d2b;
+    --primary-800: #59392e;
+    --primary-700: #8a5236;
+    --primary: #c97b44;
+    --primary-400: #fab387;
+    --primary-300: #fbc7a6;
+    --primary-100: #fde4d3;
+    --neutral-900: #07101f;
+    --neutral-800: #101a2e;
+    --neutral-700: #1a2740;
+    --neutral-600: #2c3d5c;
+    --neutral-500: #99a4bd;
+    --neutral-400: #b8c2d8;
+    --neutral-300: #e2e8f5;
+    --overlay: rgba(0,0,0,.60);
+    --overlay-light: rgba(0,0,0,.30);
+    --overlay-strong: rgba(0,0,0,.80);
+    --bg: #07101f;
+    --bg-soft: #101a2e;
+    --bg-strong: #1a2740;
+    --selection-text: #4b372f;
+    --selection-link: #6b4530;
+    --selection-code-block: #223a5e;
+    --selection-code-inline: #1f4657;
+    --selection-katex: #4a3e1f;
+    --selection-markdown: #3a2e52;
+    --selection-locked: #3a3a48;
+    --tip-text: #fab387;
+    --tip-bg: #3b2d2b;
+    --tip-border: #c97b44;
+    --info-text: #89b4fa;
+    --info-bg: #2a3a5a;
+    --info-border: #4a6a9e;
+    --warning-text: #f9e2af;
+    --warning-bg: #3a3320;
+    --warning-border: #b08a3e;
+    --success-text: #a6e3a1;
+    --success-bg: #2a4234;
+    --success-border: #4e7a5e;
+    --dev-text: #cba6f7;
+    --dev-bg: #34294a;
+    --dev-border: #8a6bb8;
+    --danger-text: #f38ba8;
+    --danger-bg: #3d2430;
+    --danger-border: #a95369;
+    --red-deep: #3d2430;
+    --yellow-deep: #3a3320;
+    --green-deep: #243a30;
+    --blue-deep: #223355;
+    --purple-deep: #33294a;
+    --red: #f38ba8;
+    --yellow: #f9e2af;
+    --green: #a6e3a1;
+    --blue: #89b4fa;
+    --purple: #cba6f7;
+    --red-light: #fecdd3;
+    --yellow-light: #fef3c7;
+    --green-light: #d1fae5;
+    --blue-light: #dbeafe;
+    --purple-light: #ede9fe;
+    /* 旧变量兼容别名（全部指向颜色表令牌） */
+    --primary-dark: var(--primary-400);
+    --primary-light: var(--primary-900);
+    --white: var(--primary-100);
+    --bg-page: var(--bg);
+    --surface: var(--bg-soft);
+    --surface-soft: var(--bg-strong);
+    --danger: var(--danger-text);
+    --success: var(--success-text);
+    --tag-info-bg: var(--info-bg);
+    --tag-info-text: var(--info-text);
+    --tag-success-bg: var(--success-bg);
+    --tag-success-text: var(--success-text);
+    --md-code-bg: var(--bg);
+    --md-code-text: var(--neutral-300);
+    --md-code-border: var(--neutral-600);
+    --text: var(--neutral-300);
+    --text-light: var(--neutral-400);
+    --border: var(--neutral-300);
+    --border-strong: var(--neutral-300);
+    --checkbox-border: var(--neutral-300);
+    --disabled-bg: var(--bg-strong);
+    --disabled-border: var(--neutral-500);
+    --disabled-text: var(--neutral-400);
+    --brutal-hard: var(--neutral-300);
+  }
+
+  :root[data-style="flat-design"][data-theme="deep"] {
+    /* ===== 颜色表（颜色表.xlsx）· 扁平设计 / 深色模式 ===== */
+    --primary-900: #3b2d2b;
+    --primary-800: #59392e;
+    --primary-700: #8a5236;
+    --primary: #c97b44;
+    --primary-400: #fab387;
+    --primary-300: #fbc7a6;
+    --primary-100: #fde4d3;
+    --neutral-900: #0b1324;
+    --neutral-800: #131d33;
+    --neutral-700: #1d2a45;
+    --neutral-600: #32415e;
+    --neutral-500: #51648a;
+    --neutral-400: #8a9ab8;
+    --neutral-300: #bdcae4;
+    --overlay: rgba(0,0,0,.60);
+    --overlay-light: rgba(0,0,0,.30);
+    --overlay-strong: rgba(0,0,0,.80);
+    --bg: #0b1324;
+    --bg-soft: #131d33;
+    --bg-strong: #1d2a45;
+    --selection-text: #4b372f;
+    --selection-link: #6b4530;
+    --selection-code-block: #223a5e;
+    --selection-code-inline: #1f4657;
+    --selection-katex: #4a3e1f;
+    --selection-markdown: #3a2e52;
+    --selection-locked: #3a3a48;
+    --tip-text: #fab387;
+    --tip-bg: #3b2d2b;
+    --tip-border: #c97b44;
+    --info-text: #89b4fa;
+    --info-bg: #2a3a5a;
+    --info-border: #4a6a9e;
+    --warning-text: #f9e2af;
+    --warning-bg: #3a3320;
+    --warning-border: #b08a3e;
+    --success-text: #a6e3a1;
+    --success-bg: #2a4234;
+    --success-border: #4e7a5e;
+    --dev-text: #cba6f7;
+    --dev-bg: #34294a;
+    --dev-border: #8a6bb8;
+    --danger-text: #f38ba8;
+    --danger-bg: #3d2430;
+    --danger-border: #a95369;
+    --red-deep: #3d2430;
+    --yellow-deep: #3a3320;
+    --green-deep: #243a30;
+    --blue-deep: #223355;
+    --purple-deep: #33294a;
+    --red: #f38ba8;
+    --yellow: #f9e2af;
+    --green: #a6e3a1;
+    --blue: #89b4fa;
+    --purple: #cba6f7;
+    --red-light: #fecdd3;
+    --yellow-light: #fef3c7;
+    --green-light: #d1fae5;
+    --blue-light: #dbeafe;
+    --purple-light: #ede9fe;
+    /* 旧变量兼容别名（全部指向颜色表令牌） */
+    --primary-dark: var(--primary-400);
+    --primary-light: var(--primary-900);
+    --white: var(--primary-100);
+    --bg-page: var(--bg);
+    --surface: var(--bg-soft);
+    --surface-soft: var(--bg-strong);
+    --danger: var(--danger-text);
+    --success: var(--success-text);
+    --tag-info-bg: var(--info-bg);
+    --tag-info-text: var(--info-text);
+    --tag-success-bg: var(--success-bg);
+    --tag-success-text: var(--success-text);
+    --md-code-bg: var(--bg);
+    --md-code-text: var(--neutral-300);
+    --md-code-border: var(--neutral-600);
+    --text: var(--neutral-300);
+    --text-light: var(--neutral-400);
+    --border: var(--neutral-600);
+    --border-strong: var(--neutral-500);
+    --checkbox-border: var(--neutral-500);
+    --disabled-bg: var(--bg-strong);
+    --disabled-border: var(--neutral-500);
+    --disabled-text: var(--neutral-400);
+    --brutal-hard: var(--neutral-500);
   }
 
   html.theme-transition,
@@ -211,7 +1456,7 @@
   /* 夜间 / 深色模式：在星星背景上叠一层半透明黑，降低亮度但保留图案 */
   :root[data-theme="dark"] body::before,
   :root[data-theme="deep"] body::before {
-    background-image: linear-gradient(rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0.55)), url("/background/background.png");
+    background-image: linear-gradient(var(--overlay), var(--overlay)), url("/background/background.png");
   }
 
   /* 输入框获得焦点时，只模糊背景层 */
@@ -233,7 +1478,7 @@
     padding: 0 32px;
     background: var(--surface);
     /* 底部边缘阴影（仿励洋 OJ / Semantic UI menu 的 0 1px 3px rgba(0,0,0,.1)） */
-    box-shadow: 0 1px 3px 0 rgba(34, 36, 38, 0.15), 0 2px 8px 0 rgba(0, 0, 0, 0.05);
+    box-shadow: 0 1px 3px 0 var(--overlay-light), 0 2px 8px 0 var(--overlay-light);
   }
 
   .navbar .logo {
@@ -334,12 +1579,12 @@
     text-align: left;
     cursor: pointer;
   }
-  .style-option[data-style-value="classic"] { --style-dot: #ea580c; }
-  .style-option[data-style-value="ai"] { --style-dot: #f97316; }
-  .style-option[data-style-value="brutalism"] { --style-dot: #c5c2b9; }
-  .style-option[data-style-value="swiss"] { --style-dot: #f97316; }
-  .style-option[data-style-value="accessible"] { --style-dot: #111111; }
-  .style-option[data-style-value="flat-design"] { --style-dot: #ffedd5; }
+  .style-option[data-style-value="classic"] { --style-dot: var(--primary-700); }
+  .style-option[data-style-value="ai"] { --style-dot: var(--primary); }
+  .style-option[data-style-value="brutalism"] { --style-dot: var(--neutral-400); }
+  .style-option[data-style-value="swiss"] { --style-dot: var(--primary); }
+  .style-option[data-style-value="accessible"] { --style-dot: var(--text); }
+  .style-option[data-style-value="flat-design"] { --style-dot: var(--primary-100); }
   .style-dot {
     flex: 0 0 auto;
     width: 12px;
@@ -397,7 +1642,7 @@
     min-width: 180px;
     background: var(--surface);
     border-radius: 4px;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    box-shadow: 0 2px 8px var(--overlay-light);
     padding: 6px;
     opacity: 0;
     visibility: hidden;
@@ -526,7 +1771,7 @@
   .ripple-host .ripple {
     position: absolute;
     border-radius: 50%;
-    background: rgba(0, 0, 0, 0.12);
+    background: var(--overlay-light);
     transform: scale(0);
     opacity: 1;
     pointer-events: none;
@@ -612,7 +1857,7 @@
     border: 1px solid var(--border);
     border-left: 4px solid var(--primary);
     border-radius: 6px;
-    box-shadow: 0 6px 24px rgba(249, 115, 22, 0.15);
+    box-shadow: 0 6px 24px color-mix(in srgb, var(--primary) 15%, transparent);
     color: var(--text);
     font-size: 15px;
     opacity: 0;
@@ -653,7 +1898,7 @@
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: 8px;
-    box-shadow: 0 2px 10px rgba(249, 115, 22, 0.08);
+    box-shadow: 0 2px 10px color-mix(in srgb, var(--primary) 8%, transparent);
     text-align: center;
   }
 
@@ -666,7 +1911,7 @@
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: 4px;
-    box-shadow: 0 1px 4px rgba(249, 115, 22, 0.05);
+    box-shadow: 0 1px 4px color-mix(in srgb, var(--primary) 5%, transparent);
   }
 
   .err-code { font-size: 64px; font-weight: bold; color: var(--primary); line-height: 1; }
@@ -888,7 +2133,7 @@
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: 6px;
-    box-shadow: 0 6px 20px rgba(249, 115, 22, 0.12);
+    box-shadow: 0 6px 20px color-mix(in srgb, var(--primary) 12%, transparent);
     opacity: 0;
     visibility: hidden;
     transform: translateY(-6px);
@@ -1096,14 +2341,14 @@
 
   /* ---------- 经典风：当前样式，去除 AI 感的橙光渐变，收敛为中性阴影与克制动效 ---------- */
   :root[data-style="classic"] .navbar {
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    box-shadow: 0 1px 3px var(--overlay-light);
   }
   :root[data-style="classic"] .err-card,
   :root[data-style="classic"] .status-card,
   :root[data-style="classic"] .user-card,
   :root[data-style="classic"] .admin-card,
   :root[data-style="classic"] .open-card {
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+    box-shadow: 0 2px 10px var(--overlay-light);
   }
   :root[data-style="classic"] .notice-card,
   :root[data-style="classic"] .about-card,
@@ -1112,14 +2357,14 @@
   :root[data-style="classic"] .lesson-list,
   :root[data-style="classic"] .problem-list,
   :root[data-style="classic"] .detail-error {
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    box-shadow: 0 1px 3px var(--overlay-light);
   }
   :root[data-style="classic"] .ms-panel,
   :root[data-style="classic"] .soon-notice {
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+    box-shadow: 0 6px 20px var(--overlay-light);
   }
   :root[data-style="classic"] .dropdown-menu {
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+    box-shadow: 0 4px 14px var(--overlay-light);
   }
   /* 经典风：卡片轻量入场淡入（借鉴 uxui 的克制过渡，不用夸张位移） */
   @keyframes classic-fade-in {
@@ -1182,7 +2427,7 @@
     .detail-error, .admin-card, .open-card, .change-item, .review-item
   ) {
     background-image: linear-gradient(135deg, rgba(255, 255, 255, 0.6), rgba(255, 237, 213, 0.3));
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.09), 0 2px 8px rgba(249, 115, 22, 0.08);
+    box-shadow: 0 10px 30px var(--overlay-light), 0 2px 8px color-mix(in srgb, var(--primary) 8%, transparent);
   }
   :root[data-style="ai"][data-theme="dark"] :is(
     .notice-card, .about-card, .lesson-card, .problem-card,
@@ -1190,7 +2435,7 @@
     .detail-error, .admin-card, .open-card, .change-item, .review-item
   ) {
     background-image: linear-gradient(135deg, rgba(255, 255, 255, 0.05), rgba(249, 115, 22, 0.04));
-    box-shadow: 0 12px 34px rgba(0, 0, 0, 0.45), 0 2px 8px rgba(249, 115, 22, 0.08);
+    box-shadow: 0 12px 34px var(--overlay), 0 2px 8px color-mix(in srgb, var(--primary) 8%, transparent);
   }
   :root[data-style="ai"][data-theme="deep"] :is(
     .notice-card, .about-card, .lesson-card, .problem-card,
@@ -1198,15 +2443,15 @@
     .detail-error, .admin-card, .open-card, .change-item, .review-item
   ) {
     background-image: linear-gradient(135deg, rgba(255, 255, 255, 0.06), rgba(249, 115, 22, 0.05));
-    box-shadow: 0 12px 34px rgba(0, 0, 0, 0.4), 0 2px 8px rgba(249, 115, 22, 0.1);
+    box-shadow: 0 12px 34px var(--overlay), 0 2px 8px color-mix(in srgb, var(--primary) 10%, transparent);
   }
   :root[data-style="ai"] .dropdown-menu,
   :root[data-style="ai"] .ms-panel,
   :root[data-style="ai"] .soon-notice {
-    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.16);
+    box-shadow: 0 12px 32px var(--overlay-light);
   }
   :root[data-style="ai"] .navbar {
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    box-shadow: 0 4px 20px var(--overlay-light);
   }
   /* 按钮点击短暂上移（由 nav.js 在点击时加 .ai-pop） */
   @keyframes ai-pop {
@@ -1217,7 +2462,7 @@
   :root[data-style="ai"] .ai-pop {
     animation: ai-pop 0.28s cubic-bezier(0.22, 0.68, 0, 1.2);
   }
-  :root[data-style="ai"] .ripple-host .ripple { background: rgba(249, 115, 22, 0.18); }
+  :root[data-style="ai"] .ripple-host .ripple { background: color-mix(in srgb, var(--primary) 18%, transparent); }
 
   /* ---------- 方角风格公共底座：新粗野主义 / 瑞士风格 / 无障碍伦理 / 扁平设计 ---------- */
   /* 四者均为直角、纯色背景、去掉背景图与模糊层；橙色主题色 --primary 始终不变 */
@@ -1258,51 +2503,6 @@
   }
 
   /* ---------- 新粗野主义（原「扁平风」重命名）：粗黑边线 + 硬偏移阴影 + 高对比 + 重字重 ---------- */
-  :root[data-style="brutalism"] {
-    --bg: #f5f1e6;
-    --bg-page: #f5f1e6;
-    --surface: #fffdf7;
-    --surface-soft: #ebe5d5;
-    --border: #1a1a1a;
-    --border-strong: #1a1a1a;
-    --checkbox-border: #1a1a1a;
-    --text: #141414;
-    --text-light: #444444;
-    --disabled-bg: #ebe5d5;
-    --disabled-border: #1a1a1a;
-    --disabled-text: #8a8578;
-    --brutal-hard: #1a1a1a;
-  }
-  :root[data-style="brutalism"][data-theme="dark"] {
-    --bg: #1a1a18;
-    --bg-page: #1a1a18;
-    --surface: #242420;
-    --surface-soft: #32322c;
-    --border: #f2eee2;
-    --border-strong: #f2eee2;
-    --checkbox-border: #f2eee2;
-    --text: #f5f2e8;
-    --text-light: #c8c4b8;
-    --disabled-bg: #32322c;
-    --disabled-border: #f2eee2;
-    --disabled-text: #8a877d;
-    --brutal-hard: #f2eee2;
-  }
-  :root[data-style="brutalism"][data-theme="deep"] {
-    --bg: #121827;
-    --bg-page: #121827;
-    --surface: #1b2438;
-    --surface-soft: #27324b;
-    --border: #f0f2f8;
-    --border-strong: #f0f2f8;
-    --checkbox-border: #f0f2f8;
-    --text: #f0f2f8;
-    --text-light: #c2cade;
-    --disabled-bg: #27324b;
-    --disabled-border: #f0f2f8;
-    --disabled-text: #8a94ad;
-    --brutal-hard: #f0f2f8;
-  }
   /* 原始点阵网格背景（参考 brutalism.html：radial-gradient 点阵 20px 网格） */
   :root[data-style="brutalism"] body::before {
     background-image: radial-gradient(circle, color-mix(in srgb, var(--brutal-hard) 22%, transparent) 1px, transparent 1px);
@@ -1359,49 +2559,6 @@
   }
 
   /* ---------- 瑞士风格：极简少色（纯橙 / 黑 / 白）+ 1px 细线 + 网格对齐 + 900 字重 ---------- */
-  :root[data-style="swiss"] {
-    /* 参考 swiss.html 四色克制系统：--paper #fafaf9 / --ink #1a1a1a / --muted #6b7280 / --line */
-    --bg: #fafaf9;
-    --bg-page: #fafaf9;
-    --surface: #ffffff;
-    --surface-soft: #f3f3f3;
-    --border: #111111;
-    --border-strong: #111111;
-    --checkbox-border: #111111;
-    --text: #1a1a1a;
-    --text-light: #6b7280;
-    --disabled-bg: #f3f3f3;
-    --disabled-border: #111111;
-    --disabled-text: #999999;
-  }
-  :root[data-style="swiss"][data-theme="dark"] {
-    --bg: #0a0a0a;
-    --bg-page: #0a0a0a;
-    --surface: #111111;
-    --surface-soft: #1c1c1c;
-    --border: #ffffff;
-    --border-strong: #ffffff;
-    --checkbox-border: #ffffff;
-    --text: #ffffff;
-    --text-light: #cccccc;
-    --disabled-bg: #1c1c1c;
-    --disabled-border: #ffffff;
-    --disabled-text: #777777;
-  }
-  :root[data-style="swiss"][data-theme="deep"] {
-    --bg: #0b1324;
-    --bg-page: #0b1324;
-    --surface: #111c33;
-    --surface-soft: #1b2a48;
-    --border: #ffffff;
-    --border-strong: #ffffff;
-    --checkbox-border: #ffffff;
-    --text: #ffffff;
-    --text-light: #d0d8ea;
-    --disabled-bg: #1b2a48;
-    --disabled-border: #ffffff;
-    --disabled-text: #8a96b3;
-  }
   :root[data-style="swiss"] :is(
     .navbar, .notice-card, .about-card, .lesson-card, .problem-card,
     .lesson-list, .problem-list, .err-card, .status-card, .user-card,
@@ -1443,48 +2600,6 @@
   }
 
   /* ---------- 无障碍伦理：WCAG AAA 对比度 + 清晰焦点框 + 44px 触摸目标 + 高可读字体 ---------- */
-  :root[data-style="accessible"] {
-    --bg: #ffffff;
-    --bg-page: #ffffff;
-    --surface: #ffffff;
-    --surface-soft: #f0f0f0;
-    --border: #222222;
-    --border-strong: #111111;
-    --checkbox-border: #111111;
-    --text: #0d0d0d;
-    --text-light: #333333;
-    --disabled-bg: #e5e5e5;
-    --disabled-border: #666666;
-    --disabled-text: #555555;
-  }
-  :root[data-style="accessible"][data-theme="dark"] {
-    --bg: #000000;
-    --bg-page: #000000;
-    --surface: #0e0e0e;
-    --surface-soft: #1b1b1b;
-    --border: #ffffff;
-    --border-strong: #ffffff;
-    --checkbox-border: #ffffff;
-    --text: #ffffff;
-    --text-light: #e6e6e6;
-    --disabled-bg: #1b1b1b;
-    --disabled-border: #999999;
-    --disabled-text: #b0b0b0;
-  }
-  :root[data-style="accessible"][data-theme="deep"] {
-    --bg: #07101f;
-    --bg-page: #07101f;
-    --surface: #101a2e;
-    --surface-soft: #1a2740;
-    --border: #ffffff;
-    --border-strong: #ffffff;
-    --checkbox-border: #ffffff;
-    --text: #ffffff;
-    --text-light: #e2e8f5;
-    --disabled-bg: #1a2740;
-    --disabled-border: #99a4bd;
-    --disabled-text: #b8c2d8;
-  }
   /* 参考 accessible.html：Atkinson Hyperlegible 低视力友好字体 + 16px/1.7 行高 */
   :root[data-style="accessible"] body {
     font-family: "Atkinson Hyperlegible", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans SC", sans-serif;
@@ -1526,7 +2641,7 @@
     .pref-tab[aria-selected="true"]
   ):not(.ux *):not(.fortune-calendar) {
     background: var(--primary) !important;
-    color: #111111 !important;
+    color: var(--neutral-900) !important;
     border-color: var(--border-strong) !important;
   }
   :root[data-style="accessible"] :is(button, .quick-links a, .err-actions a, .fav-btn, .admin-btn, .dropdown-btn, .ms-btn):not(.ux *):not(.fortune-calendar):hover {
@@ -1537,49 +2652,6 @@
   :root[data-style="accessible"] .navbar .logo { text-decoration: none; }
 
   /* ---------- 扁平设计：零阴影 + 纯色平涂 + 简洁元素 + 无立体感 ---------- */
-  :root[data-style="flat-design"] {
-    /* 参考 flat.html：#f0f4f8 淡蓝灰底 + 1px #e2e8f0 浅灰边 + 零阴影平涂，橙色主题色保留 */
-    --bg: #f0f4f8;
-    --bg-page: #f0f4f8;
-    --surface: #ffffff;
-    --surface-soft: #eff2f6;
-    --border: #e2e8f0;
-    --border-strong: #9aa5b4;
-    --checkbox-border: #9aa5b4;
-    --text: #1d2430;
-    --text-light: #5a6472;
-    --disabled-bg: #eff2f6;
-    --disabled-border: #c4ccd6;
-    --disabled-text: #9aa5b4;
-  }
-  :root[data-style="flat-design"][data-theme="dark"] {
-    --bg: #0e1014;
-    --bg-page: #0e1014;
-    --surface: #161a20;
-    --surface-soft: #232830;
-    --border: #343c48;
-    --border-strong: #565f6d;
-    --checkbox-border: #565f6d;
-    --text: #f1f3f6;
-    --text-light: #bcc3ce;
-    --disabled-bg: #232830;
-    --disabled-border: #3b4350;
-    --disabled-text: #7c8694;
-  }
-  :root[data-style="flat-design"][data-theme="deep"] {
-    --bg: #0b1324;
-    --bg-page: #0b1324;
-    --surface: #131d33;
-    --surface-soft: #1d2a45;
-    --border: #32415e;
-    --border-strong: #51648a;
-    --checkbox-border: #51648a;
-    --text: #eef2ff;
-    --text-light: #bdcae4;
-    --disabled-bg: #1d2a45;
-    --disabled-border: #32415e;
-    --disabled-text: #8a9ab8;
-  }
   :root[data-style="flat-design"] :is(
     .navbar, .notice-card, .about-card, .lesson-card, .problem-card,
     .lesson-list, .problem-list, .err-card, .status-card, .user-card,

@@ -16,12 +16,12 @@
   --ux-accent-soft: var(--primary-light);
   --ux-accent-ink: var(--white);
   --ux-mint: var(--success);
-  --ux-warn: var(--primary-dark);
+  --ux-warn: var(--warning-text);
   --ux-danger: var(--danger);
   --ux-glass: var(--surface);
   --ux-glass-line: var(--border);
-  --ux-shadow: rgba(0, 0, 0, 0.14);
-  --ux-shadow-strong: rgba(0, 0, 0, 0.3);
+  --ux-shadow: var(--overlay-light);
+  --ux-shadow-strong: var(--overlay);
   --ux-grad: linear-gradient(120deg, var(--primary), var(--primary-dark));
   --ux-ease: cubic-bezier(.2, .8, .2, 1);
   --ux-spring: cubic-bezier(.34, 1.45, .64, 1);
@@ -30,10 +30,8 @@
   --ux-node-problem: var(--tag-info-text);
   --ux-node-tag: var(--success);
   --ux-node-wrong: var(--danger);
-  --ux-node-fav: #eab308;
+  --ux-node-fav: var(--yellow);
 }
-:root[data-theme="dark"] { --ux-node-fav: #facc15; }
-:root[data-theme="deep"] { --ux-node-wrong: #f87171; --ux-node-fav: #f9e2af; }
 
 .ux, .ux *, .ux *::before, .ux *::after { box-sizing: border-box; }
 .ux { font-family: inherit; }
@@ -48,7 +46,7 @@
 .u426-c+.u426-c::before{content:"";position:absolute;left:0;top:4px;bottom:4px;width:1px;background:var(--ux-line-2)}
 .u426-n{display:flex;align-items:center;height:30px;font-size:24px;line-height:30px;font-weight:850;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 .u426-n i{font-style:normal}
-.u426-n i.st{margin-left:2px;font-size:18px;color:#F5B83D}
+.u426-n i.st{margin-left:2px;font-size:18px;color:var(--yellow)}
 .u426-col{display:block;height:30px;overflow:hidden}
 .u426-col span{display:flex;flex-direction:column;transform:translateY(calc(var(--d,0) * -30px));transition:transform 1.3s cubic-bezier(.25,1.12,.4,1);transition-delay:calc(var(--k,0) * 70ms)}
 .u426-col span b{display:block;height:30px;padding:0 .5px;font-weight:inherit;text-align:center}
@@ -66,11 +64,11 @@
 
 /* 经典风：lucian 主卡片收敛为站点经典风的小圆角与轻阴影，内部按钮/分段控件同步减小圆角 */
 :root[data-style="classic"] :is(.u047, .fortune-calendar, .u409-card, .u410-s, .u206, .u449-nav, .u426-cd) { border-radius: 6px; }
-:root[data-style="classic"] :is(.u047, .fortune-calendar, .u426-cd) { box-shadow: 0 0 0 1px var(--ux-line), 0 2px 8px rgba(0, 0, 0, 0.06); }
-:root[data-style="classic"] :is(.u409-card, .u410-s, .u206) { box-shadow: 0 0 0 1px var(--ux-line), 0 6px 20px rgba(0, 0, 0, 0.1); }
+:root[data-style="classic"] :is(.u047, .fortune-calendar, .u426-cd) { box-shadow: 0 0 0 1px var(--ux-line), 0 2px 8px var(--overlay-light); }
+:root[data-style="classic"] :is(.u409-card, .u410-s, .u206) { box-shadow: 0 0 0 1px var(--ux-line), 0 6px 20px var(--overlay-light); }
 :root[data-style="classic"] .ux :is(.u047-seg) { border-radius: 6px; }
 :root[data-style="classic"] .ux :is(.u047-knob, .u047-opt, .u047-chg, .u409-act button, .u409-pill, .u410-r, .u410-go, .u449-ar, .u449-pill, .u449-n, .u206-lg button) { border-radius: 4px; }
-:root[data-style="classic"] .ux .u449-nav { box-shadow: inset 0 0 0 1px var(--ux-line), 0 2px 8px rgba(0, 0, 0, 0.06); }
+:root[data-style="classic"] .ux .u449-nav { box-shadow: inset 0 0 0 1px var(--ux-line), 0 2px 8px var(--overlay-light); }
 :root[data-style="classic"] .ux .u206-cv:focus-visible { border-radius: 6px; }
 
 /* ============================================================================
@@ -88,7 +86,7 @@
 :root:is([data-style="brutalism"], [data-style="swiss"], [data-style="accessible"], [data-style="flat-design"]) .ux .u410-tr { border: 1px solid var(--ux-line); }
 :root:is([data-style="brutalism"], [data-style="swiss"], [data-style="accessible"], [data-style="flat-design"]) .ux .u410-tr b { background: var(--ux-surface); border: 1px solid var(--ux-line); }
 :root:is([data-style="brutalism"], [data-style="swiss"], [data-style="accessible"], [data-style="flat-design"]) .ux .u410-go.is-ok,
-:root:is([data-style="brutalism"], [data-style="swiss"], [data-style="accessible"], [data-style="flat-design"]) .ux .u410-go.is-ok:hover { background: var(--ux-mint) !important; color: light-dark(#ffffff, #0b0c12) !important; }
+:root:is([data-style="brutalism"], [data-style="swiss"], [data-style="accessible"], [data-style="flat-design"]) .ux .u410-go.is-ok:hover { background: var(--ux-mint) !important; color: var(--bg-soft) !important; }
 :root:is([data-style="brutalism"], [data-style="swiss"], [data-style="accessible"], [data-style="flat-design"]) .ux .u206-lg button:hover,
 :root:is([data-style="brutalism"], [data-style="swiss"], [data-style="accessible"], [data-style="flat-design"]) .ux .u206-lg button[aria-pressed="true"],
 :root:is([data-style="brutalism"], [data-style="swiss"], [data-style="accessible"], [data-style="flat-design"]) .ux .u206-lg button[aria-pressed="true"]:hover { background: var(--ux-surface-2) !important; color: var(--ux-ink) !important; }

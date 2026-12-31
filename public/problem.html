@@ -50,20 +50,16 @@
     margin-left: 6px;
     font-size: 14px;
   }
-  .problem-list .fav-mark { color: #eab308; }
+  .problem-list .fav-mark { color: var(--yellow); }
   .problem-list .wrong-mark { color: var(--danger); }
 
   /* 错题按钮激活态：红色系，与收藏的橙色区分 */
   .wrong-btn.active {
-    background: rgba(220, 38, 38, 0.1);
+    background: var(--danger-bg);
     border-color: var(--danger);
     color: var(--danger);
   }
-  :root[data-theme="dark"] .wrong-btn.active,
-  :root[data-theme="deep"] .wrong-btn.active {
-    background: rgba(241, 76, 76, 0.15);
-  }
-
+  
   /* 悬浮工具按钮组：页面右下部分（非右下角、非居中） */
   .fab-stack {
     position: fixed;
@@ -105,7 +101,7 @@
     border: 1px solid var(--border-strong);
     border-radius: 50%;
     background: var(--surface);
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
+    box-shadow: 0 2px 10px var(--overlay-light);
     transition: background 0.15s, border-color 0.15s;
   }
   .fab-btn > i {
@@ -165,7 +161,7 @@
     border: 1px solid var(--border);
     border-radius: 8px;
     background: var(--surface);
-    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.2);
+    box-shadow: 0 8px 28px var(--overlay);
   }
   .fab-panel[hidden] { display: none; }
 
@@ -324,7 +320,7 @@
   .solution-tabs .lang-tab.active {
     background: var(--primary);
     border-color: var(--primary);
-    color: #fff;
+    color: var(--white);
     font-weight: bold;
   }
 </style>

@@ -24,7 +24,7 @@
 }
 /* 指定范围高亮：浅灰微变背景，横贯整行，不抢语法高亮 */
 .md-body pre.md-code code .md-code-line.hl {
-  background: rgba(128, 128, 128, 0.14);
+  background: color-mix(in srgb, var(--neutral-500) 14%, transparent);
   margin: 0 -14px;
   padding: 0 17px;
 }
@@ -51,16 +51,12 @@
 /* 更像 TUACK 的表格 */
 .md-body .md-table.cute-table {
   border: 2px solid var(--border-strong);
-  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.12);
+  box-shadow: 4px 4px 0 color-mix(in srgb, var(--text) 12%, transparent);
 }
 .md-body .md-table.cute-table th,
 .md-body .md-table.cute-table td {
   border: 2px solid var(--border-strong);
   padding: 10px 16px;
-}
-:root[data-theme="dark"] .md-body .md-table.cute-table,
-:root[data-theme="deep"] .md-body .md-table.cute-table {
-  box-shadow: 4px 4px 0 rgba(255, 255, 255, 0.08);
 }
 
 /* ===== 居中 / 居右排版 ===== */
@@ -87,8 +83,8 @@
 
 /* ===== 折叠框 / 提示框（洛谷风格） ===== */
 .md-body .md-box {
-  --box-accent: #3b82f6;
-  --box-soft: rgba(59, 130, 246, 0.10);
+  --box-accent: var(--info-text);
+  --box-soft: var(--info-bg);
   margin: 14px 0;
   border: 1px solid var(--border);
   border-left: 4px solid var(--box-accent);
@@ -114,7 +110,7 @@
   height: 15px;
   border-radius: 50%;
   background: var(--box-accent);
-  color: #fff;
+  color: var(--white);
   font-size: 11px;
   line-height: 15px;
   text-align: center;
@@ -134,13 +130,13 @@
 .md-body .md-box-body .md-box { margin-left: 18px; }
 
 /* 类型配色 + 图标字符（Info / Success / Warning / Error） */
-.md-body .md-box-info { --box-accent: #3b82f6; --box-soft: rgba(59, 130, 246, 0.10); }
+.md-body .md-box-info { --box-accent: var(--info-text); --box-soft: var(--info-bg); }
 .md-body .md-box-info .md-box-title::before { content: "i"; }
-.md-body .md-box-success { --box-accent: #22c55e; --box-soft: rgba(34, 197, 94, 0.10); }
+.md-body .md-box-success { --box-accent: var(--success-text); --box-soft: var(--success-bg); }
 .md-body .md-box-success .md-box-title::before { content: "✓"; }
-.md-body .md-box-warning { --box-accent: #f59e0b; --box-soft: rgba(245, 158, 11, 0.10); }
+.md-body .md-box-warning { --box-accent: var(--warning-text); --box-soft: var(--warning-bg); }
 .md-body .md-box-warning .md-box-title::before { content: "!"; }
-.md-body .md-box-error { --box-accent: #ef4444; --box-soft: rgba(239, 68, 68, 0.10); }
+.md-body .md-box-error { --box-accent: var(--danger-text); --box-soft: var(--danger-bg); }
 .md-body .md-box-error .md-box-title::before { content: "×"; }
 
 /* 折叠：收起时隐藏内容；展开态标题保持纯色无底色块 */

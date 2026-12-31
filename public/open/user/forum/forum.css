@@ -64,7 +64,7 @@
   padding: 1px 8px;
   border-radius: 999px;
   background: var(--primary);
-  color: #fff;
+  color: var(--white);
   font-size: 12px;
   font-weight: 700;
   line-height: 1.6;

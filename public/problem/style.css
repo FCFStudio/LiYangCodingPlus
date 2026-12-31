@@ -6,98 +6,72 @@
      dark    = 夜间，中性深灰（与主站 dark 一致）
      deep    = 深色，深蓝灰（与主站 deep 一致）
      :root 兜底用 light，避免 nav.js 未生效前闪深色 */
+  /* ===== 题解/代码框配色：统一映射到颜色表令牌（随风格与主题自动适配） ===== */
   :root {
-    --code-bg: #ffffff;
-    --code-gutter-bg: #ffffff;
-    --code-gutter-text: #999999;
-    --code-border: #e5e5e5;
-    --code-text: #1e1e1e;
-    --hl-kw: #0000ff;
-    --hl-type: #0000ff;
-    --hl-const: #0000ff;
-    --hl-std-type: #267f99;
-    --hl-obj: #001080;
-    --hl-fn: #795e26;
-    --hl-num: #098658;
-    --hl-str: #a31515;
-    --hl-comment: #008000;
-    --hl-pre: #0000ff;
-    --code-btn-bg: rgba(255, 255, 255, 0.9);
-    --code-btn-color: #57606a;
-    --code-btn-hover-bg: #e5e5e5;
-    --code-btn-hover-color: #1f2328;
-    --code-btn-hover-border: #afb8c1;
+    --code-bg: var(--bg-soft);
+    --code-gutter-bg: var(--bg-soft);
+    --code-gutter-text: var(--neutral-400);
+    --code-border: var(--neutral-300);
+    --code-text: var(--neutral-900);
+    --hl-kw: var(--blue);
+    --hl-type: var(--blue);
+    --hl-const: var(--blue);
+    --hl-std-type: var(--green-deep);
+    --hl-obj: var(--blue-deep);
+    --hl-fn: var(--yellow-deep);
+    --hl-num: var(--green-deep);
+    --hl-str: var(--red-deep);
+    --hl-comment: var(--green);
+    --hl-pre: var(--blue);
+    --code-btn-bg: var(--bg-soft);
+    --code-btn-color: var(--neutral-600);
+    --code-btn-hover-bg: var(--neutral-300);
+    --code-btn-hover-color: var(--neutral-900);
+    --code-btn-hover-border: var(--neutral-400);
   }
-
-  :root[data-theme="light"] {
-    --code-bg: #ffffff;
-    --code-gutter-bg: #ffffff;
-    --code-gutter-text: #999999;
-    --code-border: #e5e5e5;
-    --code-text: #1e1e1e;
-    --hl-kw: #0000ff;
-    --hl-type: #0000ff;
-    --hl-const: #0000ff;
-    --hl-std-type: #267f99;
-    --hl-obj: #001080;
-    --hl-fn: #795e26;
-    --hl-num: #098658;
-    --hl-str: #a31515;
-    --hl-comment: #008000;
-    --hl-pre: #0000ff;
-    --code-btn-bg: rgba(255, 255, 255, 0.9);
-    --code-btn-color: #57606a;
-    --code-btn-hover-bg: #e5e5e5;
-    --code-btn-hover-color: #1f2328;
-    --code-btn-hover-border: #afb8c1;
-  }
-
   :root[data-theme="dark"] {
-    /* 夜间：中性深灰，与主站 #1f1f1f 背景一致 */
-    --code-bg: #1e1e1e;
-    --code-gutter-bg: #1e1e1e;
-    --code-gutter-text: #858585;
-    --code-border: #3e3e42;
-    --code-text: #d4d4d4;
-    --hl-kw: #c586c0;
-    --hl-type: #569cd6;
-    --hl-const: #569cd6;
-    --hl-std-type: #4ec9b0;
-    --hl-obj: #9cdcfe;
-    --hl-fn: #dcdcaa;
-    --hl-num: #b5cea8;
-    --hl-str: #ce9178;
-    --hl-comment: #6a9955;
-    --hl-pre: #c586c0;
-    --code-btn-bg: rgba(62, 62, 66, 0.92);
-    --code-btn-color: #9d9d9d;
-    --code-btn-hover-bg: #565656;
-    --code-btn-hover-color: #d4d4d4;
-    --code-btn-hover-border: #6e6e6e;
+    --code-bg: var(--bg);
+    --code-gutter-bg: var(--bg);
+    --code-gutter-text: var(--neutral-500);
+    --code-border: var(--neutral-600);
+    --code-text: var(--neutral-300);
+    --hl-kw: var(--purple);
+    --hl-type: var(--blue);
+    --hl-const: var(--blue-light);
+    --hl-std-type: var(--green);
+    --hl-obj: var(--blue-light);
+    --hl-fn: var(--yellow);
+    --hl-num: var(--yellow-light);
+    --hl-str: var(--red);
+    --hl-comment: var(--neutral-400);
+    --hl-pre: var(--purple);
+    --code-btn-bg: var(--bg-strong);
+    --code-btn-color: var(--neutral-400);
+    --code-btn-hover-bg: var(--neutral-600);
+    --code-btn-hover-color: var(--neutral-300);
+    --code-btn-hover-border: var(--neutral-500);
   }
-
   :root[data-theme="deep"] {
-    /* 深色：深蓝灰，与主站 #1e1e2e 背景一致 */
-    --code-bg: #24242f;
-    --code-gutter-bg: #1e1e2e;
-    --code-gutter-text: #585b70;
-    --code-border: #45475a;
-    --code-text: #cdd6f4;
-    --hl-kw: #cba6f7;
-    --hl-type: #89b4fa;
-    --hl-const: #89b4fa;
-    --hl-std-type: #94e2d5;
-    --hl-obj: #89dceb;
-    --hl-fn: #f9e2af;
-    --hl-num: #fab387;
-    --hl-str: #a6e3a1;
-    --hl-comment: #6c7086;
-    --hl-pre: #cba6f7;
-    --code-btn-bg: rgba(69, 71, 90, 0.92);
-    --code-btn-color: #a6adc8;
-    --code-btn-hover-bg: #585b70;
-    --code-btn-hover-color: #cdd6f4;
-    --code-btn-hover-border: #7f849c;
+    --code-bg: var(--bg);
+    --code-gutter-bg: var(--bg);
+    --code-gutter-text: var(--neutral-500);
+    --code-border: var(--neutral-600);
+    --code-text: var(--neutral-300);
+    --hl-kw: var(--purple);
+    --hl-type: var(--blue);
+    --hl-const: var(--blue-light);
+    --hl-std-type: var(--green);
+    --hl-obj: var(--blue-light);
+    --hl-fn: var(--yellow);
+    --hl-num: var(--green-light);
+    --hl-str: var(--green);
+    --hl-comment: var(--neutral-400);
+    --hl-pre: var(--purple);
+    --code-btn-bg: var(--bg-strong);
+    --code-btn-color: var(--neutral-400);
+    --code-btn-hover-bg: var(--neutral-600);
+    --code-btn-hover-color: var(--neutral-300);
+    --code-btn-hover-border: var(--neutral-500);
   }
 
   .problem-card { padding: 32px; }

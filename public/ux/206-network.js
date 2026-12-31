@@ -100,7 +100,7 @@
     cv.width = W * dpr; cv.height = H * dpr; cx.scale(dpr, dpr);
     if (cv.parentElement && cv.parentElement.parentElement) cv.style.width = '100%';
 
-    var N = [], E = [], deg = [], sel = -1, catSel = -1, dragI = -1, ink = '#3f3f46', surface = '#ffffff';
+    var N = [], E = [], deg = [], sel = -1, catSel = -1, dragI = -1, ink = '#3f3f46', surface = '#fffdfa';
     var meCol = '#f97316', probCol = '#1d4ed8', tagCol = '#2da44e', wrongCol = '#dc2626', favCol = '#eab308';
     var raf = 0, last = 0, vis = true, calm = 0, destroyed = false;
 
@@ -129,7 +129,7 @@
       wrongCol = cssVar('--ux-node-wrong', cssVar('--danger', '#dc2626'));
       favCol = cssVar('--ux-node-fav', '#eab308');
       ink = getComputedStyle(root).color || '#3f3f46';
-      surface = cssVar('--ux-surface', '#ffffff');
+      surface = cssVar('--ux-surface', '#fffdfa');
       lg.innerHTML = [['全部', '', -1]].concat([
         ['你', meCol, 0], ['问题', probCol, 1], ['标签', tagCol, 2], ['错题', wrongCol, 3], ['收藏', favCol, 4]
       ]).map(function (x) {
@@ -249,7 +249,7 @@
         cx.fillStyle = 'rgba(255,255,255,.3)';
         cx.beginPath(); cx.arc(p.x - p.r * 0.3, p.y - p.r * 0.35, p.r * 0.34, 0, Math.PI * 2); cx.fill();
         if (p.type === 0) {
-          cx.fillStyle = '#ffffff';
+          cx.fillStyle = cssVar('--white', '#fffdfa');
           cx.font = '800 15px "Microsoft YaHei", system-ui, sans-serif';
           cx.fillText('你', p.x, p.y + 5.2);
         } else {

@@ -81,18 +81,14 @@
   margin-left: 6px;
   font-size: 14px;
 }
-.lesson-list .fav-mark { color: #eab308; }
+.lesson-list .fav-mark { color: var(--yellow); }
 .lesson-list .unmastered-mark { color: var(--danger); }
 
 /* 未掌握按钮激活态：红色系，与收藏的橙色区分 */
 .unmastered-btn.active {
-  background: rgba(220, 38, 38, 0.1);
+  background: var(--danger-bg);
   border-color: var(--danger);
   color: var(--danger);
-}
-:root[data-theme="dark"] .unmastered-btn.active,
-:root[data-theme="deep"] .unmastered-btn.active {
-  background: rgba(241, 76, 76, 0.15);
 }
 
 /* 详情标签区：一个分类一行，行首显示「分类名：」 */
@@ -173,7 +169,7 @@
   border: 1px solid var(--border-strong);
   border-radius: 50%;
   background: var(--surface);
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
+  box-shadow: 0 2px 10px var(--overlay-light);
   transition: background 0.15s, border-color 0.15s;
 }
 .fab-btn > i {
@@ -232,7 +228,7 @@
   border: 1px solid var(--border);
   border-radius: 8px;
   background: var(--surface);
-  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 8px 28px var(--overlay);
 }
 .fab-panel[hidden] { display: none; }
 

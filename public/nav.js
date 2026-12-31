@@ -788,7 +788,7 @@
     ripple.style.position = "absolute";
     ripple.style.pointerEvents = "none";
     ripple.style.borderRadius = "50%";
-    ripple.style.background = "rgba(0, 0, 0, 0.12)";
+    ripple.style.background = "var(--overlay-light)";
     ripple.style.transform = "scale(0)";
     ripple.style.opacity = "1";
     ripple.style.width = size + "px";
