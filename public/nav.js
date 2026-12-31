@@ -389,7 +389,6 @@
   var html = [
     '<nav class="navbar">',
     '  <a class="logo" href="/">',
-    '    <img src="https://www.liyangoj.com/tu2.png" alt="励洋">',
     '    <span>励洋辅助站</span>',
     '  </a>',
     '',
