@@ -648,13 +648,16 @@
   </div>
 </div>
 <script>
-// 首页数据缓存：每次打开首页都播放加载动画（缓存用于先渲染旧数据）；数据加载成功后写入缓存
+// 首页数据缓存：按会话保存（sessionStorage），同一会话内再次打开首页直接用缓存并跳过加载动画；
+// 新会话首次打开播放加载动画，等全部数据拉取并写入缓存后再结束动画
 (function () {
   var HOME_CACHE_KEY = "liyang-home-cache-v1";
+  // 清理旧版按 localStorage 长期保存的首页缓存，避免跨会话残留
+  try { localStorage.removeItem(HOME_CACHE_KEY); } catch (e) {}
 
   function readHomeCache() {
     try {
-      var raw = localStorage.getItem(HOME_CACHE_KEY);
+      var raw = sessionStorage.getItem(HOME_CACHE_KEY);
       if (!raw) return null;
       var data = JSON.parse(raw);
       return data && typeof data === "object" && !Array.isArray(data) && data.ts ? data : null;
@@ -670,7 +673,7 @@
       if (Object.prototype.hasOwnProperty.call(patch, key)) cur[key] = patch[key];
     }
     cur.ts = Date.now();
-    try { localStorage.setItem(HOME_CACHE_KEY, JSON.stringify(cur)); } catch (e) {}
+    try { sessionStorage.setItem(HOME_CACHE_KEY, JSON.stringify(cur)); } catch (e) {}
   }
 
   window.LiYangHomeCache = { read: readHomeCache, write: writeHomeCache, key: HOME_CACHE_KEY };
@@ -683,7 +686,7 @@
   var reduce = false;
   try { reduce = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); } catch (e) {}
   var homeCache = readHomeCache();
-  if (reduce) {
+  if (homeCache || reduce) {
     if (el && el.parentNode) el.parentNode.removeChild(el);
     return;
   }
@@ -767,10 +770,9 @@
 
   var pendingTasks = 0;
   var sealed = false;
-  var minElapsed = false;
 
   function maybeFinish() {
-    if (!sealed || pendingTasks > 0 || !minElapsed) return;
+    if (!sealed || pendingTasks > 0) return;
     finish();
   }
 
@@ -789,27 +791,19 @@
     maybeFinish();
   };
 
-  var minTimer = setTimeout(function () { minElapsed = true; maybeFinish(); }, 1000);
-  var maxTimer = setTimeout(finish, 12000);
-
-  function onKeydown(e) {
-    if (e.key === "Escape" || e.key === "Enter" || e.key === " ") finish();
-  }
+  // 兜底：网络长时间无响应时避免动画永久停留
+  var fallbackTimer = setTimeout(finish, 12000);
 
   function finish() {
     if (finished) return;
     finished = true;
-    clearTimeout(minTimer);
-    clearTimeout(maxTimer);
+    clearTimeout(fallbackTimer);
     if (rafId) cancelAnimationFrame(rafId);
-    document.removeEventListener("keydown", onKeydown);
     document.documentElement.style.overflow = prevOverflow;
     el.classList.add("is-leaving");
     setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 500);
   }
 
-  el.addEventListener("click", finish);
-  document.addEventListener("keydown", onKeydown);
   rafId = requestAnimationFrame(render);
 })();
 </script>
