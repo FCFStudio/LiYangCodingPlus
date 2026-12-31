@@ -1335,6 +1335,527 @@
     --brutal-hard: var(--neutral-500);
   }
 
+  /* =========================================================================
+     主题色 · 紫色（颜色表.xlsx · 紫色主题色）
+     与上面橙色令牌同构，仅覆盖有差异的令牌；html[data-color="purple"] 时生效。
+     紫色主题下第 5 组辅助色为粉色：--pink-* 为粉色令牌，--purple-* 指向粉色。
+     ========================================================================= */
+
+  :root[data-color="purple"]:not([data-style]),
+  :root[data-style="classic"][data-theme="light"][data-color="purple"] {
+    /* 紫色主题 · 经典风 / 亮色模式 */
+    --primary-900: #4c1d95;
+    --primary-800: #5b21b6;
+    --primary-700: #6d28d9;
+    --primary: #7c3aed;
+    --primary-400: #a78bfa;
+    --primary-300: #c4b5fd;
+    --primary-100: #ede9fe;
+    --bg: #f5f3ff;
+    --bg-soft: #fdfcff;
+    --bg-strong: #ede9fe;
+    --selection-text: #ede9fe;
+    --selection-link: #ddd6fe;
+    --selection-markdown: #fce7f3;
+    --tip-text: #4c1d95;
+    --tip-bg: #ede9fe;
+    --tip-border: #c4b5fd;
+    --dev-text: #be185d;
+    --dev-bg: #fce7f3;
+    --dev-border: #f9a8d4;
+    --pink-deep: #9d174d;
+    --pink: #db2777;
+    --pink-light: #fce7f3;
+    --purple-deep: var(--pink-deep);
+    --purple: var(--pink);
+    --purple-light: var(--pink-light);
+  }
+
+  :root[data-theme="dark"][data-color="purple"]:not([data-style]),
+  :root[data-style="classic"][data-theme="dark"][data-color="purple"] {
+    /* 紫色主题 · 经典风 / 夜间模式 */
+    --primary-900: #2a1f3d;
+    --primary-800: #3d2a57;
+    --primary-700: #5a3d82;
+    --primary: #8b63c9;
+    --primary-400: #b99ae8;
+    --primary-300: #d3c0f5;
+    --primary-100: #f0e6ff;
+    --selection-text: #3d2a57;
+    --selection-link: #5a3d82;
+    --selection-markdown: #47263a;
+    --tip-text: #d3c0f5;
+    --tip-bg: #2a1f3d;
+    --tip-border: #8b63c9;
+    --dev-text: #f9a8d4;
+    --dev-bg: #3b2333;
+    --dev-border: #a85a80;
+    --pink-deep: #3d2233;
+    --pink: #f472b6;
+    --pink-light: #fbcfe8;
+    --purple-deep: var(--pink-deep);
+    --purple: var(--pink);
+    --purple-light: var(--pink-light);
+  }
+
+  :root[data-theme="deep"][data-color="purple"]:not([data-style]),
+  :root[data-style="classic"][data-theme="deep"][data-color="purple"] {
+    /* 紫色主题 · 经典风 / 深色模式 */
+    --primary-900: #2b2138;
+    --primary-800: #3f2d55;
+    --primary-700: #634285;
+    --primary: #a780e0;
+    --primary-400: #cba6f7;
+    --primary-300: #dcc4fa;
+    --primary-100: #f1e8fe;
+    --selection-text: #3a2b50;
+    --selection-link: #553d78;
+    --selection-markdown: #44283b;
+    --tip-text: #cba6f7;
+    --tip-bg: #2b2138;
+    --tip-border: #a780e0;
+    --dev-text: #f5c2e7;
+    --dev-bg: #3a2838;
+    --dev-border: #a55c8c;
+    --pink-deep: #3b2437;
+    --pink: #f5c2e7;
+    --pink-light: #fce4f1;
+    --purple-deep: var(--pink-deep);
+    --purple: var(--pink);
+    --purple-light: var(--pink-light);
+  }
+
+  :root[data-style="ai"][data-theme="light"][data-color="purple"] {
+    /* 紫色主题 · AI风 / 亮色模式 */
+    --primary-900: #4c1d95;
+    --primary-800: #5b21b6;
+    --primary-700: #6d28d9;
+    --primary: #7c3aed;
+    --primary-400: #a78bfa;
+    --primary-300: #c4b5fd;
+    --primary-100: #ede9fe;
+    --bg: #f5f3ff;
+    --bg-soft: #fdfcff;
+    --bg-strong: #ede9fe;
+    --selection-text: #ede9fe;
+    --selection-link: #ddd6fe;
+    --selection-markdown: #fce7f3;
+    --tip-text: #4c1d95;
+    --tip-bg: #ede9fe;
+    --tip-border: #c4b5fd;
+    --dev-text: #be185d;
+    --dev-bg: #fce7f3;
+    --dev-border: #f9a8d4;
+    --pink-deep: #9d174d;
+    --pink: #db2777;
+    --pink-light: #fce7f3;
+    --purple-deep: var(--pink-deep);
+    --purple: var(--pink);
+    --purple-light: var(--pink-light);
+  }
+
+  :root[data-style="ai"][data-theme="dark"][data-color="purple"] {
+    /* 紫色主题 · AI风 / 夜间模式 */
+    --primary-900: #2a1f3d;
+    --primary-800: #3d2a57;
+    --primary-700: #5a3d82;
+    --primary: #8b63c9;
+    --primary-400: #b99ae8;
+    --primary-300: #d3c0f5;
+    --primary-100: #f0e6ff;
+    --selection-text: #3d2a57;
+    --selection-link: #5a3d82;
+    --selection-markdown: #47263a;
+    --tip-text: #d3c0f5;
+    --tip-bg: #2a1f3d;
+    --tip-border: #8b63c9;
+    --dev-text: #f9a8d4;
+    --dev-bg: #3b2333;
+    --dev-border: #a85a80;
+    --pink-deep: #3d2233;
+    --pink: #f472b6;
+    --pink-light: #fbcfe8;
+    --purple-deep: var(--pink-deep);
+    --purple: var(--pink);
+    --purple-light: var(--pink-light);
+  }
+
+  :root[data-style="ai"][data-theme="deep"][data-color="purple"] {
+    /* 紫色主题 · AI风 / 深色模式 */
+    --primary-900: #2b2138;
+    --primary-800: #3f2d55;
+    --primary-700: #634285;
+    --primary: #a780e0;
+    --primary-400: #cba6f7;
+    --primary-300: #dcc4fa;
+    --primary-100: #f1e8fe;
+    --selection-text: #3a2b50;
+    --selection-link: #553d78;
+    --selection-markdown: #44283b;
+    --tip-text: #cba6f7;
+    --tip-bg: #2b2138;
+    --tip-border: #a780e0;
+    --dev-text: #f5c2e7;
+    --dev-bg: #3a2838;
+    --dev-border: #a55c8c;
+    --pink-deep: #3b2437;
+    --pink: #f5c2e7;
+    --pink-light: #fce4f1;
+    --purple-deep: var(--pink-deep);
+    --purple: var(--pink);
+    --purple-light: var(--pink-light);
+  }
+
+  :root[data-style="brutalism"][data-theme="light"][data-color="purple"] {
+    /* 紫色主题 · 新粗野主义 / 亮色模式 */
+    --primary-900: #4c1d95;
+    --primary-800: #5b21b6;
+    --primary-700: #6d28d9;
+    --primary: #7c3aed;
+    --primary-400: #a78bfa;
+    --primary-300: #c4b5fd;
+    --primary-100: #ede9fe;
+    --selection-text: #ede9fe;
+    --selection-link: #ddd6fe;
+    --selection-markdown: #fce7f3;
+    --tip-text: #4c1d95;
+    --tip-bg: #ede9fe;
+    --tip-border: #c4b5fd;
+    --dev-text: #be185d;
+    --dev-bg: #fce7f3;
+    --dev-border: #f9a8d4;
+    --pink-deep: #9d174d;
+    --pink: #db2777;
+    --pink-light: #fce7f3;
+    --purple-deep: var(--pink-deep);
+    --purple: var(--pink);
+    --purple-light: var(--pink-light);
+  }
+
+  :root[data-style="brutalism"][data-theme="dark"][data-color="purple"] {
+    /* 紫色主题 · 新粗野主义 / 夜间模式 */
+    --primary-900: #2a1f3d;
+    --primary-800: #3d2a57;
+    --primary-700: #5a3d82;
+    --primary: #8b63c9;
+    --primary-400: #b99ae8;
+    --primary-300: #d3c0f5;
+    --primary-100: #f0e6ff;
+    --selection-text: #3d2a57;
+    --selection-link: #5a3d82;
+    --selection-markdown: #47263a;
+    --tip-text: #d3c0f5;
+    --tip-bg: #2a1f3d;
+    --tip-border: #8b63c9;
+    --dev-text: #f9a8d4;
+    --dev-bg: #3b2333;
+    --dev-border: #a85a80;
+    --pink-deep: #3d2233;
+    --pink: #f472b6;
+    --pink-light: #fbcfe8;
+    --purple-deep: var(--pink-deep);
+    --purple: var(--pink);
+    --purple-light: var(--pink-light);
+  }
+
+  :root[data-style="brutalism"][data-theme="deep"][data-color="purple"] {
+    /* 紫色主题 · 新粗野主义 / 深色模式 */
+    --primary-900: #2b2138;
+    --primary-800: #3f2d55;
+    --primary-700: #634285;
+    --primary: #a780e0;
+    --primary-400: #cba6f7;
+    --primary-300: #dcc4fa;
+    --primary-100: #f1e8fe;
+    --selection-text: #3a2b50;
+    --selection-link: #553d78;
+    --selection-markdown: #44283b;
+    --tip-text: #cba6f7;
+    --tip-bg: #2b2138;
+    --tip-border: #a780e0;
+    --dev-text: #f5c2e7;
+    --dev-bg: #3a2838;
+    --dev-border: #a55c8c;
+    --pink-deep: #3b2437;
+    --pink: #f5c2e7;
+    --pink-light: #fce4f1;
+    --purple-deep: var(--pink-deep);
+    --purple: var(--pink);
+    --purple-light: var(--pink-light);
+  }
+
+  :root[data-style="swiss"][data-theme="light"][data-color="purple"] {
+    /* 紫色主题 · 瑞士风格 / 亮色模式 */
+    --primary-900: #4c1d95;
+    --primary-800: #5b21b6;
+    --primary-700: #6d28d9;
+    --primary: #7c3aed;
+    --primary-400: #a78bfa;
+    --primary-300: #c4b5fd;
+    --primary-100: #ede9fe;
+    --selection-text: #ede9fe;
+    --selection-link: #ddd6fe;
+    --selection-markdown: #fce7f3;
+    --tip-text: #4c1d95;
+    --tip-bg: #ede9fe;
+    --tip-border: #c4b5fd;
+    --dev-text: #be185d;
+    --dev-bg: #fce7f3;
+    --dev-border: #f9a8d4;
+    --pink-deep: #9d174d;
+    --pink: #db2777;
+    --pink-light: #fce7f3;
+    --purple-deep: var(--pink-deep);
+    --purple: var(--pink);
+    --purple-light: var(--pink-light);
+  }
+
+  :root[data-style="swiss"][data-theme="dark"][data-color="purple"] {
+    /* 紫色主题 · 瑞士风格 / 夜间模式 */
+    --primary-900: #2a1f3d;
+    --primary-800: #3d2a57;
+    --primary-700: #5a3d82;
+    --primary: #8b63c9;
+    --primary-400: #b99ae8;
+    --primary-300: #d3c0f5;
+    --primary-100: #f0e6ff;
+    --selection-text: #3d2a57;
+    --selection-link: #5a3d82;
+    --selection-markdown: #47263a;
+    --tip-text: #d3c0f5;
+    --tip-bg: #2a1f3d;
+    --tip-border: #8b63c9;
+    --dev-text: #f9a8d4;
+    --dev-bg: #3b2333;
+    --dev-border: #a85a80;
+    --pink-deep: #3d2233;
+    --pink: #f472b6;
+    --pink-light: #fbcfe8;
+    --purple-deep: var(--pink-deep);
+    --purple: var(--pink);
+    --purple-light: var(--pink-light);
+  }
+
+  :root[data-style="swiss"][data-theme="deep"][data-color="purple"] {
+    /* 紫色主题 · 瑞士风格 / 深色模式 */
+    --primary-900: #2b2138;
+    --primary-800: #3f2d55;
+    --primary-700: #634285;
+    --primary: #a780e0;
+    --primary-400: #cba6f7;
+    --primary-300: #dcc4fa;
+    --primary-100: #f1e8fe;
+    --selection-text: #3a2b50;
+    --selection-link: #553d78;
+    --selection-markdown: #44283b;
+    --tip-text: #cba6f7;
+    --tip-bg: #2b2138;
+    --tip-border: #a780e0;
+    --dev-text: #f5c2e7;
+    --dev-bg: #3a2838;
+    --dev-border: #a55c8c;
+    --pink-deep: #3b2437;
+    --pink: #f5c2e7;
+    --pink-light: #fce4f1;
+    --purple-deep: var(--pink-deep);
+    --purple: var(--pink);
+    --purple-light: var(--pink-light);
+  }
+
+  :root[data-style="accessible"][data-theme="light"][data-color="purple"] {
+    /* 紫色主题 · 无障碍伦理 / 亮色模式 */
+    --primary-900: #4c1d95;
+    --primary-800: #5b21b6;
+    --primary-700: #6d28d9;
+    --primary: #7c3aed;
+    --primary-400: #a78bfa;
+    --primary-300: #c4b5fd;
+    --primary-100: #ede9fe;
+    --selection-text: #ede9fe;
+    --selection-link: #ddd6fe;
+    --selection-markdown: #fce7f3;
+    --tip-text: #4c1d95;
+    --tip-bg: #ede9fe;
+    --tip-border: #c4b5fd;
+    --dev-text: #be185d;
+    --dev-bg: #fce7f3;
+    --dev-border: #f9a8d4;
+    --pink-deep: #9d174d;
+    --pink: #db2777;
+    --pink-light: #fce7f3;
+    --purple-deep: var(--pink-deep);
+    --purple: var(--pink);
+    --purple-light: var(--pink-light);
+  }
+
+  :root[data-style="accessible"][data-theme="dark"][data-color="purple"] {
+    /* 紫色主题 · 无障碍伦理 / 夜间模式 */
+    --primary-900: #2a1f3d;
+    --primary-800: #3d2a57;
+    --primary-700: #5a3d82;
+    --primary: #8b63c9;
+    --primary-400: #b99ae8;
+    --primary-300: #d3c0f5;
+    --primary-100: #f0e6ff;
+    --selection-text: #3d2a57;
+    --selection-link: #5a3d82;
+    --selection-markdown: #47263a;
+    --tip-text: #d3c0f5;
+    --tip-bg: #2a1f3d;
+    --tip-border: #8b63c9;
+    --dev-text: #f9a8d4;
+    --dev-bg: #3b2333;
+    --dev-border: #a85a80;
+    --pink-deep: #3d2233;
+    --pink: #f472b6;
+    --pink-light: #fbcfe8;
+    --purple-deep: var(--pink-deep);
+    --purple: var(--pink);
+    --purple-light: var(--pink-light);
+  }
+
+  :root[data-style="accessible"][data-theme="deep"][data-color="purple"] {
+    /* 紫色主题 · 无障碍伦理 / 深色模式 */
+    --primary-900: #2b2138;
+    --primary-800: #3f2d55;
+    --primary-700: #634285;
+    --primary: #a780e0;
+    --primary-400: #cba6f7;
+    --primary-300: #dcc4fa;
+    --primary-100: #f1e8fe;
+    --selection-text: #3a2b50;
+    --selection-link: #553d78;
+    --selection-markdown: #44283b;
+    --tip-text: #cba6f7;
+    --tip-bg: #2b2138;
+    --tip-border: #a780e0;
+    --dev-text: #f5c2e7;
+    --dev-bg: #3a2838;
+    --dev-border: #a55c8c;
+    --pink-deep: #3b2437;
+    --pink: #f5c2e7;
+    --pink-light: #fce4f1;
+    --purple-deep: var(--pink-deep);
+    --purple: var(--pink);
+    --purple-light: var(--pink-light);
+  }
+
+  :root[data-style="flat-design"][data-theme="light"][data-color="purple"] {
+    /* 紫色主题 · 扁平设计 / 亮色模式 */
+    --primary-900: #4c1d95;
+    --primary-800: #5b21b6;
+    --primary-700: #6d28d9;
+    --primary: #7c3aed;
+    --primary-400: #a78bfa;
+    --primary-300: #c4b5fd;
+    --primary-100: #ede9fe;
+    --selection-text: #ede9fe;
+    --selection-link: #ddd6fe;
+    --selection-markdown: #fce7f3;
+    --tip-text: #4c1d95;
+    --tip-bg: #ede9fe;
+    --tip-border: #c4b5fd;
+    --dev-text: #be185d;
+    --dev-bg: #fce7f3;
+    --dev-border: #f9a8d4;
+    --pink-deep: #9d174d;
+    --pink: #db2777;
+    --pink-light: #fce7f3;
+    --purple-deep: var(--pink-deep);
+    --purple: var(--pink);
+    --purple-light: var(--pink-light);
+  }
+
+  :root[data-style="flat-design"][data-theme="dark"][data-color="purple"] {
+    /* 紫色主题 · 扁平设计 / 夜间模式 */
+    --primary-900: #2a1f3d;
+    --primary-800: #3d2a57;
+    --primary-700: #5a3d82;
+    --primary: #8b63c9;
+    --primary-400: #b99ae8;
+    --primary-300: #d3c0f5;
+    --primary-100: #f0e6ff;
+    --selection-text: #3d2a57;
+    --selection-link: #5a3d82;
+    --selection-markdown: #47263a;
+    --tip-text: #d3c0f5;
+    --tip-bg: #2a1f3d;
+    --tip-border: #8b63c9;
+    --dev-text: #f9a8d4;
+    --dev-bg: #3b2333;
+    --dev-border: #a85a80;
+    --pink-deep: #3d2233;
+    --pink: #f472b6;
+    --pink-light: #fbcfe8;
+    --purple-deep: var(--pink-deep);
+    --purple: var(--pink);
+    --purple-light: var(--pink-light);
+  }
+
+  :root[data-style="flat-design"][data-theme="deep"][data-color="purple"] {
+    /* 紫色主题 · 扁平设计 / 深色模式 */
+    --primary-900: #2b2138;
+    --primary-800: #3f2d55;
+    --primary-700: #634285;
+    --primary: #a780e0;
+    --primary-400: #cba6f7;
+    --primary-300: #dcc4fa;
+    --primary-100: #f1e8fe;
+    --selection-text: #3a2b50;
+    --selection-link: #553d78;
+    --selection-markdown: #44283b;
+    --tip-text: #cba6f7;
+    --tip-bg: #2b2138;
+    --tip-border: #a780e0;
+    --dev-text: #f5c2e7;
+    --dev-bg: #3a2838;
+    --dev-border: #a55c8c;
+    --pink-deep: #3b2437;
+    --pink: #f5c2e7;
+    --pink-light: #fce4f1;
+    --purple-deep: var(--pink-deep);
+    --purple: var(--pink);
+    --purple-light: var(--pink-light);
+  }
+
+  /* 紫色主题 · AI风：背景层与卡片渐变同步换为紫调 */
+  :root[data-style="ai"][data-color="purple"] body::before {
+    background-image:
+      linear-gradient(135deg, rgba(221, 214, 254, 0.85), rgba(245, 243, 255, 0.4) 48%, rgba(196, 181, 253, 0.7)),
+      url("/background/background.png");
+  }
+  :root[data-style="ai"][data-theme="dark"][data-color="purple"] body::before {
+    background-image:
+      linear-gradient(135deg, rgba(42, 31, 61, 0.85), rgba(20, 20, 22, 0.55) 50%, rgba(46, 34, 60, 0.8)),
+      url("/background/background.png");
+  }
+  :root[data-style="ai"][data-theme="deep"][data-color="purple"] body::before {
+    background-image:
+      linear-gradient(135deg, rgba(30, 30, 46, 0.9), rgba(59, 45, 72, 0.55) 50%, rgba(42, 42, 61, 0.85)),
+      url("/background/background.png");
+  }
+  :root[data-style="ai"][data-color="purple"] :is(
+    .notice-card, .about-card, .lesson-card, .problem-card,
+    .lesson-list, .problem-list, .err-card, .status-card, .user-card,
+    .detail-error, .admin-card, .open-card, .change-item, .review-item
+  ) {
+    background-image: linear-gradient(135deg, rgba(255, 255, 255, 0.6), rgba(237, 233, 254, 0.35));
+  }
+  :root[data-style="ai"][data-theme="dark"][data-color="purple"] :is(
+    .notice-card, .about-card, .lesson-card, .problem-card,
+    .lesson-list, .problem-list, .err-card, .status-card, .user-card,
+    .detail-error, .admin-card, .open-card, .change-item, .review-item
+  ) {
+    background-image: linear-gradient(135deg, rgba(255, 255, 255, 0.05), rgba(167, 139, 250, 0.05));
+  }
+  :root[data-style="ai"][data-theme="deep"][data-color="purple"] :is(
+    .notice-card, .about-card, .lesson-card, .problem-card,
+    .lesson-list, .problem-list, .err-card, .status-card, .user-card,
+    .detail-error, .admin-card, .open-card, .change-item, .review-item
+  ) {
+    background-image: linear-gradient(135deg, rgba(255, 255, 255, 0.06), rgba(183, 154, 232, 0.06));
+  }
+
   html.theme-transition,
   html.theme-transition * {
     transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease, fill 0.25s ease !important;
@@ -1505,7 +2026,8 @@
     gap: 8px;
   }
 
-  .theme-toggle {
+  /* 外观设置入口：模式 / 风格 / 主题色合并为单个铅笔按钮 */
+  .prefs-toggle {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -1519,13 +2041,34 @@
     cursor: pointer;
     transition: background 0.2s, color 0.2s, transform 0.2s;
   }
-  .theme-toggle:hover { background: var(--surface-soft); color: var(--primary-dark); }
-  .theme-toggle:active { transform: scale(0.94); }
-  .theme-toggle:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
-  .theme-toggle i { line-height: 1; }
+  .prefs-toggle:hover { background: var(--surface-soft); color: var(--primary-dark); }
+  .prefs-toggle:active { transform: scale(0.94); }
+  .prefs-toggle:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+  .prefs-toggle i { line-height: 1; }
 
-  .theme-menu { min-width: 220px; padding: 6px; }
-  .theme-option {
+  /* 合并菜单：分组标题 + 模式/风格/主题色三组选项，超出高度可滚动 */
+  .dropdown-menu.prefs-menu {
+    min-width: 220px;
+    max-height: min(72vh, 520px);
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 6px;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+  }
+  .menu-group-title {
+    padding: 6px 12px 2px;
+    font-size: 11px;
+    font-weight: bold;
+    color: var(--text-light);
+    border-top: 1px solid var(--border);
+    margin-top: 2px;
+  }
+  .menu-group-title:first-child { border-top: none; margin-top: 0; }
+
+  .theme-option,
+  .style-option,
+  .color-option {
     display: flex;
     align-items: center;
     gap: 10px;
@@ -1540,52 +2083,14 @@
     cursor: pointer;
   }
   .theme-option i { width: 16px; text-align: center; color: var(--primary-dark); }
-  .theme-option:hover { background: var(--surface-soft); }
-  .theme-option.active { background: var(--primary-light); color: var(--primary-dark); font-weight: bold; }
-  .theme-option:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
-
-  /* 页面风格按钮（与主题按钮并排，同样式语言） */
-  .style-toggle {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 38px;
-    height: 38px;
-    border: none;
-    border-radius: 50%;
-    background: transparent;
-    color: var(--text);
-    font-size: 16px;
-    cursor: pointer;
-    transition: background 0.2s, color 0.2s, transform 0.2s;
-  }
-  .style-toggle:hover { background: var(--surface-soft); color: var(--primary-dark); }
-  .style-toggle:active { transform: scale(0.94); }
-  .style-toggle:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
-  .style-toggle i { line-height: 1; }
-
-  .style-menu { min-width: 168px; padding: 6px; }
-  .style-option {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    width: 100%;
-    padding: 8px 12px;
-    border: none;
-    border-radius: 4px;
-    background: transparent;
-    color: var(--text);
-    font-size: 13px;
-    text-align: left;
-    cursor: pointer;
-  }
   .style-option[data-style-value="classic"] { --style-dot: var(--primary-700); }
   .style-option[data-style-value="ai"] { --style-dot: var(--primary); }
   .style-option[data-style-value="brutalism"] { --style-dot: var(--neutral-400); }
   .style-option[data-style-value="swiss"] { --style-dot: var(--primary); }
   .style-option[data-style-value="accessible"] { --style-dot: var(--text); }
   .style-option[data-style-value="flat-design"] { --style-dot: var(--primary-100); }
-  .style-dot {
+  .style-dot,
+  .color-dot {
     flex: 0 0 auto;
     width: 12px;
     height: 12px;
@@ -1594,9 +2099,17 @@
     background: var(--style-dot, var(--primary));
     box-shadow: 0 0 0 1px color-mix(in srgb, var(--text) 30%, transparent);
   }
-  .style-option:hover { background: var(--surface-soft); }
-  .style-option.active { background: var(--primary-light); color: var(--primary-dark); font-weight: bold; }
-  .style-option:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+  .color-dot-orange { background: #f97316; }
+  .color-dot-purple { background: #7c3aed; }
+  .theme-option:hover,
+  .style-option:hover,
+  .color-option:hover { background: var(--surface-soft); }
+  .theme-option.active,
+  .style-option.active,
+  .color-option.active { background: var(--primary-light); color: var(--primary-dark); font-weight: bold; }
+  .theme-option:focus-visible,
+  .style-option:focus-visible,
+  .color-option:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 
   .dropdown { position: relative; }
 
@@ -2254,15 +2767,6 @@
 
   /* 窄屏合并菜单：桌面端隐藏；菜单分组标题紧凑化 */
   .mobile-all-dropdown { display: none; }
-  .mobile-all-menu .menu-group-title {
-    padding: 5px 12px 2px;
-    font-size: 11px;
-    font-weight: bold;
-    color: var(--text-light);
-    border-top: 1px solid var(--border);
-    margin-top: 2px;
-  }
-  .mobile-all-menu .menu-group-title:first-child { border-top: none; margin-top: 0; }
   .mobile-all-menu a { padding: 7px 12px; font-size: 13px; }
 
   /* ===== 移动端响应式（≤700px） ===== */
@@ -2273,7 +2777,7 @@
     .navbar .logo img { height: 28px; }
     .navbar .logo span { font-size: 15px; }
     .nav-menus { gap: 2px; }
-    .nav-menus > .dropdown:not(.theme-dropdown):not(.style-dropdown):not(.mobile-all-dropdown) { display: none; }
+    .nav-menus > .dropdown:not(.prefs-dropdown):not(.mobile-all-dropdown) { display: none; }
     .mobile-all-dropdown { display: block; }
     .mobile-all-dropdown .dropdown-btn { padding: 8px 10px; font-size: 14px; }
     .mobile-all-dropdown .dropdown-menu {
@@ -2290,10 +2794,16 @@
       overscroll-behavior: contain;
       touch-action: pan-y;
     }
-    .theme-menu,
-    .style-menu {
-      max-height: min(50vh, 320px);
+    .dropdown-menu.prefs-menu {
+      position: fixed;
+      top: 49px;
+      right: 12px;
+      left: auto;
+      width: min(240px, calc(100vw - 24px));
+      min-width: 0;
+      max-height: min(72vh, 520px);
       overflow-y: auto;
+      overflow-x: hidden;
       -webkit-overflow-scrolling: touch;
       overscroll-behavior: contain;
       touch-action: pan-y;
@@ -2333,8 +2843,8 @@
   /* =========================================================================
      页面风格系统（html[data-style]）
      经典风 / AI风 / 新粗野主义 / 瑞士风格 / 无障碍伦理 / 扁平设计
-     均随 data-theme（light / dark / deep）自动适配，
-     橙色主题色 --primary / --primary-dark / --primary-light 保持原样不变。
+     均随 data-theme（light / dark / deep）自动适配；
+     主题色由 data-color（orange / purple）切换，默认橙色。
      全部以 :root[data-style] 开头（选择器权重高于页面普通类），因此可覆盖
      各页面自带的圆角 / 阴影 / 边框声明，无需改动每个页面文件。
      ========================================================================= */
@@ -2413,7 +2923,7 @@
   /* 导航整体与导航按钮统一半深度圆角，圆形开关仍为圆 */
   :root[data-style="ai"] .navbar { border-radius: 0 0 11px 11px; }
   :root[data-style="ai"] .nav-menus .dropdown-btn { border-radius: 11px; }
-  :root[data-style="ai"] :is(.theme-toggle, .style-toggle, .ms-item input[type="checkbox"]) {
+  :root[data-style="ai"] :is(.prefs-toggle, .ms-item input[type="checkbox"]) {
     border-radius: 50%;
   }
   /* 组合形状：搜索框左右半圆、引用块右侧半圆 */
@@ -2465,7 +2975,7 @@
   :root[data-style="ai"] .ripple-host .ripple { background: color-mix(in srgb, var(--primary) 18%, transparent); }
 
   /* ---------- 方角风格公共底座：新粗野主义 / 瑞士风格 / 无障碍伦理 / 扁平设计 ---------- */
-  /* 四者均为直角、纯色背景、去掉背景图与模糊层；橙色主题色 --primary 始终不变 */
+  /* 四者均为直角、纯色背景、去掉背景图与模糊层；主色随 data-color 主题色切换 */
   :root:is([data-style="brutalism"], [data-style="swiss"], [data-style="accessible"], [data-style="flat-design"]),
   :root:is([data-style="brutalism"], [data-style="swiss"], [data-style="accessible"], [data-style="flat-design"]) body::before {
     background-image: none;
@@ -2496,7 +3006,7 @@
   :root:is([data-style="brutalism"], [data-style="swiss"], [data-style="accessible"], [data-style="flat-design"]) :is(
     button, .quick-links a, .err-actions a, .fav-btn, .admin-btn,
     .dropdown-btn, .ms-btn, .handout-btn, .solution-btn, .copy-btn,
-    .filter-btn, .theme-toggle, .style-toggle, .row-remove
+    .filter-btn, .prefs-toggle, .row-remove
   ):not(.ux *):not(.fortune-calendar) {
     background-image: none !important;
     animation: none !important;
@@ -2514,14 +3024,14 @@
     .navbar, .notice-card, .about-card, .lesson-card, .problem-card,
     .lesson-list, .problem-list, .err-card, .status-card, .user-card,
     .detail-error, .admin-card, .open-card, .login-wrap, .change-item, .review-item,
-    .dropdown-menu, .theme-menu, .style-menu, .ms-panel, .soon-notice, .fab-panel
+    .dropdown-menu, .ms-panel, .soon-notice, .fab-panel
   ) {
     border: 3px solid var(--border-strong) !important;
     box-shadow: 5px 5px 0 var(--brutal-hard) !important;
     background-image: none !important;
   }
   :root[data-style="brutalism"] .navbar { box-shadow: 0 3px 0 var(--brutal-hard) !important; }
-  /* 按钮：粗边 + 小硬阴影 + 重字重；主色仍用橙色主题色 */
+  /* 按钮：粗边 + 小硬阴影 + 重字重；主色随 data-color 主题色切换 */
   :root[data-style="brutalism"] :is(
     button, .quick-links a, .err-actions a, .fav-btn, .admin-btn,
     .dropdown-btn, .ms-btn, .handout-btn, .solution-btn, .copy-btn, .filter-btn
@@ -2535,7 +3045,7 @@
   }
   :root[data-style="brutalism"] :is(
     .admin-btn.primary, .err-actions a.primary, #goBtn,
-    .quick-links a.current, .theme-option.active, .style-option.active,
+    .quick-links a.current, .theme-option.active, .style-option.active, .color-option.active,
     .pref-tab[aria-selected="true"]
   ):not(.ux *):not(.fortune-calendar) {
     background: var(--primary) !important;
@@ -2563,7 +3073,7 @@
     .navbar, .notice-card, .about-card, .lesson-card, .problem-card,
     .lesson-list, .problem-list, .err-card, .status-card, .user-card,
     .detail-error, .admin-card, .open-card, .login-wrap, .change-item, .review-item,
-    .dropdown-menu, .theme-menu, .style-menu, .ms-panel, .soon-notice, .fab-panel
+    .dropdown-menu, .ms-panel, .soon-notice, .fab-panel
   ) {
     border: 1px solid var(--border-strong) !important;
     box-shadow: none !important;
@@ -2583,7 +3093,7 @@
   }
   :root[data-style="swiss"] :is(
     .admin-btn.primary, .err-actions a.primary, #goBtn,
-    .quick-links a.current, .theme-option.active, .style-option.active,
+    .quick-links a.current, .theme-option.active, .style-option.active, .color-option.active,
     .pref-tab[aria-selected="true"]
   ):not(.ux *):not(.fortune-calendar) {
     background: var(--primary) !important;
@@ -2610,7 +3120,7 @@
     .navbar, .notice-card, .about-card, .lesson-card, .problem-card,
     .lesson-list, .problem-list, .err-card, .status-card, .user-card,
     .detail-error, .admin-card, .open-card, .login-wrap,
-    .dropdown-menu, .theme-menu, .style-menu, .ms-panel, .soon-notice, .fab-panel
+    .dropdown-menu, .ms-panel, .soon-notice, .fab-panel
   ) {
     border: 2px solid var(--border-strong) !important;
     box-shadow: none !important;
@@ -2624,7 +3134,7 @@
   :root[data-style="accessible"] :is(
     button, .quick-links a, .err-actions a, .fav-btn, .admin-btn,
     .dropdown-btn, .ms-btn, .handout-btn, .solution-btn, .copy-btn, .filter-btn,
-    .theme-toggle, .style-toggle, .style-option, .theme-option
+    .prefs-toggle, .style-option, .theme-option, .color-option
   ):not(.ux *):not(.fortune-calendar) {
     min-height: 44px;
     border: 2px solid var(--border-strong) !important;
@@ -2634,10 +3144,10 @@
     font-weight: 700 !important;
     transition: none !important;
   }
-  :root[data-style="accessible"] :is(.theme-toggle, .style-toggle):not(.ux *):not(.fortune-calendar) { min-width: 44px; }
+  :root[data-style="accessible"] :is(.prefs-toggle):not(.ux *):not(.fortune-calendar) { min-width: 44px; }
   :root[data-style="accessible"] :is(
     .admin-btn.primary, .err-actions a.primary, #goBtn,
-    .quick-links a.current, .theme-option.active, .style-option.active,
+    .quick-links a.current, .theme-option.active, .style-option.active, .color-option.active,
     .pref-tab[aria-selected="true"]
   ):not(.ux *):not(.fortune-calendar) {
     background: var(--primary) !important;
@@ -2656,7 +3166,7 @@
     .navbar, .notice-card, .about-card, .lesson-card, .problem-card,
     .lesson-list, .problem-list, .err-card, .status-card, .user-card,
     .detail-error, .admin-card, .open-card, .login-wrap, .change-item, .review-item,
-    .dropdown-menu, .theme-menu, .style-menu, .ms-panel, .soon-notice, .fab-panel
+    .dropdown-menu, .ms-panel, .soon-notice, .fab-panel
   ) {
     border: 1px solid var(--border) !important;
     box-shadow: none !important;
@@ -2665,7 +3175,7 @@
   :root[data-style="flat-design"] :is(
     button, .quick-links a, .err-actions a, .fav-btn, .admin-btn,
     .dropdown-btn, .ms-btn, .handout-btn, .solution-btn, .copy-btn,
-    .filter-btn, .theme-toggle, .style-toggle, .row-remove
+    .filter-btn, .prefs-toggle, .row-remove
   ):not(.ux *):not(.fortune-calendar) {
     border: none !important;
     background: transparent !important;
@@ -2675,7 +3185,7 @@
   }
   :root[data-style="flat-design"] :is(
     .admin-btn.primary, .err-actions a.primary, #goBtn,
-    .quick-links a.current, .theme-option.active, .style-option.active,
+    .quick-links a.current, .theme-option.active, .style-option.active, .color-option.active,
     .pref-tab[aria-selected="true"]
   ):not(.ux *):not(.fortune-calendar) {
     background: var(--primary) !important;

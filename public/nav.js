@@ -24,13 +24,7 @@
     "auto-time": "按照当前时间调整",
     system: "跟随系统"
   };
-  var THEME_ICONS = {
-    light: "fa-solid fa-sun",
-    dark: "fa-solid fa-moon",
-    deep: "fa-solid fa-cloud-moon",
-    "auto-time": "fa-solid fa-clock",
-    system: "fa-solid fa-desktop"
-  };
+
 
   function systemPrefersDark() {
     return !!(window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
@@ -63,7 +57,7 @@
 
   // 页面风格初始化：classic=经典风，ai=AI风，brutalism=新粗野主义（原「扁平风」重命名），
   // swiss=瑞士风格，accessible=无障碍伦理，flat-design=扁平设计。
-  // 风格只改圆角/阴影/边框/背景等视觉语言，随 data-theme 自动适配，不改动橙色主题色 --primary。
+  // 风格只改圆角/阴影/边框/背景等视觉语言，随 data-theme 自动适配；主题色由 data-color 单独切换（默认橙色）。
   var STYLE_KEY = "liyang-style";
   var STYLE_VALUES = ["classic", "ai", "brutalism", "swiss", "accessible", "flat-design"];
   var STYLE_LABELS = {
@@ -73,14 +67,6 @@
     swiss: "瑞士风格",
     accessible: "无障碍伦理",
     "flat-design": "扁平设计"
-  };
-  var STYLE_ICONS = {
-    classic: "fa-solid fa-border-all",
-    ai: "fa-solid fa-wand-magic-sparkles",
-    brutalism: "fa-solid fa-border-style",
-    swiss: "fa-solid fa-table-cells-large",
-    accessible: "fa-solid fa-universal-access",
-    "flat-design": "fa-solid fa-layer-group"
   };
 
   function readStylePreference() {
@@ -94,6 +80,24 @@
 
   var stylePreference = readStylePreference();
   document.documentElement.setAttribute("data-style", stylePreference);
+
+  // 主题色初始化：orange=橙色主题，purple=紫色主题（仅替换颜色令牌值，不改变变量名）
+  var COLOR_KEY = "liyang-color";
+  var COLOR_VALUES = ["orange", "purple"];
+  var COLOR_LABELS = {
+    orange: "橙色主题",
+    purple: "紫色主题"
+  };
+
+  function readColorPreference() {
+    var saved = null;
+    try { saved = localStorage.getItem(COLOR_KEY); } catch (e) {}
+    if (COLOR_VALUES.indexOf(saved) !== -1) return saved;
+    return "orange";
+  }
+
+  var colorPreference = readColorPreference();
+  document.documentElement.setAttribute("data-color", colorPreference);
 
   // ===== 本地数据：问题/课程 的最近访问与收藏（分开存储，不混放） =====
   var LOCAL_EVENT = "liyang-local-change";
@@ -465,32 +469,28 @@
     '      </div>',
     '    </div>',
     '',
-    '    <!-- 主题模式选择：亮色 / 夜间 / 深色 / 按时间 / 跟随系统 -->',
-    '    <div class="dropdown theme-dropdown">',
-    '      <button type="button" class="theme-toggle" id="themeToggle" aria-label="选择主题模式" title="选择主题模式" aria-haspopup="true" aria-expanded="false">',
-    '        <i class="fa-solid fa-sun" aria-hidden="true"></i>',
+    '    <!-- 外观设置：模式 / 风格 / 主题色 合并为单个铅笔菜单 -->',
+    '    <div class="dropdown prefs-dropdown">',
+    '      <button type="button" class="prefs-toggle" id="prefsToggle" aria-label="外观设置" title="外观设置" aria-haspopup="true" aria-expanded="false">',
+    '        <i class="fa-solid fa-pen" aria-hidden="true"></i>',
     '      </button>',
-    '      <div class="dropdown-menu theme-menu">',
+    '      <div class="dropdown-menu prefs-menu">',
+    '        <div class="menu-group-title">模式</div>',
     '        <button type="button" class="theme-option" data-theme-value="light"><i class="fa-solid fa-sun" aria-hidden="true"></i><span>亮色模式</span></button>',
     '        <button type="button" class="theme-option" data-theme-value="dark"><i class="fa-solid fa-moon" aria-hidden="true"></i><span>夜间模式</span></button>',
     '        <button type="button" class="theme-option" data-theme-value="deep"><i class="fa-solid fa-cloud-moon" aria-hidden="true"></i><span>深色模式</span></button>',
     '        <button type="button" class="theme-option" data-theme-value="auto-time"><i class="fa-solid fa-clock" aria-hidden="true"></i><span>按照当前时间调整</span></button>',
     '        <button type="button" class="theme-option" data-theme-value="system"><i class="fa-solid fa-desktop" aria-hidden="true"></i><span>跟随系统</span></button>',
-    '      </div>',
-    '    </div>',
-    '',
-    '    <!-- 页面风格选择：经典风 / AI风 / 新粗野主义 / 瑞士风格 / 无障碍伦理 / 扁平设计 -->',
-    '    <div class="dropdown style-dropdown">',
-    '      <button type="button" class="style-toggle" id="styleToggle" aria-label="选择页面风格" title="选择页面风格" aria-haspopup="true" aria-expanded="false">',
-    '        <i class="fa-solid fa-palette" aria-hidden="true"></i>',
-    '      </button>',
-    '      <div class="dropdown-menu style-menu">',
+    '        <div class="menu-group-title">风格</div>',
     '        <button type="button" class="style-option" data-style-value="classic"><span class="style-dot" aria-hidden="true"></span><span>经典风</span></button>',
     '        <button type="button" class="style-option" data-style-value="ai"><span class="style-dot" aria-hidden="true"></span><span>AI风</span></button>',
     '        <button type="button" class="style-option" data-style-value="brutalism"><span class="style-dot" aria-hidden="true"></span><span>新粗野主义</span></button>',
     '        <button type="button" class="style-option" data-style-value="swiss"><span class="style-dot" aria-hidden="true"></span><span>瑞士风格</span></button>',
     '        <button type="button" class="style-option" data-style-value="accessible"><span class="style-dot" aria-hidden="true"></span><span>无障碍伦理</span></button>',
     '        <button type="button" class="style-option" data-style-value="flat-design"><span class="style-dot" aria-hidden="true"></span><span>扁平设计</span></button>',
+    '        <div class="menu-group-title">主题色</div>',
+    '        <button type="button" class="color-option" data-color-value="orange"><span class="color-dot color-dot-orange" aria-hidden="true"></span><span>橙色主题</span></button>',
+    '        <button type="button" class="color-option" data-color-value="purple"><span class="color-dot color-dot-purple" aria-hidden="true"></span><span>紫色主题</span></button>',
     '      </div>',
     '    </div>',
     '  </div>',
@@ -576,21 +576,43 @@
 
   window.addEventListener("blur", clearFocusBlur);
 
-  // ===== 亮色 / 夜间 / 深色模式选择 =====
-  var themeBtn = document.getElementById("themeToggle");
-  var themeMenu = document.querySelector(".theme-menu");
+  // ===== 外观设置：模式 / 风格 / 主题色（合并为单个铅笔菜单） =====
+  var prefsBtn = document.getElementById("prefsToggle");
+  var prefsMenu = document.querySelector(".prefs-menu");
 
-  function updateThemeButton(pref) {
-    if (!themeBtn) return;
+  function themeDescription(pref) {
     var label = THEME_LABELS[pref] || THEME_LABELS.system;
-    var resolvedLabel = THEME_LABELS[resolveTheme(pref)] || THEME_LABELS.light;
-    var icon = themeBtn.querySelector("i");
-    if (icon) icon.className = THEME_ICONS[pref] || THEME_ICONS.system;
-    themeBtn.setAttribute("aria-label", "当前" + label + "，实际" + resolvedLabel + "，选择主题模式");
-    themeBtn.title = "当前" + label + "，实际" + resolvedLabel + "，点击选择主题模式";
+    if (pref === "auto-time" || pref === "system") {
+      var resolvedLabel = THEME_LABELS[resolveTheme(pref)] || THEME_LABELS.light;
+      return label + "（实际" + resolvedLabel + "）";
+    }
+    return label;
+  }
+
+  function updatePrefsButton() {
+    if (prefsBtn) {
+      var themeText = themeDescription(themePreference);
+      var styleText = STYLE_LABELS[stylePreference] || STYLE_LABELS.classic;
+      var colorText = COLOR_LABELS[colorPreference] || COLOR_LABELS.orange;
+      var summary = "当前：" + themeText + " · " + styleText + " · " + colorText + "，点击修改";
+      prefsBtn.title = summary;
+      prefsBtn.setAttribute("aria-label", summary);
+    }
 
     Array.prototype.forEach.call(document.querySelectorAll(".theme-option"), function (opt) {
-      var on = opt.getAttribute("data-theme-value") === pref;
+      var on = opt.getAttribute("data-theme-value") === themePreference;
+      opt.classList.toggle("active", on);
+      if (on) opt.setAttribute("aria-current", "true");
+      else opt.removeAttribute("aria-current");
+    });
+    Array.prototype.forEach.call(document.querySelectorAll(".style-option"), function (opt) {
+      var on = opt.getAttribute("data-style-value") === stylePreference;
+      opt.classList.toggle("active", on);
+      if (on) opt.setAttribute("aria-current", "true");
+      else opt.removeAttribute("aria-current");
+    });
+    Array.prototype.forEach.call(document.querySelectorAll(".color-option"), function (opt) {
+      var on = opt.getAttribute("data-color-value") === colorPreference;
       opt.classList.toggle("active", on);
       if (on) opt.setAttribute("aria-current", "true");
       else opt.removeAttribute("aria-current");
@@ -598,23 +620,51 @@
   }
 
   function applyTheme(pref, persist) {
+    if (THEME_VALUES.indexOf(pref) === -1) return;
+    themePreference = pref;
     var resolved = resolveTheme(pref);
     document.documentElement.classList.add("theme-transition");
     document.documentElement.setAttribute("data-theme", resolved);
-    updateThemeButton(pref);
+    updatePrefsButton();
     if (persist) {
       try { localStorage.setItem(THEME_KEY, pref); } catch (e) {}
     }
     setTimeout(function () { document.documentElement.classList.remove("theme-transition"); }, 300);
   }
 
-  updateThemeButton(themePreference);
-  if (themeMenu) {
-    themeMenu.addEventListener("click", function (e) {
-      var opt = e.target.closest(".theme-option");
-      if (!opt) return;
-      applyTheme(opt.getAttribute("data-theme-value"), true);
-      closeDropdown(themeBtn ? themeBtn.closest(".dropdown") : null, true);
+  function applyStyle(pref, persist) {
+    if (STYLE_VALUES.indexOf(pref) === -1) return;
+    stylePreference = pref;
+    document.documentElement.classList.add("theme-transition");
+    document.documentElement.setAttribute("data-style", pref);
+    updatePrefsButton();
+    if (persist) {
+      try { localStorage.setItem(STYLE_KEY, pref); } catch (e) {}
+    }
+    setTimeout(function () { document.documentElement.classList.remove("theme-transition"); }, 300);
+  }
+
+  function applyColor(pref, persist) {
+    if (COLOR_VALUES.indexOf(pref) === -1) return;
+    colorPreference = pref;
+    document.documentElement.classList.add("theme-transition");
+    document.documentElement.setAttribute("data-color", pref);
+    updatePrefsButton();
+    if (persist) {
+      try { localStorage.setItem(COLOR_KEY, pref); } catch (e) {}
+    }
+    setTimeout(function () { document.documentElement.classList.remove("theme-transition"); }, 300);
+  }
+
+  updatePrefsButton();
+  if (prefsMenu) {
+    prefsMenu.addEventListener("click", function (e) {
+      var themeOpt = e.target.closest(".theme-option");
+      if (themeOpt) { applyTheme(themeOpt.getAttribute("data-theme-value"), true); return; }
+      var styleOpt = e.target.closest(".style-option");
+      if (styleOpt) { applyStyle(styleOpt.getAttribute("data-style-value"), true); return; }
+      var colorOpt = e.target.closest(".color-option");
+      if (colorOpt) { applyColor(colorOpt.getAttribute("data-color-value"), true); }
     });
   }
 
@@ -634,55 +684,14 @@
     if (document.documentElement.getAttribute("data-theme") !== next) {
       applyTheme("auto-time", false);
     } else {
-      updateThemeButton("auto-time");
+      updatePrefsButton();
     }
   }, 60000);
-
-  // ===== 页面风格选择（经典风 / AI风 / 新粗野主义 / 瑞士风格 / 无障碍伦理 / 扁平设计） =====
-  var styleBtn = document.getElementById("styleToggle");
-  var styleMenu = document.querySelector(".style-menu");
-
-  function updateStyleButton(pref) {
-    if (!styleBtn) return;
-    var label = STYLE_LABELS[pref] || STYLE_LABELS.classic;
-    var icon = styleBtn.querySelector("i");
-    if (icon) icon.className = STYLE_ICONS[pref] || STYLE_ICONS.classic;
-    styleBtn.setAttribute("aria-label", "当前" + label + "，选择页面风格");
-    styleBtn.title = "当前" + label + "，点击选择页面风格";
-
-    Array.prototype.forEach.call(document.querySelectorAll(".style-option"), function (opt) {
-      var on = opt.getAttribute("data-style-value") === pref;
-      opt.classList.toggle("active", on);
-      if (on) opt.setAttribute("aria-current", "true");
-      else opt.removeAttribute("aria-current");
-    });
-  }
-
-  function applyStyle(pref, persist) {
-    if (STYLE_VALUES.indexOf(pref) === -1) return;
-    document.documentElement.classList.add("theme-transition");
-    document.documentElement.setAttribute("data-style", pref);
-    updateStyleButton(pref);
-    if (persist) {
-      try { localStorage.setItem(STYLE_KEY, pref); } catch (e) {}
-    }
-    setTimeout(function () { document.documentElement.classList.remove("theme-transition"); }, 300);
-  }
-
-  updateStyleButton(stylePreference);
-  if (styleMenu) {
-    styleMenu.addEventListener("click", function (e) {
-      var opt = e.target.closest(".style-option");
-      if (!opt) return;
-      applyStyle(opt.getAttribute("data-style-value"), true);
-      closeDropdown(styleBtn ? styleBtn.closest(".dropdown") : null, true);
-    });
-  }
 
   // AI风：按钮点击后短暂上移一下，营造互动感
   function triggerAiPop(el) {
     if (!el || el.disabled || document.documentElement.getAttribute("data-style") !== "ai") return;
-    if (el.classList.contains("style-option") || el.classList.contains("theme-option")) return;
+    if (el.classList.contains("style-option") || el.classList.contains("theme-option") || el.classList.contains("color-option")) return;
     el.classList.remove("ai-pop");
     void el.offsetWidth;
     el.classList.add("ai-pop");
@@ -704,7 +713,7 @@
   function closeDropdown(dropdown, restoreFocus) {
     if (!dropdown) return;
     dropdown.classList.remove("open");
-    var btn = dropdown.querySelector(".dropdown-btn, .theme-toggle, .style-toggle");
+    var btn = dropdown.querySelector(".dropdown-btn, .prefs-toggle");
     if (btn) btn.setAttribute("aria-expanded", "false");
     if (restoreFocus && btn) btn.focus();
   }
@@ -714,7 +723,7 @@
     });
   }
   dropdowns.forEach(function (dropdown) {
-    var btn = dropdown.querySelector(".dropdown-btn, .theme-toggle, .style-toggle");
+    var btn = dropdown.querySelector(".dropdown-btn, .prefs-toggle");
     if (!btn) return;
     btn.addEventListener("click", function (e) {
       e.stopPropagation();

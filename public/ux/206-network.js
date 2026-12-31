@@ -359,9 +359,9 @@
       e.preventDefault(); setInfo(); if (rm) draw(); else { draw(); }
     });
 
-    // 主题 / 风格切换时重读颜色并重绘
+    // 主题 / 风格 / 主题色切换时重读颜色并重绘
     var mo = new MutationObserver(function () { refreshColors(); if (rm) draw(); else { draw(); } });
-    mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-style'] });
+    mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-style', 'data-color'] });
 
     var tagsLoaded = false, loadingTags = false;
     function loadTags() {

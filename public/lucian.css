@@ -1,6 +1,6 @@
 /* Lucian UX/UI Prompt theme tokens · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/
    把 --ux-* 令牌映射到励洋辅助站的 --primary / --surface 等主题变量，
-   随 data-theme（light / dark / deep）与 data-style 自动适配，橙色主题色保持不变。 */
+   随 data-theme（light / dark / deep）与 data-style 自动适配，主题色随 data-color（orange / purple）切换。 */
 :root {
   --ux-page: var(--bg-page);
   --ux-surface: var(--surface);
@@ -73,7 +73,7 @@
 
 /* ============================================================================
    方角风格（新粗野主义 / 瑞士风格 / 无障碍伦理 / 扁平设计）下的 Lucian 组件适配
-   --ux-* 令牌自动继承各风格的 --surface / --border / --primary，主题色始终为橙色。
+   --ux-* 令牌自动继承各风格的 --surface / --border / --primary，主题色随 data-color 切换。
    圆角统一归零由 common.css 公共底座负责；这里按各风格语义处理边框、阴影与控件填充。
    ============================================================================ */
 :root:is([data-style="brutalism"], [data-style="swiss"], [data-style="accessible"], [data-style="flat-design"]) .ux :is(.u409-ess, .u410-go, .u047-opt, .u449-ar, .u449-n) { transition: none !important; }
