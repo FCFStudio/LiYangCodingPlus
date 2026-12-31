@@ -575,7 +575,8 @@
     align-items: center;
     justify-content: center;
     padding: 24px;
-    background: color-mix(in srgb, var(--bg-page) 86%, transparent);
+    background: rgba(255, 247, 237, 0.92);
+    background: color-mix(in srgb, var(--bg-page, #fff7ed) 86%, transparent);
     -webkit-backdrop-filter: blur(8px);
     backdrop-filter: blur(8px);
     transition: opacity 0.45s ease, visibility 0.45s ease;
@@ -588,12 +589,13 @@
     gap: 12px;
     width: min(320px, calc(100vw - 40px));
     padding: 24px 22px 22px;
-    border: 1px solid var(--border);
+    border: 1px solid var(--border, #fdba74);
     border-radius: 18px;
-    background: var(--surface);
-    color: var(--text);
+    background: var(--surface, #fffdfa);
+    color: var(--text, #52525b);
     text-align: center;
-    box-shadow: 0 0 0 1px color-mix(in srgb, var(--border) 70%, transparent), 0 24px 60px -28px color-mix(in srgb, var(--neutral-900) 35%, transparent);
+    box-shadow: 0 0 0 1px rgba(253, 186, 116, 0.7), 0 24px 60px -28px rgba(24, 24, 27, 0.35);
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--border, #fdba74) 70%, transparent), 0 24px 60px -28px color-mix(in srgb, var(--neutral-900, #18181b) 35%, transparent);
     animation: home-loader-in 0.4s cubic-bezier(.2, .8, .2, 1) both;
   }
   @keyframes home-loader-in {
@@ -609,11 +611,11 @@
     width: 100%;
     height: 100%;
     overflow: visible;
-    color: var(--primary);
+    color: var(--primary, #f97316);
   }
   .home-loader-text {
     margin: 0;
-    color: var(--primary-dark);
+    color: var(--primary-dark, #ea580c);
     font-size: 15px;
     font-weight: 700;
     letter-spacing: 0.02em;
@@ -646,7 +648,7 @@
   </div>
 </div>
 <script>
-// 首页数据缓存：找不到缓存时播放加载动画；数据加载成功后写入缓存
+// 首页数据缓存：每次打开首页都播放加载动画（缓存用于先渲染旧数据）；数据加载成功后写入缓存
 (function () {
   var HOME_CACHE_KEY = "liyang-home-cache-v1";
 
@@ -677,10 +679,11 @@
   window.LiYangHomeLoading = loading;
 
   var el = document.getElementById("homeLoader");
+  if (!el) return;
   var reduce = false;
   try { reduce = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); } catch (e) {}
   var homeCache = readHomeCache();
-  if (!el || homeCache || reduce) {
+  if (reduce) {
     if (el && el.parentNode) el.parentNode.removeChild(el);
     return;
   }
