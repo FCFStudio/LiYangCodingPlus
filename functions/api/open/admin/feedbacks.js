@@ -7,10 +7,21 @@ export async function onRequestGet({ request, env }) {
   try {
     if (!(await currentAdminSession(request, env))) return unauthorized();
 
-    const rows = await env.DB.prepare(
-      "SELECT id, content, contact, ip, status, created_at " +
-      "FROM feedbacks ORDER BY (status = 'pending') DESC, id DESC"
-    ).all();
+    let rows;
+    try {
+      rows = await env.DB.prepare(
+        "SELECT id, content, contact, ip, status, site, created_at " +
+        "FROM feedbacks ORDER BY (status = 'pending') DESC, id DESC"
+      ).all();
+    } catch (err) {
+      // 数据库尚未执行 site 字段迁移时回退为旧查询
+      if (!/(no such column|no column named)/i.test(String(err && err.message ? err.message : err))) throw err;
+      rows = await env.DB.prepare(
+        "SELECT id, content, contact, ip, status, created_at " +
+        "FROM feedbacks ORDER BY (status = 'pending') DESC, id DESC"
+      ).all();
+      rows.results = rows.results.map((r) => ({ ...r, site: "main" }));
+    }
 
     return json({ items: rows.results }, 200, "no-store");
   } catch (err) {

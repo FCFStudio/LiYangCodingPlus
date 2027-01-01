@@ -118,6 +118,7 @@
       var handled = item.status === "handled";
       return '<article class="review-item" data-id="' + esc(item.id) + '">' +
         '<div class="review-meta">' +
+          '<span>站点：' + esc(item.site === "exp" ? "exp站问题" : "主站问题") + '</span>' +
           '<span>联系方式：' + esc(item.contact || "-") + '</span>' +
           '<span>IP：' + esc(item.ip || "-") + '</span>' +
           '<span>时间：' + esc(item.created_at || "-") + '</span>' +

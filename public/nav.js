@@ -855,4 +855,22 @@
       }
     } catch (e) {}
   })();
+
+  // ===== exp 测试站左下角提示（仅 exp 分支；合并到主站时删除本段并删除 /exp-notice.html 即可） =====
+  (function () {
+    function mount() {
+      if (document.getElementById("expNotice")) return;
+      fetch("/exp-notice.html")
+        .then(function (r) { return r.ok ? r.text() : ""; })
+        .then(function (html) {
+          if (!html || document.getElementById("expNotice")) return;
+          var holder = document.createElement("div");
+          holder.innerHTML = html.trim();
+          while (holder.firstChild) document.body.appendChild(holder.firstChild);
+        })
+        .catch(function () {});
+    }
+    if (document.body) mount();
+    else document.addEventListener("DOMContentLoaded", mount);
+  })();
 })();

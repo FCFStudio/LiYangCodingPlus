@@ -13,6 +13,9 @@
   .submit-tip { margin: 8px 0 0; color: var(--text-light); font-size: 12px; line-height: 1.6; }
   .open-back { display: inline-block; margin-top: 18px; color: var(--text-light); font-size: 13px; text-decoration: none; }
   .open-back:hover { color: var(--primary-dark); }
+  .site-radio-row { display: flex; flex-wrap: wrap; gap: 10px 22px; }
+  .field .site-radio-row label { display: inline-flex; align-items: center; gap: 6px; margin: 0; font-size: 14px; font-weight: 400; color: var(--text); cursor: pointer; }
+  .field .site-radio-row input { width: auto; height: auto; margin: 0; padding: 0; accent-color: var(--primary); cursor: pointer; }
 </style>
 </head>
 <body>
@@ -26,6 +29,15 @@
     <p class="login-sub">遇到错误或有问题想问？可以选择站内直接提交（仅管理员可见），或前往 GitHub Issues 公开发布。</p>
 
     <form id="feedbackForm" class="admin-form">
+      <div class="field">
+        <label>问题所属站点</label>
+        <div class="site-radio-row" role="radiogroup" aria-label="问题所属站点">
+          <label><input type="radio" name="site" value="main" checked> 主站问题</label>
+          <label><input type="radio" name="site" value="exp"> exp站问题</label>
+        </div>
+        <span class="field-hint">lyplus.pages.dev 选「主站问题」，exp.lyplus.pages.dev 选「exp站问题」</span>
+      </div>
+
       <div class="field">
         <label for="content">反馈内容</label>
         <textarea id="content" name="content" maxlength="20000" placeholder="请描述你遇到的问题或疑问" required></textarea>
@@ -63,6 +75,27 @@
     status.className = "status-bar" + (type ? " " + type : "");
   }
 
+  function defaultSite() {
+    return /^exp\./i.test(location.hostname) ? "exp" : "main";
+  }
+
+  function applyDefaultSite() {
+    var inputs = form.querySelectorAll('input[name="site"]');
+    var want = defaultSite();
+    for (var i = 0; i < inputs.length; i++) inputs[i].checked = inputs[i].value === want;
+  }
+
+  function selectedSite() {
+    var el = form.querySelector('input[name="site"]:checked');
+    return el ? el.value : "main";
+  }
+
+  function siteLabel(site) {
+    return site === "exp" ? "exp站问题" : "主站问题";
+  }
+
+  applyDefaultSite();
+
   githubBtn.addEventListener("click", function () {
     var content = contentInput.value.trim();
     if (!content) {
@@ -70,10 +103,11 @@
       contentInput.focus();
       return;
     }
-    var title = content.replace(/\s+/g, " ").slice(0, 60);
-    var body = content.slice(0, 500);
+    var site = selectedSite();
+    var title = "[" + siteLabel(site) + "] " + content.replace(/\s+/g, " ").slice(0, 56);
+    var body = "所属站点：" + siteLabel(site) + "\n\n" + content.slice(0, 480);
     var url = "https://github.com/FCFstudio/LiYangCodingPlus/issues/new?title=" +
-      encodeURIComponent("站点反馈：" + title) + "&body=" + encodeURIComponent(body);
+      encodeURIComponent(title) + "&body=" + encodeURIComponent(body);
     var opened = window.open(url, "_blank", "noopener,noreferrer");
     if (!opened) window.location.href = url;
   });
@@ -84,6 +118,7 @@
     button.disabled = true;
 
     var payload = {
+      site: selectedSite(),
       content: document.getElementById("content").value,
       contact: document.getElementById("contact").value
     };
@@ -103,6 +138,7 @@
         if (res.ok && res.data && res.data.ok) {
           setStatus("提交成功，感谢你的反馈！", "success");
           form.reset();
+          applyDefaultSite();
         } else {
           var msg = res.data && res.data.error ? res.data.error : "提交失败，请稍后重试";
           setStatus(msg, "error");

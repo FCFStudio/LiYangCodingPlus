@@ -1,0 +1,44 @@
+<style>
+  .exp-notice {
+    position: fixed;
+    left: 12px;
+    bottom: 12px;
+    z-index: 400;
+    max-width: calc(100vw - 24px);
+    padding: 10px 14px;
+    border-radius: 10px;
+    background: rgba(24, 24, 27, 0.58);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18);
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 12px;
+    line-height: 1.65;
+    letter-spacing: 0.01em;
+    text-align: left;
+    pointer-events: none;
+  }
+  .exp-notice strong {
+    font-weight: 700;
+  }
+  .exp-notice span {
+    display: block;
+  }
+  @media (max-width: 640px) {
+    .exp-notice {
+      left: 8px;
+      bottom: 8px;
+      padding: 8px 10px;
+      font-size: 11px;
+    }
+  }
+  @media print {
+    .exp-notice { display: none; }
+  }
+</style>
+<div class="exp-notice" id="expNotice" role="note" aria-label="exp 测试站提示">
+  <span><strong>励洋辅助站exp测试更新站</strong></span>
+  <span>非官方稳定网站，仅用于测试功能</span>
+  <span>如需使用请跳转至lyplus.pages.dev</span>
+</div>

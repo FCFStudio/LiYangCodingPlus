@@ -29,11 +29,23 @@ export async function onRequestPost({ request, env }) {
     const contact = String(data.contact == null ? "" : data.contact).trim();
     if (contact.length > 200) return badRequest("联系方式不能超过 200 个字符");
 
-    await env.DB.prepare(
-      "INSERT INTO feedbacks (content, contact, ip, status) VALUES (?, ?, ?, 'pending')"
-    ).bind(content, contact, clientIP(request)).run();
+    const site = String(data.site == null ? "" : data.site).trim().toLowerCase();
+    if (site && site !== "main" && site !== "exp") return badRequest("反馈站点不合法");
+    const siteValue = site || "main";
 
-    return json({ ok: true }, 200, "no-store");
+    try {
+      await env.DB.prepare(
+        "INSERT INTO feedbacks (content, contact, ip, status, site) VALUES (?, ?, ?, 'pending', ?)"
+      ).bind(content, contact, clientIP(request), siteValue).run();
+    } catch (err) {
+      // 数据库尚未执行 site 字段迁移时回退为旧写法，不影响反馈提交
+      if (!/(no such column|no column named)/i.test(String(err && err.message ? err.message : err))) throw err;
+      await env.DB.prepare(
+        "INSERT INTO feedbacks (content, contact, ip, status) VALUES (?, ?, ?, 'pending')"
+      ).bind(content, contact, clientIP(request)).run();
+    }
+
+    return json({ ok: true, site: siteValue }, 200, "no-store");
   } catch (err) {
     return serverError(err);
   }
