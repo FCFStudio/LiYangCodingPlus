@@ -2447,6 +2447,12 @@
     box-shadow: 0 1px 4px color-mix(in srgb, var(--primary) 5%, transparent);
   }
 
+  .err-card { max-width: 480px; padding: 44px 32px; }
+  .about-card,
+  .lesson-card,
+  .problem-card { padding: 32px; }
+  .detail-actions { margin: 14px 0 4px; }
+
   .err-code { font-size: 64px; font-weight: bold; color: var(--primary); line-height: 1; }
 
   .err-card h1,
@@ -2858,6 +2864,220 @@
   /* 极窄屏（≤380px）额外收紧 */
   @media (max-width: 380px) {
     .navbar .logo span { display: none; }
+  }
+
+  /* ===== 问题页 / 课程页共用：悬浮工具按钮、标签与笔记面板 ===== */
+  /* 悬浮工具按钮组：页面右下部分（非右下角、非居中） */
+  .fab-stack {
+    position: fixed;
+    right: 32px;
+    bottom: 18%;
+    z-index: 90;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 12px;
+  }
+  /* hidden 属性必须显式覆盖 flex，否则列表页仍会显示悬浮按钮 */
+  .fab-stack[hidden] { display: none; }
+
+  /* 标签/笔记按钮：按钮本体是固定宽度的透明命中区，圆形图标用 ::before 绘制，
+     文字标签在按钮内部左侧展开。命中区宽度恒定，不会抖动，点文字也能触发。 */
+  .fab-btn {
+    position: relative;
+    display: block;
+    width: 128px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--primary-dark);
+    font-size: 18px;
+    cursor: pointer;
+    white-space: nowrap;
+    overflow: visible;
+  }
+  .fab-btn::before {
+    content: "";
+    position: absolute;
+    right: 0;
+    top: 0;
+    z-index: 2;
+    width: 44px;
+    height: 44px;
+    border: 1px solid var(--border-strong);
+    border-radius: 50%;
+    background: var(--surface);
+    box-shadow: 0 2px 10px color-mix(in srgb, var(--neutral-900) 15%, transparent);
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .fab-btn > i {
+    position: absolute;
+    right: 0;
+    top: 0;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    font-style: normal;
+  }
+  .fab-btn span {
+    position: absolute;
+    right: 32px;
+    top: 0;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    height: 44px;
+    padding: 0 24px 0 12px;
+    border: 1px solid var(--primary);
+    border-right: 0;
+    border-radius: 22px 0 0 22px;
+    background: var(--primary-light);
+    color: var(--primary-dark);
+    font-size: 13px;
+    font-weight: bold;
+    opacity: 0;
+    transform: translate(8px, 0);
+    transition: opacity 0.2s, transform 0.2s;
+    pointer-events: none;
+  }
+  .fab-btn:hover::before,
+  .fab-btn:focus-visible::before {
+    background: var(--primary-light);
+    border-color: var(--primary);
+  }
+  .fab-btn:hover span,
+  .fab-btn:focus-visible span {
+    opacity: 1;
+    transform: translate(0, 0);
+  }
+  .fab-btn.has-data::before { border-color: var(--primary); }
+
+  /* 悬浮面板：统一出现在按钮组左侧 */
+  .fab-panel {
+    position: fixed;
+    right: 88px;
+    bottom: 18%;
+    z-index: 91;
+    width: 320px;
+    max-width: calc(100vw - 32px);
+    padding: 14px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+    box-shadow: 0 8px 28px color-mix(in srgb, var(--neutral-900) 20%, transparent);
+  }
+  .fab-panel[hidden] { display: none; }
+
+  .note-status {
+    display: block;
+    min-height: 16px;
+    margin-bottom: 6px;
+    font-size: 12px;
+    color: var(--success);
+  }
+  .note-status[hidden] { display: none; }
+  .fab-panel textarea {
+    display: block;
+    width: 100%;
+    min-height: 130px;
+    padding: 12px 14px;
+    border: 1px solid var(--border-strong);
+    border-radius: 4px;
+    background: var(--surface-soft);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 14px;
+    line-height: 1.7;
+    resize: vertical;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .fab-panel textarea:focus { border-color: var(--primary); }
+  .note-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 8px;
+  }
+  .note-hint { font-size: 11px; color: var(--text-light); }
+  .note-actions .fav-btn { padding: 6px 10px; font-size: 12px; }
+
+  /* 本地标签面板 */
+  .tag-input-row { display: flex; gap: 8px; }
+  .tag-input-row input {
+    flex: 1;
+    min-width: 0;
+    padding: 8px 10px;
+    border: 1px solid var(--border-strong);
+    border-radius: 4px;
+    background: var(--surface-soft);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 13px;
+    outline: none;
+  }
+  .tag-input-row input:focus { border-color: var(--primary); }
+  .tag-input-row .fav-btn { padding: 8px 12px; font-size: 12px; white-space: nowrap; }
+  .tag-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 10px;
+    min-height: 24px;
+  }
+  .tag-list:empty::after {
+    content: "暂无本地标签";
+    font-size: 12px;
+    color: var(--text-light);
+  }
+  .tag-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 8px;
+    border: 1px solid var(--border-strong);
+    border-radius: 12px;
+    background: var(--primary-light);
+    color: var(--primary-dark);
+    font-size: 12px;
+  }
+
+  /* 标签分类：下拉框 + chip 上的分类小徽标（与标签风格一致） */
+  .tag-cat-select {
+    flex: 0 0 auto;
+    max-width: 116px;
+    padding: 7px 6px;
+    border: 1px solid var(--border-strong);
+    border-radius: 4px;
+    background: var(--surface-soft);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 12px;
+    outline: none;
+  }
+  .tag-cat-select:focus { border-color: var(--primary); }
+  .tag-cat {
+    display: inline-block;
+    margin-right: 5px;
+    padding: 0 5px;
+    border-radius: 3px;
+    background: var(--primary);
+    color: var(--white);
+    font-size: 10px;
+    font-weight: normal;
+    line-height: 1.7;
+    vertical-align: 1px;
+  }
+  .tag-pill .tag-cat { background: var(--primary-dark); }
+
+  @media (max-width: 640px) {
+    .fab-stack { right: 16px; bottom: 16%; }
+    .fab-panel { right: 16px; bottom: 16%; }
   }
 
   /* =========================================================================

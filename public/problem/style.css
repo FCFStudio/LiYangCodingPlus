@@ -74,10 +74,6 @@
     --code-btn-hover-border: var(--neutral-500);
   }
 
-  .problem-card { padding: 32px; }
-
-  .detail-actions { margin: 14px 0 4px; }
-
   .problem-card h1 .pid {
     margin-right: 12px;
     color: var(--primary);
