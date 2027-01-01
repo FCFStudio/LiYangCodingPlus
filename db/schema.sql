@@ -35,6 +35,7 @@ CREATE TABLE IF NOT EXISTS user_solutions (
     note       TEXT DEFAULT '',
     ip         TEXT DEFAULT '',
     status     TEXT NOT NULL DEFAULT 'pending',
+    site       TEXT NOT NULL DEFAULT 'main',
     created_at TEXT DEFAULT (datetime('now', 'localtime'))
 );
 CREATE INDEX IF NOT EXISTS idx_user_solutions_status ON user_solutions (status);
