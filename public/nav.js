@@ -56,17 +56,18 @@
   document.documentElement.setAttribute("data-theme", initialTheme);
 
   // 页面风格初始化：classic=经典风，ai=AI风，brutalism=新粗野主义（原「扁平风」重命名），
-  // swiss=瑞士风格，accessible=无障碍伦理，flat-design=扁平设计。
+  // swiss=瑞士风格，accessible=无障碍伦理，flat-design=扁平设计，brutalism2=新粗野2.0。
   // 风格只改圆角/阴影/边框/背景等视觉语言，随 data-theme 自动适配；主题色由 data-color 单独切换（默认橙色）。
   var STYLE_KEY = "liyang-style";
-  var STYLE_VALUES = ["classic", "ai", "brutalism", "swiss", "accessible", "flat-design"];
+  var STYLE_VALUES = ["classic", "ai", "brutalism", "swiss", "accessible", "flat-design", "brutalism2"];
   var STYLE_LABELS = {
     classic: "经典风",
     ai: "AI风",
     brutalism: "新粗野主义",
     swiss: "瑞士风格",
     accessible: "无障碍伦理",
-    "flat-design": "扁平设计"
+    "flat-design": "扁平设计",
+    brutalism2: "新粗野2.0"
   };
 
   function readStylePreference() {
@@ -389,7 +390,11 @@
   var html = [
     '<nav class="navbar">',
     '  <a class="logo" href="/">',
-    '    <span>励洋辅助站</span>',
+    '    <span class="logo-mark">',
+    '      <img class="logo-img logo-img-orange" src="/logo.png" alt="励洋辅助站" width="2000" height="1152">',
+    '      <img class="logo-img logo-img-purple" src="/logo-purple.png" alt="" aria-hidden="true" width="2000" height="1152">',
+    '      <img class="logo-img logo-img-gradient" src="/logo-gradient.png" alt="" aria-hidden="true" width="2000" height="1152">',
+    '    </span>',
     '  </a>',
     '',
     '  <div class="nav-menus">',
@@ -433,9 +438,15 @@
     '    <div class="dropdown">',
     '      <button type="button" class="dropdown-btn" aria-haspopup="true" aria-expanded="false">本地设置 <span class="arrow">' + arrowSvg + '</span></button>',
     '      <div class="dropdown-menu local-menu">',
-    '        <a href="/local/#favorites">我的收藏</a>',
-    '        <a href="/local/#wrongs">错题与未掌握点</a>',
-    '        <a href="/local/">偏好分析与历史记录</a>',
+    '        <a href="/local/#problem-history">问题历史记录</a>',
+        '        <a href="/local/#lesson-history">课程历史记录</a>',
+        '        <a href="/local/#post-history">帖子历史记录</a>',
+        '        <a href="/local/#problem-favorites">我收藏的问题</a>',
+        '        <a href="/local/#lesson-favorites">我收藏的课程</a>',
+        '        <a href="/local/#post-favorites">我收藏的帖子</a>',
+        '        <a href="/local/#wrongs">错题本</a>',
+        '        <a href="/local/#unmastered">未掌握课程</a>',
+        '        <a href="/local/#pref">综合偏好分析</a>',
     '      </div>',
     '    </div>',
     '',
@@ -462,9 +473,15 @@
     '        <a href="https://s.5aqima.com/" target="_blank" rel="noopener">励洋学习平台</a>',
     '        <a href="https://www.luogu.com.cn/team/59785" target="_blank" rel="noopener">励洋编程洛谷</a>',
     '        <div class="menu-group-title">本地设置</div>',
-    '        <a href="/local/#favorites">我的收藏</a>',
-    '        <a href="/local/#wrongs">错题与未掌握点</a>',
-    '        <a href="/local/">偏好分析与历史记录</a>',
+    '        <a href="/local/#problem-history">问题历史记录</a>',
+        '        <a href="/local/#lesson-history">课程历史记录</a>',
+        '        <a href="/local/#post-history">帖子历史记录</a>',
+        '        <a href="/local/#problem-favorites">我收藏的问题</a>',
+        '        <a href="/local/#lesson-favorites">我收藏的课程</a>',
+        '        <a href="/local/#post-favorites">我收藏的帖子</a>',
+        '        <a href="/local/#wrongs">错题本</a>',
+        '        <a href="/local/#unmastered">未掌握课程</a>',
+        '        <a href="/local/#pref">综合偏好分析</a>',
     '      </div>',
     '    </div>',
     '',
@@ -487,6 +504,7 @@
     '        <button type="button" class="style-option" data-style-value="swiss"><span class="style-dot" aria-hidden="true"></span><span>瑞士风格</span></button>',
     '        <button type="button" class="style-option" data-style-value="accessible"><span class="style-dot" aria-hidden="true"></span><span>无障碍伦理</span></button>',
     '        <button type="button" class="style-option" data-style-value="flat-design"><span class="style-dot" aria-hidden="true"></span><span>扁平设计</span></button>',
+    '        <button type="button" class="style-option" data-style-value="brutalism2"><span class="style-dot" aria-hidden="true"></span><span>新粗野2.0</span></button>',
     '        <div class="menu-group-title">主题色</div>',
     '        <button type="button" class="color-option" data-color-value="orange"><span class="color-dot color-dot-orange" aria-hidden="true"></span><span>橙色主题</span></button>',
     '        <button type="button" class="color-option" data-color-value="purple"><span class="color-dot color-dot-purple" aria-hidden="true"></span><span>紫色主题</span></button>',
@@ -643,11 +661,25 @@
     setTimeout(function () { document.documentElement.classList.remove("theme-transition"); }, 300);
   }
 
+  var logoAnimTimer = null;
+  function replayLogoColorTransition(targetColor) {
+    var root = document.documentElement;
+    root.classList.remove("logo-color-anim", "logo-to-purple", "logo-to-orange");
+    void root.offsetWidth;
+    root.classList.add("logo-color-anim", targetColor === "purple" ? "logo-to-purple" : "logo-to-orange");
+    clearTimeout(logoAnimTimer);
+    logoAnimTimer = setTimeout(function () {
+      root.classList.remove("logo-color-anim", "logo-to-purple", "logo-to-orange");
+    }, 720);
+  }
+
   function applyColor(pref, persist) {
     if (COLOR_VALUES.indexOf(pref) === -1) return;
+    var changed = colorPreference !== pref;
     colorPreference = pref;
     document.documentElement.classList.add("theme-transition");
     document.documentElement.setAttribute("data-color", pref);
+    if (changed) replayLogoColorTransition(pref);
     updatePrefsButton();
     if (persist) {
       try { localStorage.setItem(COLOR_KEY, pref); } catch (e) {}

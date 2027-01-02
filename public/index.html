@@ -151,10 +151,7 @@
   /* 访问量卡片：紧跟日历下方，宽度随右栏（窄屏也与其它卡片同宽，不再限制 320px） */
   .traffic-widget .u047 { width: 100%; max-width: none; }
 
-  /* 经典风：卡片统一入场淡入（原先仅匹配 .main > .notice-card） */
-  :root[data-style="classic"] .main.home .notice-card {
-    animation: classic-fade-in 0.26s ease-out both;
-  }
+  /* 卡片入场淡入统一由 common.css 的 .main :is(...) 规则按风格提供 */
 
   @media (max-width: 900px) {
     .main.home {
@@ -627,6 +624,8 @@
   :root[data-style="accessible"] .home-loader-card { border: 2px solid var(--border-strong); border-radius: 0; box-shadow: none; }
   :root[data-style="accessible"] .home-loader-text { color: var(--text); }
   :root[data-style="flat-design"] .home-loader-card { border: 1px solid var(--border); border-radius: 0; box-shadow: none; }
+  :root[data-style="brutalism2"] .home-loader-card { border: 3px solid #000; border-radius: 0; box-shadow: 4px 4px 0 #000; background: #fff; }
+  :root[data-style="brutalism2"][data-theme="dark"] .home-loader-card { border-color: var(--neutral-300); box-shadow: 4px 4px 0 var(--primary-400); background: var(--bg-soft); }
   @media (prefers-reduced-motion: reduce) {
     .home-loader-card { animation: none; }
   }
