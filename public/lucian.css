@@ -173,6 +173,9 @@
 :root[data-style="brutalism"] :is(.u047, .fortune-calendar, .u409-card, .u410-s, .u206, .u449-nav, .u426-cd) { border: 3px solid var(--ux-line-2) !important; box-shadow: 5px 5px 0 var(--ux-line-2) !important; }
 /* 新粗野2.0：3px 纯黑边 + 4px 硬阴影，与 common.css 的同风格卡片一致 */
 :root[data-style="brutalism2"] :is(.u047, .fortune-calendar, .u409-card, .u410-s, .u206, .u449-nav, .u426-cd) { border: 3px solid var(--nb-border-color) !important; box-shadow: 4px 4px 0 var(--nb-shadow-color) !important; }
+/* 新粗野2.0：站点数据（建立天数）/ 日历 / 访问量卡片悬停时与其它卡片一样上移并加深硬阴影 */
+:root[data-style="brutalism2"] :is(.u047, .fortune-calendar, .u426-cd) { transition: transform 0.18s ease, box-shadow 0.18s ease !important; }
+:root[data-style="brutalism2"] :is(.u047, .fortune-calendar, .u426-cd):hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--nb-shadow-color) !important; }
 :root[data-style="brutalism2"] .ux :is(.u460-a, .u460-fab) { border: 2px solid var(--nb-border-color) !important; box-shadow: 2px 2px 0 var(--nb-shadow-color) !important; }
 :root[data-style="brutalism"] .ux :is(.u460-a, .u460-fab) { border: 2px solid var(--ux-line-2) !important; box-shadow: 2px 2px 0 var(--ux-line-2) !important; }
 :root[data-style="swiss"] :is(.u047, .fortune-calendar, .u409-card, .u410-s, .u206, .u449-nav, .u426-cd) { border: 1px solid var(--ux-line-2) !important; box-shadow: none !important; }
