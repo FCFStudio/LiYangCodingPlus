@@ -40,6 +40,12 @@
     var d = meta ? meta.decode(raw, 'problem') : { label: String(raw), category: '', categoryLabel: '' };
     return { label: d.label || '', category: d.category || '', categoryLabel: d.categoryLabel || '' };
   }
+  // 长标签不再用“…”截断：按视觉宽度等比缩小字号（全角计 1，半角计 0.56，以 6 个全角字符为上限）
+  function labelFontScale(text) {
+    var w = 0, s = String(text == null ? '' : text);
+    for (var i = 0; i < s.length; i++) w += s.charCodeAt(i) >= 0x2e80 ? 1 : 0.56;
+    return w > 6 ? 6 / w : 1;
+  }
   function collectTags() {
     allTags = {};
     recentProblems.forEach(function (x) {
@@ -73,10 +79,9 @@
         if (tIdx === undefined) {
           tIdx = nodes.length;
           tagIndex[key] = tIdx;
-          var shortLabel = d.label.length > 5 ? d.label.slice(0, 5) + '…' : d.label;
           nodes.push({
             type: 2,
-            label: shortLabel,
+            label: d.label,
             fullLabel: d.label,
             catLabel: d.categoryLabel || '未分类',
             r: 8.5
@@ -264,7 +269,8 @@
           cx.fillText('你', p.x, p.y + 5.2);
         } else {
           cx.fillStyle = ink;
-          cx.font = (p.type === 1 ? '700 11px' : '600 10px') + ' "Microsoft YaHei", system-ui, sans-serif';
+          var labelFs = (p.type === 1 ? 11 : 10) * labelFontScale(p.label);
+          cx.font = (p.type === 1 ? '700 ' : '600 ') + labelFs.toFixed(1) + 'px "Microsoft YaHei", system-ui, sans-serif';
           cx.fillText(p.label, p.x, p.y + p.r + 13);
         }
       });
