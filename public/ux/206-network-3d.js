@@ -409,14 +409,18 @@
         var gz = 0;
         for (j = 0; j < f.length; j++) gz += pv[f[j]].z;
         gz /= f.length;
-        // 面心相对节点中心的方向（视图坐标），用于把法线校正为朝外
+        // 面心（视图坐标）与相对节点中心的方向，用于把法线校正为朝外
         var fcx = 0, fcy = 0, fcz = 0;
         for (j = 0; j < f.length; j++) { fcx += pv[f[j]].x; fcy += pv[f[j]].y; fcz += pv[f[j]].z; }
-        fcx = fcx / f.length - centerV.x; fcy = fcy / f.length - centerV.y; fcz = fcz / f.length - centerV.z;
-        if (nx * fcx + ny * fcy + nz * fcz < 0) { nx = -nx; ny = -ny; nz = -nz; }
+        fcx /= f.length; fcy /= f.length; fcz /= f.length;
+        var rcx = fcx - centerV.x, rcy = fcy - centerV.y, rcz = fcz - centerV.z;
+        if (nx * rcx + ny * rcy + nz * rcz < 0) { nx = -nx; ny = -ny; nz = -nz; }
         var nl = Math.sqrt(nx * nx + ny * ny + nz * nz) || 1;
-        // 归一化后的朝向系数：只剔除真正的背面；接近侧视（面片极窄）时不再提前丢弃，而是平滑淡出
-        var facing = nz / nl;
+        // 透视相机位于视图坐标 (0,0,D)：用面心指向相机的向量判断可见性，
+        // 避免偏离画面中心的节点按 nz>0 判断时把仍可见的窄面片提前剔除（或被遮挡的背面误画出来）
+        var vx = -fcx, vy = -fcy, vz = D - fcz;
+        var vl = Math.sqrt(vx * vx + vy * vy + vz * vz) || 1;
+        var facing = (nx * vx + ny * vy + nz * vz) / (nl * vl);
         if (facing <= 0) continue;
         var lam = Math.max(0, (nx * LX + ny * LY + nz * LZ) / nl);
         list.push({
