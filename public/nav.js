@@ -390,7 +390,7 @@
   var html = [
     '<nav class="navbar">',
     '  <a class="logo" href="/">',
-    '    <img class="logo-img" src="' + (colorPreference === "purple" ? "/logo-purple.png" : "/logo.png") + '" alt="励洋辅助站" width="468" height="132">',
+    '    <img class="logo-img" src="' + (colorPreference === "purple" ? "/logo-purple.png" : "/logo.png") + '" alt="励洋辅助站" width="240" height="132">',
     '  </a>',
     '',
     '  <div class="nav-menus">',
