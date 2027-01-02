@@ -28,7 +28,7 @@
     '</div>'
   ].join('\n');
 
-  var ALLOWED_CATS = { '': 1, 'D': 1, 'S': 1, 'A': 1 };
+  var ALLOWED_CATS = { '': 1, 'D': 1, 'S': 1, 'A': 1, 'L': 1 };
   var recentProblems = [], tagsByProblem = {}, allTags = {}, initialized = false;
 
   function cssVar(name, fallback) {
