@@ -51,9 +51,54 @@
 
   .pref-panel[hidden] { display: none; }
   .pref-analysis { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 8px 0 4px; }
-  .pref-note { max-width: 440px; margin: 0; color: var(--text-light); font-size: 13px; line-height: 1.7; text-align: center; }
-  .pref-network-host { display: flex; justify-content: center; width: 100%; max-width: 420px; }
+  .pref-note { max-width: 760px; margin: 0; color: var(--text-light); font-size: 13px; line-height: 1.7; text-align: center; }
+  .pref-network-host { display: flex; justify-content: center; width: 100%; max-width: 720px; }
+  .pref-network-host .u206 { width: 100%; max-width: 720px; }
   .pref-analysis h2 { margin: 0; font-size: 18px; color: var(--text); }
+
+  /* 2D / 3D 视图切换：3D 资源加载完成前按钮禁用 */
+  .pref-dim-bar { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .pref-dim-switch {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface) !important;
+  }
+  #panel-pref .pref-dim-switch .pref-dim-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    min-width: 68px;
+    height: 34px;
+    padding: 0 14px;
+    border: 1px solid transparent !important;
+    border-radius: 6px;
+    background: transparent !important;
+    color: var(--text-light) !important;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1;
+    box-shadow: none !important;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s, border-color 0.15s;
+  }
+  #panel-pref .pref-dim-switch .pref-dim-btn:not(:disabled):hover { background: var(--surface-soft) !important; color: var(--text) !important; }
+  #panel-pref .pref-dim-switch .pref-dim-btn[aria-pressed="true"],
+  #panel-pref .pref-dim-switch .pref-dim-btn[aria-pressed="true"]:hover {
+    background: var(--primary) !important;
+    color: var(--white) !important;
+    border-color: var(--primary) !important;
+  }
+  #panel-pref .pref-dim-switch .pref-dim-btn:disabled { opacity: 0.55 !important; cursor: not-allowed !important; }
+  #panel-pref .pref-dim-switch .pref-dim-btn:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+  .pref-dim-btn small { font-size: 10px; font-weight: 600; opacity: 0.85; }
+  .pref-dim-hint { color: var(--text-light); font-size: 12px; line-height: 1.6; text-align: center; }
+  .pref-dim-hint[hidden] { display: none; }
 
   /* 统一历史记录 / 收藏列表 */
   .local-head { flex-wrap: wrap; }
@@ -82,7 +127,7 @@
 <script src="/nav.js"></script>
 <script src="/ux/206-network.js"></script>
 
-<main class="main">
+<main class="main wide">
   <h1 class="page-title">本地设置</h1>
   <div class="submit-notice">问题历史记录、课程历史记录、帖子历史记录、收藏、错题本、未掌握课程与综合偏好分析只保存在当前浏览器中，不会上传到服务器。</div>
 
@@ -194,6 +239,13 @@
     <div class="pref-analysis">
       <h2>综合偏好分析</h2>
       <p class="pref-note">根据最近访问的问题及其标签生成网络图：中间是你，周围是最近访问的问题（红色表示已加入错题本，黄色表示已收藏），问题再连出标签。单击顶部图例可按类别高亮，标签只显示难度类别、未分类、来源、算法，不显示特殊提醒标签。</p>
+      <div class="pref-dim-bar">
+        <div class="pref-dim-switch" role="group" aria-label="网络图显示模式">
+          <button type="button" class="pref-dim-btn" data-dim="2d" aria-pressed="true">2D</button>
+          <button type="button" class="pref-dim-btn" id="prefDim3dBtn" data-dim="3d" aria-pressed="false" disabled title="3D 视图正在加载，加载完成后可切换">3D <small id="prefDim3dNote">加载中</small></button>
+        </div>
+        <span class="pref-dim-hint" id="prefDimHint" hidden>3D 视图：拖动旋转，滚轮缩放，点击节点查看信息</span>
+      </div>
       <div class="pref-network-host" id="prefNetwork"></div>
     </div>
   </section>
@@ -332,14 +384,76 @@
   // ===== 选项卡 =====
   var tabs = Array.prototype.slice.call(document.querySelectorAll('.pref-tab'));
   var panels = Array.prototype.slice.call(document.querySelectorAll('.pref-panel'));
-  var prefNet = null, activeTabName = 'problem-history';
+  var prefNet = null, prefNet3d = null, activeTabName = 'problem-history';
+  var dimMode = '2d', net3dReady = false, net3dFailed = false;
+  var dimBtns = Array.prototype.slice.call(document.querySelectorAll('.pref-dim-btn'));
+  var dim3dBtn = document.getElementById('prefDim3dBtn');
+  var dim3dNote = document.getElementById('prefDim3dNote');
+  var dimHint = document.getElementById('prefDimHint');
+
+  function setDimButtons() {
+    dimBtns.forEach(function (b) {
+      b.setAttribute('aria-pressed', b.getAttribute('data-dim') === dimMode ? 'true' : 'false');
+    });
+    if (dim3dBtn) {
+      dim3dBtn.disabled = !net3dReady;
+      dim3dBtn.title = net3dReady
+        ? '切换到 3D 偏好网络'
+        : (net3dFailed ? '3D 视图加载失败，请刷新重试' : '3D 视图正在加载，加载完成后可切换');
+    }
+    if (dim3dNote) {
+      if (net3dReady) { dim3dNote.hidden = true; dim3dNote.textContent = ''; }
+      else { dim3dNote.hidden = false; dim3dNote.textContent = net3dFailed ? '不可用' : '加载中'; }
+    }
+    if (dimHint) dimHint.hidden = dimMode !== '3d';
+  }
+
+  function loadNet3d() {
+    if (typeof window.LiYangInitPrefNetwork2063D === 'function') {
+      net3dReady = true;
+      setDimButtons();
+      return;
+    }
+    var s = document.createElement('script');
+    s.src = '/ux/206-network-3d.js';
+    s.async = true;
+    s.onload = function () {
+      if (typeof window.LiYangInitPrefNetwork2063D === 'function') net3dReady = true;
+      else net3dFailed = true;
+      setDimButtons();
+    };
+    s.onerror = function () { net3dFailed = true; setDimButtons(); };
+    document.head.appendChild(s);
+  }
 
   function refreshNetwork() {
     if (activeTabName !== 'pref') return;
-    if (!window.LiYangInitPrefNetwork206) return;
-    if (!prefNet) prefNet = window.LiYangInitPrefNetwork206({ hostId: 'prefNetwork' });
-    else prefNet.refresh();
+    if (dimMode === '3d') {
+      if (!net3dReady || typeof window.LiYangInitPrefNetwork2063D !== 'function') return;
+      if (!prefNet3d) prefNet3d = window.LiYangInitPrefNetwork2063D({ hostId: 'prefNetwork' });
+      else prefNet3d.refresh();
+    } else {
+      if (!window.LiYangInitPrefNetwork206) return;
+      if (!prefNet) prefNet = window.LiYangInitPrefNetwork206({ hostId: 'prefNetwork' });
+      else prefNet.refresh();
+    }
   }
+
+  function switchDim(mode) {
+    if (mode === dimMode) return;
+    if (mode === '3d' && !net3dReady) return;
+    dimMode = mode;
+    if (prefNet) { try { prefNet.destroy(); } catch (e) {} prefNet = null; }
+    if (prefNet3d) { try { prefNet3d.destroy(); } catch (e) {} prefNet3d = null; }
+    var host = document.getElementById('prefNetwork');
+    if (host) host.innerHTML = '';
+    setDimButtons();
+    refreshNetwork();
+  }
+
+  dimBtns.forEach(function (b) {
+    b.addEventListener('click', function () { switchDim(b.getAttribute('data-dim')); });
+  });
 
   function activateTab(name, focus, writeHash) {
     if (TAB_NAMES.indexOf(name) < 0) return;
@@ -416,6 +530,8 @@
   window.addEventListener('storage', renderAll);
 
   renderAll();
+  setDimButtons();
+  loadNet3d();
   activateTab(normalizeHash(window.location.hash), false, false);
 })();
 </script>

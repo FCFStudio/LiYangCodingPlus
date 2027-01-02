@@ -6,11 +6,12 @@
 <title>使用者的OPEN - 励洋辅助站</title>
 <link rel="icon" href="/favicon/favicon.ico">
 <link rel="stylesheet" href="/common.css">
+<link rel="stylesheet" href="/lucian.css">
 <link rel="stylesheet" href="/admin/admin.css">
+<link rel="stylesheet" href="/open/open-hub.css">
 <style>
-  /* 卡片、 hub-link、admin-btn、login-sub 等样式均来自 /admin/admin.css */
+  /* 卡片、 admin-btn、login-sub 等样式均来自 /admin/admin.css */
   .admin-card h1 { margin: 0 0 8px; color: var(--primary-dark); font-size: 26px; }
-  .hub-link { min-width: 220px; }
   @media (max-width: 600px) { .admin-card { padding: 20px 16px; } }
 </style>
 </head>
@@ -20,26 +21,30 @@
 <script src="/nav.js"></script>
 
 <main class="admin-main">
-  <section class="admin-card">
+  <section class="admin-card hub-page-card">
     <h1>使用者的OPEN</h1>
     <p class="login-sub">分享你的推荐题解、参与论坛讨论，或向我们反馈问题与疑问。</p>
 
-    <div class="hub-links">
-      <a class="hub-link" href="/open/user/sulotion">
-        <strong>提交题解</strong>
-        <span>提交推荐题解，管理员或开发者均可审核。</span>
-      </a>
-      <a class="hub-link" href="/open/user/feedback">
-        <strong>反馈与疑问</strong>
-        <span>提交问题或疑问，也可以选择前往 GitHub Issues 公开发布。</span>
-      </a>
-      <a class="hub-link" href="/open/user/forum/">
-        <strong>论坛</strong>
-        <span>发布 Markdown 帖子与评论，查看历史记录，收藏感兴趣的帖子。</span>
-      </a>
+    <div class="ux u402 open-hub" role="group" aria-label="使用者功能入口">
+      <div class="u402-st">
+        <a class="u402-b u402-neutral" href="/open/user/sulotion" style="--i:0" data-n="提交题解">
+          <span class="u402-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></span>
+          <span class="u402-lb"><span class="u402-tx"><span class="u402-tt">提交题解</span><span class="u402-ds">提交推荐题解，管理员或开发者均可审核。</span></span></span>
+        </a>
+        <a class="u402-b u402-neutral" href="/open/user/feedback" style="--i:1" data-n="反馈与疑问">
+          <span class="u402-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-8 8H5l-2 2V12a8 8 0 0 1 8-8h2a8 8 0 0 1 8 8z"/><path d="M8 11h8M8 15h5"/></svg></span>
+          <span class="u402-lb"><span class="u402-tx"><span class="u402-tt">反馈与疑问</span><span class="u402-ds">提交问题或疑问，也可以选择前往 GitHub Issues 公开发布。</span></span></span>
+        </a>
+        <a class="u402-b u402-neutral" href="/open/user/forum/" style="--i:2" data-n="论坛">
+          <span class="u402-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg></span>
+          <span class="u402-lb"><span class="u402-tx"><span class="u402-tt">论坛</span><span class="u402-ds">发布 Markdown 帖子与评论，查看历史记录，收藏感兴趣的帖子。</span></span></span>
+        </a>
+      </div>
+      <p class="u402-live" role="status" aria-live="polite"></p>
     </div>
   </section>
 </main>
 
+<script src="/open/open-hub.js"></script>
 </body>
 </html>

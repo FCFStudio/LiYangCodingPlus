@@ -89,13 +89,13 @@
 6. 我收藏的帖子
 7. 错题本
 8. 未掌握课程
-9. 综合偏好分析（根据最近访问的问题及标签生成的交互网络图）
+9. 综合偏好分析（根据最近访问的问题及标签生成的交互网络图，支持 2D / 3D 视图切换；默认 2D，3D 资源加载完成前 3D 按钮不可点击）
 
 每个列表都可以单独删除条目或清空对应内容，也能直接跳转到对应的问题 / 课程 / 帖子。页面地址支持 `#problem-history`、`#lesson-history`、`#post-history`、`#problem-favorites`、`#lesson-favorites`、`#post-favorites`、`#wrongs`、`#unmastered`、`#pref`；旧地址 `/local/#history`、`/local/#favorites`、`/local/history`、`/local/favorites`、`/local/wrongs` 会自动跳转到新板块。
 
 ## OPEN 站点（/open/）
 
-OPEN 站点提供三类身份入口：
+OPEN 站点提供三类身份入口，入口栏采用 Lucian UX/UI Prompt #402 按钮栈（悬停上浮、点击后其余入口收拢并显示加载 / 完成状态）：
 
 - **使用者的 OPEN（/open/user/）**
   - **提交推荐题解**：填写题号、粘贴代码与说明，由管理员或开发者审核。
@@ -103,6 +103,7 @@ OPEN 站点提供三类身份入口：
   - **论坛**：发帖与回帖讨论，支持 Markdown 与公式。
 - **管理员的 OPEN（/open/admin/）**
   - 审核用户提交的题解与反馈、管理公告与置顶帖子、管理题目与课程内容等。
+  - **首页置顶帖子（/open/pin.html）**：统一在管理员 / 开发者入口中设置或取消置顶；论坛列表页与帖子页不再提供置顶按钮。置顶帖子与最近活跃的帖子仍在首页右栏的「最近活跃与置顶的帖子」卡片中查看。
 - **开发者的 OPEN（/open/developer/）**
   - 审核题解与反馈、提交内容变更，变更需经管理员 / 开发者确认流程并在差异列表页逐项确认后生效。
 
@@ -127,4 +128,5 @@ OPEN 站点提供三类身份入口：
 
 - 站点为 Cloudflare Pages 静态前端 + Pages Functions + D1 数据库，`npm run dev` 可本地预览（默认 `http://127.0.0.1:8788`）。
 - 公共样式集中在 `public/common.css`，公共导航脚本为 `public/nav.js`，本地数据读写封装在 `window.LiYangLocal`。
+- 布局宽度：课程页与题目页的主容器保持 960px；关于、本地设置、OPEN 入口等页面使用 `.main.wide`（1280px），OPEN 管理子页与后台统一为 1280px，窄屏下沿用移动端内边距规则自适应。
 - 颜色表 `colortable.xlsx` 包含橙色、紫色主题两个工作表，每个工作表 23 行（7 种风格 × 亮色 / 夜间 / 深色），修改后需同步 `public/common.css` 中的令牌。

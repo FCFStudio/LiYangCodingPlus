@@ -28,6 +28,8 @@
     font-weight: 600;
   }
   .about-card .back-link:hover { text-decoration: underline; }
+  /* 窄屏下长路径等行内代码允许折行，避免横向溢出 */
+  .about-card code { overflow-wrap: anywhere; word-break: break-word; }
 </style>
 </head>
 <body>
@@ -37,7 +39,7 @@
 <script src="../nav.js" data-root="../"></script>
 
 <!-- 主体 -->
-<main class="main">
+<main class="main wide">
   <div class="about-card">
     <h1>关于本站</h1>
     <p class="sub">励洋辅助站是一个课程、问题整理与学习辅助站点，并提供 OPEN 论坛、题解投稿、反馈与管理审核功能。题目提交与评测请前往励洋OJ。</p>
@@ -108,15 +110,17 @@
     <section>
       <h2>本地设置（/local/）</h2>
       <p>本地设置分为 9 个板块，按导航顺序为：问题历史记录、课程历史记录、帖子历史记录、我收藏的问题、我收藏的课程、我收藏的帖子、错题本、未掌握课程、综合偏好分析。所有数据只保存在当前浏览器中，不会上传服务器；每个列表都可以单独删除条目或清空，并可直接跳转到对应的问题 / 课程 / 帖子。</p>
-      <p>综合偏好分析会根据最近访问的问题及其标签生成交互网络图。旧地址（如 <code>/local/#history</code>、<code>/local/#favorites</code>、<code>/local/history</code>、<code>/local/wrongs</code>）会自动跳转到对应新板块。</p>
+      <p>综合偏好分析会根据最近访问的问题及其标签生成交互网络图，支持 2D / 3D 视图切换：默认 2D，3D 资源加载完成前「3D」按钮处于禁用状态；3D 视图可拖动旋转、滚轮缩放、点击节点查看信息。旧地址（如 <code>/local/#history</code>、<code>/local/#favorites</code>、<code>/local/history</code>、<code>/local/wrongs</code>）会自动跳转到对应新板块。</p>
     </section>
 
     <section>
       <h2>OPEN 站点（/open/）</h2>
       <ul>
         <li><strong>使用者的 OPEN</strong>：提交推荐题解（管理员或开发者审核）、反馈与疑问（选择主站问题或 exp站问题后提交，或跳转 GitHub Issue）、论坛发帖与回帖。</li>
-        <li><strong>管理员的 OPEN</strong>：审核用户提交的题解与反馈，管理公告、置顶帖子以及题目 / 课程内容。</li>
+        <li><strong>管理员的 OPEN</strong>：审核用户提交的题解与反馈，管理公告、置顶帖子（首页置顶帖子设置已移入此处，位于 <code>/open/pin.html</code>，需管理员或开发者身份）以及题目 / 课程内容。</li>
         <li><strong>开发者的 OPEN</strong>：审核题解与反馈、提交内容变更，并遵循逐项差异确认流程。</li>
+        <li>首页右栏仍展示「最近活跃与置顶的帖子」，置顶帖子与最近一周内活跃的帖子都在主页查看；论坛列表页与帖子页不再提供置顶按钮。</li>
+        <li>OPEN 各级入口栏采用统一的功能入口按钮栈，点击后其余入口收拢并显示加载 / 完成状态再跳转。</li>
       </ul>
     </section>
 

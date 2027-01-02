@@ -3058,6 +3058,8 @@
     margin: 0 auto;
     padding: 40px 24px;
   }
+  /* 宽屏主容器：关于、本地设置、OPEN 入口等非课程 / 非题目页面放宽至 1280px */
+  .main.wide { max-width: 1280px; }
 
   /* ===== 通用居中容器（错误页 / 查询页） ===== */
   .err-main,
@@ -3922,7 +3924,7 @@
   }
   /* 卡片/弹层：3px 粗边 + 5px 硬偏移阴影，不做模糊 */
   :root[data-style="brutalism"] :is(
-    .navbar, .notice-card, .about-card, .lesson-card, .problem-card,
+    .notice-card, .about-card, .lesson-card, .problem-card,
     .lesson-list, .problem-list, .err-card, .status-card, .user-card,
     .detail-error, .admin-card, .open-card, .login-wrap, .change-item, .review-item,
     .dropdown-menu, .ms-panel, .soon-notice, .fab-panel
@@ -3931,7 +3933,12 @@
     box-shadow: 5px 5px 0 var(--brutal-hard) !important;
     background-image: none !important;
   }
-  :root[data-style="brutalism"] .navbar { box-shadow: 0 3px 0 var(--brutal-hard) !important; }
+  /* 新粗野主义：导航栏不再整条套框（去掉框套框），只保留底部粗线与硬阴影 */
+  :root[data-style="brutalism"] .navbar {
+    border: 0 !important;
+    border-bottom: 3px solid var(--border-strong) !important;
+    box-shadow: 0 3px 0 var(--brutal-hard) !important;
+  }
   /* 新粗野主义：卡片轻量入场淡入（独立关键帧名称，保证切换风格时动画会重新播放） */
   @keyframes brutalism-fade-in {
     from { opacity: 0; transform: translateY(5px); }
@@ -4205,10 +4212,15 @@
     color: var(--nb-header-text) !important;
     text-decoration: none;
   }
-  /* 新粗野2.0：珊瑚红导航上给 Logo 一个白底黑框贴纸，保证可读 */
+  /* 新粗野2.0：去掉 Logo 白底黑框贴纸（框中框），直接用纯色 Logo 置于彩色页头上 */
   :root[data-style="brutalism2"] .navbar .logo .logo-img {
-    background: #ffffff;
-    box-shadow: 0 0 0 3px #ffffff, 0 0 0 6px var(--nb-border-color), 3px 3px 0 6px var(--nb-shadow-color);
+    background: transparent;
+    box-shadow: none;
+    filter: brightness(0);
+  }
+  :root[data-style="brutalism2"][data-theme="dark"] .navbar .logo .logo-img,
+  :root[data-style="brutalism2"][data-color="purple"] .navbar .logo .logo-img {
+    filter: brightness(0) invert(1);
   }
   :root[data-style="brutalism2"] :is(
     button, .quick-links a, .err-actions a, .fav-btn, .admin-btn,

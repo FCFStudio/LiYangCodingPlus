@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>首页置顶帖子 - 励洋辅助站</title>
+<link rel="icon" href="/favicon/favicon.ico">
+<link rel="stylesheet" href="/common.css">
+<link rel="stylesheet" href="/admin/admin.css">
+<style>
+  .pin-head { margin: 0 0 18px; }
+  .pin-head h1 { margin: 0 0 8px; color: var(--primary-dark); font-size: 26px; }
+  .pin-head .login-sub { margin-bottom: 16px; }
+  .pin-count { margin: 0 0 12px; color: var(--text-light); font-size: 13px; }
+  .pin-list { display: grid; gap: 10px; }
+  .pin-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 16px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface-soft);
+  }
+  .pin-row.is-pinned { border-color: var(--primary); background: color-mix(in srgb, var(--primary) 8%, var(--surface-soft)); }
+  .pin-main { flex: 1; min-width: 0; color: inherit; text-decoration: none; }
+  .pin-title {
+    margin: 0 0 5px;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+  .pin-main:hover .pin-title { color: var(--primary-dark); }
+  .pin-tag {
+    display: inline-block;
+    margin-right: 6px;
+    padding: 0 7px;
+    border: 1px solid var(--primary);
+    border-radius: 4px;
+    background: var(--primary-light);
+    color: var(--primary-dark);
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 20px;
+    vertical-align: 2px;
+  }
+  .pin-meta { margin: 0; color: var(--text-light); font-size: 12px; line-height: 1.6; }
+  .pin-empty { padding: 32px 16px; text-align: center; border: 1px dashed var(--border); border-radius: 8px; color: var(--text-light); font-size: 14px; }
+  .pin-gate { padding: 28px 20px; border: 1px dashed var(--border); border-radius: 8px; text-align: center; }
+  .pin-gate p { margin: 0 0 16px; color: var(--text-light); font-size: 14px; line-height: 1.8; }
+  .pin-gate .form-actions { justify-content: center; }
+  #pinStatus { margin-top: 4px; margin-bottom: 10px; }
+  @media (max-width: 600px) {
+    .pin-head h1 { font-size: 22px; }
+    .pin-row { flex-direction: column; align-items: stretch; gap: 10px; padding: 12px; }
+    .pin-row .admin-btn { width: 100%; }
+  }
+</style>
+</head>
+<body>
+
+<div id="siteNav"></div>
+<script src="/nav.js"></script>
+
+<main class="admin-main">
+  <section class="admin-card">
+    <div class="pin-head">
+      <h1>首页置顶帖子</h1>
+      <p class="login-sub">置顶的帖子会固定显示在首页的「最近活跃与置顶的帖子」卡片里，与最近一周内有讨论的帖子一起展示。置顶与查看最近活跃的帖子仍然在主页查看；本页仅用于设置或取消置顶，需先以管理员或开发者身份完成验证。</p>
+      <div class="form-actions">
+        <a class="admin-btn" href="/open/">OPEN 首页</a>
+        <a class="admin-btn" href="/open/user/forum/">前往论坛</a>
+      </div>
+    </div>
+
+    <div class="pin-gate" id="pinGate" hidden>
+      <p>当前未检测到管理员或开发者权限。请先完成对应身份验证后再返回本页管理置顶帖子。</p>
+      <div class="form-actions">
+        <a class="admin-btn primary" href="/open/admin/">验证管理员的OPEN</a>
+        <a class="admin-btn" href="/open/developer/">验证开发者的OPEN</a>
+      </div>
+    </div>
+
+    <p class="pin-count" id="pinCount" hidden></p>
+    <p class="status-bar" id="pinStatus" role="status" aria-live="polite"></p>
+    <div class="pin-list" id="pinList" aria-live="polite"></div>
+  </section>
+</main>
+
+<script>
+(function () {
+  var list = document.getElementById("pinList");
+  var count = document.getElementById("pinCount");
+  var status = document.getElementById("pinStatus");
+  var gate = document.getElementById("pinGate");
+  var items = [];
+  var busyId = "";
+  var statusTimer = null;
+
+  function esc(value) {
+    if (window.LiYangEscape) return window.LiYangEscape(value);
+    return String(value == null ? "" : value).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  function setStatus(text, type) {
+    status.textContent = text;
+    status.className = "status-bar" + (type ? " " + type : "");
+    clearTimeout(statusTimer);
+    if (text) statusTimer = setTimeout(function () { setStatus("", ""); }, 3500);
+  }
+
+  function showGate() {
+    gate.hidden = false;
+    count.hidden = true;
+    list.innerHTML = "";
+  }
+
+  function render() {
+    gate.hidden = true;
+    if (!items.length) {
+      count.hidden = true;
+      list.innerHTML = '<div class="pin-empty">还没有论坛帖子，可先到论坛发布帖子后再设置置顶。</div>';
+      return;
+    }
+    var pinnedCount = items.filter(function (x) { return x.pinned; }).length;
+    count.hidden = false;
+    count.textContent = "共 " + items.length + " 个帖子，当前置顶 " + pinnedCount + " 个";
+    list.innerHTML = items.map(function (it) {
+      var pinned = !!it.pinned;
+      var meta = ["F" + esc(it.id), "作者：" + esc(it.author || "匿名用户")];
+      if (it.createdAt) meta.push("发布于 " + esc(it.createdAt));
+      meta.push("评论 " + (Number(it.commentCount) || 0));
+      return '<div class="pin-row' + (pinned ? ' is-pinned' : '') + '" data-id="' + esc(it.id) + '">'
+        + '<a class="pin-main" href="/open/user/forum/post?id=' + encodeURIComponent(it.id) + '">'
+        + '<h2 class="pin-title">' + (pinned ? '<span class="pin-tag">置顶</span>' : '') + esc(it.title) + '</h2>'
+        + '<p class="pin-meta">' + meta.join(" · ") + '</p>'
+        + '</a>'
+        + '<button type="button" class="admin-btn pin-toggle' + (pinned ? '' : ' primary') + '" data-pin-id="' + esc(it.id) + '" data-pinned="' + (pinned ? '1' : '0') + '"' + (busyId === String(it.id) ? ' disabled' : '') + '>'
+        + (busyId === String(it.id) ? '处理中…' : (pinned ? '取消置顶' : '置顶到首页'))
+        + '</button>'
+        + '</div>';
+    }).join("");
+  }
+
+  function loadPosts() {
+    list.innerHTML = '<div class="pin-empty">正在加载帖子…</div>';
+    fetch("/api/open/forum", { credentials: "same-origin" })
+      .then(function (r) {
+        return r.json().catch(function () { return null; }).then(function (d) {
+          return { ok: r.ok, data: d };
+        });
+      })
+      .then(function (res) {
+        if (res.ok && res.data && Array.isArray(res.data.items)) {
+          items = res.data.items;
+          render();
+        } else {
+          list.innerHTML = '<div class="pin-empty">帖子加载失败，请稍后刷新重试。</div>';
+        }
+      })
+      .catch(function () {
+        list.innerHTML = '<div class="pin-empty">网络异常，帖子加载失败，请稍后刷新重试。</div>';
+      });
+  }
+
+  list.addEventListener("click", function (e) {
+    var btn = e.target.closest(".pin-toggle");
+    if (!btn || busyId) return;
+    var id = btn.getAttribute("data-pin-id");
+    var nextPinned = btn.getAttribute("data-pinned") !== "1";
+    busyId = id;
+    render();
+    setStatus("", "");
+    fetch("/api/open/forum/pin", {
+      method: "POST",
+      credentials: "same-origin",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ id: id, pinned: nextPinned })
+    })
+      .then(function (r) {
+        return r.json().catch(function () { return null; }).then(function (d) {
+          return { ok: r.ok, status: r.status, data: d };
+        });
+      })
+      .then(function (res) {
+        busyId = "";
+        if (res.ok && res.data && res.data.ok) {
+          setStatus(res.data.pinned ? "已置顶到首页" : "已取消置顶", "success");
+          loadPosts();
+        } else {
+          render();
+          if (res.status === 403) {
+            showGate();
+            setStatus((res.data && res.data.error) || "需要管理员或开发者权限", "error");
+          } else {
+            setStatus((res.data && res.data.error) || "置顶操作失败，请稍后重试", "error");
+          }
+        }
+      })
+      .catch(function () {
+        busyId = "";
+        render();
+        setStatus("网络异常，请稍后重试", "error");
+      });
+  });
+
+  fetch("/api/open/forum/pin", { credentials: "same-origin" })
+    .then(function (r) { return r.json().catch(function () { return null; }); })
+    .then(function (d) {
+      if (d && d.canPin) {
+        loadPosts();
+      } else {
+        showGate();
+      }
+    })
+    .catch(function () {
+      gate.hidden = false;
+      list.innerHTML = '<div class="pin-empty">权限检查失败，请刷新重试。</div>';
+    });
+})();
+</script>
+
+</body>
+</html>
