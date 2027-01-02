@@ -171,6 +171,9 @@
 
 /* 主卡片边框/阴影（避免与同色页面背景融为一体） */
 :root[data-style="brutalism"] :is(.u047, .fortune-calendar, .u409-card, .u410-s, .u206, .u449-nav, .u426-cd) { border: 3px solid var(--ux-line-2) !important; box-shadow: 5px 5px 0 var(--ux-line-2) !important; }
+/* 新粗野2.0：3px 纯黑边 + 4px 硬阴影，与 common.css 的同风格卡片一致 */
+:root[data-style="brutalism2"] :is(.u047, .fortune-calendar, .u409-card, .u410-s, .u206, .u449-nav, .u426-cd) { border: 3px solid var(--nb-border-color) !important; box-shadow: 4px 4px 0 var(--nb-shadow-color) !important; }
+:root[data-style="brutalism2"] .ux :is(.u460-a, .u460-fab) { border: 2px solid var(--nb-border-color) !important; box-shadow: 2px 2px 0 var(--nb-shadow-color) !important; }
 :root[data-style="brutalism"] .ux :is(.u460-a, .u460-fab) { border: 2px solid var(--ux-line-2) !important; box-shadow: 2px 2px 0 var(--ux-line-2) !important; }
 :root[data-style="swiss"] :is(.u047, .fortune-calendar, .u409-card, .u410-s, .u206, .u449-nav, .u426-cd) { border: 1px solid var(--ux-line-2) !important; box-shadow: none !important; }
 :root[data-style="swiss"] .ux :is(.u460-a, .u460-fab) { border: 1px solid var(--ux-line-2) !important; }

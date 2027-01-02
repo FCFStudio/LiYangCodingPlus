@@ -535,6 +535,25 @@
     document.body.insertAdjacentHTML("afterbegin", html);
   }
 
+  // 把图片加载（含解码完成）登记到首页加载动画：Logo 未加载完时动画不会提前结束
+  function trackImageLoad(img) {
+    var loading = window.LiYangHomeLoading;
+    if (!img || !loading || typeof loading.track !== "function") return;
+    var task = new Promise(function (resolve) {
+      function done() {
+        if (img.naturalWidth > 0 && typeof img.decode === "function") img.decode().then(resolve, resolve);
+        else resolve();
+      }
+      if (img.complete) done();
+      else {
+        img.addEventListener("load", done, { once: true });
+        img.addEventListener("error", resolve, { once: true });
+      }
+    });
+    loading.track(task);
+  }
+  trackImageLoad(document.querySelector(".navbar .logo .logo-img"));
+
   // ===== 标记当前页面所在的导航菜单项（首页 / 课程 / 问题 等），避免高亮与当前页不符 =====
   (function () {
     var path = String(window.location.pathname || "/");
@@ -659,9 +678,10 @@
 
   var logoTimers = [];
   var LOGO_SRC = { orange: "/logo.png", purple: "/logo-purple.png", gradient: "/logo-gradient.png" };
-  // 预加载紫色版与过渡版，避免切换主题色时首次加载闪烁
+  // 预加载紫色版与过渡版，避免切换主题色时首次加载闪烁；同样纳入首页加载动画等待
   ["/logo-purple.png", "/logo-gradient.png"].forEach(function (src) {
     var pre = new Image();
+    trackImageLoad(pre);
     pre.src = src;
   });
 

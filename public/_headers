@@ -1,0 +1,8 @@
+/logo.png
+  Cache-Control: public, max-age=604800
+
+/logo-purple.png
+  Cache-Control: public, max-age=604800
+
+/logo-gradient.png
+  Cache-Control: public, max-age=604800
