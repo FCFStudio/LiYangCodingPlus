@@ -414,27 +414,36 @@
         for (j = 0; j < f.length; j++) { fcx += pv[f[j]].x; fcy += pv[f[j]].y; fcz += pv[f[j]].z; }
         fcx = fcx / f.length - centerV.x; fcy = fcy / f.length - centerV.y; fcz = fcz / f.length - centerV.z;
         if (nx * fcx + ny * fcy + nz * fcz < 0) { nx = -nx; ny = -ny; nz = -nz; }
-        if (nz <= 0.02) continue;
         var nl = Math.sqrt(nx * nx + ny * ny + nz * nz) || 1;
+        // 归一化后的朝向系数：只剔除真正的背面；接近侧视（面片极窄）时不再提前丢弃，而是平滑淡出
+        var facing = nz / nl;
+        if (facing <= 0) continue;
         var lam = Math.max(0, (nx * LX + ny * LY + nz * LZ) / nl);
-        list.push({ f: f, z: gz, b: 0.68 + 0.42 * lam });
+        list.push({
+          f: f, z: gz, b: 0.68 + 0.42 * lam,
+          fillA: Math.min(1, facing / 0.05),
+          edgeA: Math.min(1, facing / 0.22)
+        });
       }
       list.sort(function (u, w) { return u.z - w.z; });
       // 棱线颜色减淡：同色系略深一点点 + 低透明度，避免黑色硬边；面片保持不透明实心填充
-      var edge = rgbaCss(shadeRGB(cRGB, 0.88), 0.5);
+      var edgeRGB = shadeRGB(cRGB, 0.88);
       for (i = 0; i < list.length; i++) {
         var fc = list[i], poly = fc.f;
         cx.beginPath();
         cx.moveTo(sx[poly[0]], sy[poly[0]]);
         for (j = 1; j < poly.length; j++) cx.lineTo(sx[poly[j]], sy[poly[j]]);
         cx.closePath();
+        cx.globalAlpha = fc.fillA;
         cx.fillStyle = shade(cRGB, fc.b);
         cx.fill();
-        cx.strokeStyle = edge;
+        cx.globalAlpha = 1;
+        cx.strokeStyle = rgbaCss(edgeRGB, 0.5 * fc.edgeA);
         cx.lineWidth = Math.max(0.6, 0.85 * screen.k);
         cx.lineJoin = 'round';
         cx.stroke();
       }
+      cx.globalAlpha = 1;
     }
 
     function draw() {
