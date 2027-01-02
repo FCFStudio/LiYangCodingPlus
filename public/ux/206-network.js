@@ -385,27 +385,32 @@
     }
 
     var tagsLoaded = false, loadingTags = false;
+    function applyTags(d) {
+      if (!d || !Array.isArray(d.items)) return;
+      var map = {};
+      d.items.forEach(function (p) { if (p && p.id != null) map[String(p.id)] = Array.isArray(p.tags) ? p.tags.map(String) : []; });
+      tagsByProblem = map;
+      tagsLoaded = true;
+    }
+    function fetchTags() {
+      if (window.LiYangPrefTags && typeof window.LiYangPrefTags.load === 'function') return window.LiYangPrefTags.load();
+      return fetch('/api/problems')
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .catch(function () { return null; });
+    }
     function loadTags() {
       if (loadingTags) return;
       loadingTags = true;
-      fetch('/api/problems')
-        .then(function (r) { return r.ok ? r.json() : null; })
-        .then(function (d) {
-          if (d && Array.isArray(d.items)) {
-            var map = {};
-            d.items.forEach(function (p) { if (p && p.id != null) map[String(p.id)] = Array.isArray(p.tags) ? p.tags.map(String) : []; });
-            tagsByProblem = map;
-            tagsLoaded = true;
-          }
-        })
-        .catch(function () {})
-        .then(function () { loadingTags = false; rebuild(true); });
+      fetchTags()
+        .then(function (d) { applyTags(d); })
+        .then(function () { loadingTags = false; if (!destroyed) rebuild(true); });
     }
 
     resize();
     refreshColors();
+    if (window.LiYangPrefTags && window.LiYangPrefTags.data) applyTags(window.LiYangPrefTags.data);
     rebuild(false);
-    loadTags();
+    if (!tagsLoaded) loadTags();
 
     return {
       refresh: function () { rebuild(true); if (!tagsLoaded) loadTags(); },

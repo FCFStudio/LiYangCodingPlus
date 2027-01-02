@@ -385,24 +385,48 @@
   var tabs = Array.prototype.slice.call(document.querySelectorAll('.pref-tab'));
   var panels = Array.prototype.slice.call(document.querySelectorAll('.pref-panel'));
   var prefNet = null, prefNet3d = null, activeTabName = 'problem-history';
-  var dimMode = '2d', net3dReady = false, net3dFailed = false;
+  var dimMode = '2d', net3dReady = false, net3dFailed = false, prefTagsSettled = false;
   var dimBtns = Array.prototype.slice.call(document.querySelectorAll('.pref-dim-btn'));
   var dim3dBtn = document.getElementById('prefDim3dBtn');
   var dim3dNote = document.getElementById('prefDim3dNote');
   var dimHint = document.getElementById('prefDimHint');
 
+  // 共享标签数据：/api/problems 只取一次，2D/3D 网络复用；标签取到之前不允许切换到 3D
+  var prefTags = { data: null, promise: null };
+  prefTags.load = function () {
+    if (prefTags.data) return Promise.resolve(prefTags.data);
+    if (prefTags.promise) return prefTags.promise;
+    prefTags.promise = fetch('/api/problems')
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) {
+        if (d && Array.isArray(d.items)) prefTags.data = d;
+        return prefTags.data;
+      })
+      .catch(function () { return null; })
+      .then(function (d) {
+        prefTags.promise = null;
+        prefTagsSettled = true;
+        setDimButtons();
+        return d;
+      });
+    return prefTags.promise;
+  };
+  window.LiYangPrefTags = prefTags;
+
   function setDimButtons() {
+    var can3d = net3dReady && prefTagsSettled;
     dimBtns.forEach(function (b) {
       b.setAttribute('aria-pressed', b.getAttribute('data-dim') === dimMode ? 'true' : 'false');
     });
     if (dim3dBtn) {
-      dim3dBtn.disabled = !net3dReady;
-      dim3dBtn.title = net3dReady
+      dim3dBtn.disabled = !can3d;
+      dim3dBtn.title = can3d
         ? '切换到 3D 偏好网络'
-        : (net3dFailed ? '3D 视图加载失败，请刷新重试' : '3D 视图正在加载，加载完成后可切换');
+        : (net3dFailed ? '3D 视图加载失败，请刷新重试'
+          : (net3dReady ? '标签正在加载，获取完成后可切换' : '3D 视图正在加载，加载完成后可切换'));
     }
     if (dim3dNote) {
-      if (net3dReady) { dim3dNote.hidden = true; dim3dNote.textContent = ''; }
+      if (can3d) { dim3dNote.hidden = true; dim3dNote.textContent = ''; }
       else { dim3dNote.hidden = false; dim3dNote.textContent = net3dFailed ? '不可用' : '加载中'; }
     }
     if (dimHint) dimHint.hidden = dimMode !== '3d';
@@ -441,7 +465,7 @@
 
   function switchDim(mode) {
     if (mode === dimMode) return;
-    if (mode === '3d' && !net3dReady) return;
+    if (mode === '3d' && !(net3dReady && prefTagsSettled)) return;
     dimMode = mode;
     if (prefNet) { try { prefNet.destroy(); } catch (e) {} prefNet = null; }
     if (prefNet3d) { try { prefNet3d.destroy(); } catch (e) {} prefNet3d = null; }
@@ -472,7 +496,7 @@
       try { history.replaceState(null, '', '#' + name); } catch (e) {}
     }
     if (focus) match.focus();
-    if (name === 'pref') refreshNetwork();
+    if (name === 'pref') { prefTags.load(); refreshNetwork(); }
   }
 
   tabs.forEach(function (t) {
