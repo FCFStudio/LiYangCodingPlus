@@ -89,7 +89,7 @@
 6. 我收藏的帖子
 7. 错题本
 8. 未掌握课程
-9. 综合偏好分析（根据最近访问的问题及标签生成的交互网络图，支持 2D / 3D 视图切换；默认 2D，3D 资源加载完成前 3D 按钮不可点击）
+9. 综合偏好分析（根据最近访问的问题及标签生成的交互网络图，支持 2D / 3D 视图切换；默认 2D，3D 资源加载完成前 3D 按钮不可点击。3D 视图中节点以欧氏几何体表示：你为正二十面体、问题为正方体、标签为正四面体、错题为正八面体、收藏为正十二面体；拖动空白处旋转视角，拖动几何体可拉扯相连的节点与边，滚轮缩放，点击节点查看信息）
 
 每个列表都可以单独删除条目或清空对应内容，也能直接跳转到对应的问题 / 课程 / 帖子。页面地址支持 `#problem-history`、`#lesson-history`、`#post-history`、`#problem-favorites`、`#lesson-favorites`、`#post-favorites`、`#wrongs`、`#unmastered`、`#pref`；旧地址 `/local/#history`、`/local/#favorites`、`/local/history`、`/local/favorites`、`/local/wrongs` 会自动跳转到新板块。
 

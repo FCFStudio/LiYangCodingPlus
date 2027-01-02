@@ -1,9 +1,127 @@
 /* Lucian UX/UI Prompt #206 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#206 */
 /* #206 偏好分析网络的 3D 视图：3D 力导向布局 + 透视投影 + 自动缓慢旋转，由 /local/#pref 的 2D/3D 切换按需异步加载。
-   节点、图例、配色与筛选规则与 2D 版保持一致；交互：拖动旋转、滚轮缩放、点击节点查看信息、键盘方向键切换节点。 */
+   节点改用欧氏几何（柏拉图立体）表示：你=正二十面体、问题=正方体、标签=正四面体、错题=正八面体、收藏=正十二面体；
+   拖动空白处旋转视角，拖动几何体可拉扯相连的节点与边，滚轮缩放，点击节点查看信息，键盘方向键切换节点。 */
 (function () {
   var ALLOWED_CATS = { '': 1, 'D': 1, 'S': 1, 'A': 1 };
   var recentProblems = [], tagsByProblem = {}, allTags = {};
+
+  // ===== 欧氏几何（柏拉图立体）数据：顶点归一化到单位外接球，面片由对偶多面体顶点方向生成 =====
+  var PHI = (1 + Math.sqrt(5)) / 2, IP = 1 / PHI;
+  function vnorm(v) {
+    var l = Math.sqrt(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]) || 1;
+    return [v[0] / l, v[1] / l, v[2] / l];
+  }
+  function cross3(a, b) { return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]; }
+  function dot3(a, b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; }
+  // 通用凸多面体找面：枚举顶点三元组确定支撑平面，收集该平面上的全部顶点并按绕法线顺序排列
+  function convexFaces(verts) {
+    var n = verts.length, faces = [], seen = {}, i, j, k, t;
+    for (i = 0; i < n; i++) for (j = i + 1; j < n; j++) for (k = j + 1; k < n; k++) {
+      var a = verts[i], b = verts[j], c = verts[k];
+      var nx = (b[1] - a[1]) * (c[2] - a[2]) - (b[2] - a[2]) * (c[1] - a[1]);
+      var ny = (b[2] - a[2]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[2] - a[2]);
+      var nz = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+      var nl = Math.sqrt(nx * nx + ny * ny + nz * nz);
+      if (nl < 1e-9) continue;
+      nx /= nl; ny /= nl; nz /= nl;
+      var d0 = nx * a[0] + ny * a[1] + nz * a[2];
+      var pos = false, neg = false, on = [];
+      for (t = 0; t < n; t++) {
+        var d = nx * verts[t][0] + ny * verts[t][1] + nz * verts[t][2] - d0;
+        if (d > 1e-6) pos = true;
+        else if (d < -1e-6) neg = true;
+        else if (Math.abs(d) <= 1e-6) on.push(t);
+      }
+      if (pos && neg) continue;
+      if (on.length < 3) continue;
+      var key = on.slice().sort(function (x, y) { return x - y; }).join(',');
+      if (seen[key]) continue;
+      seen[key] = 1;
+      var cen = [0, 0, 0];
+      on.forEach(function (idx) { cen[0] += verts[idx][0]; cen[1] += verts[idx][1]; cen[2] += verts[idx][2]; });
+      cen = vnorm(cen);
+      var ref = Math.abs(cen[0]) < 0.9 ? [1, 0, 0] : [0, 1, 0];
+      var u = vnorm(cross3(cen, ref)), w = cross3(cen, u);
+      on.sort(function (p, q) {
+        var vp = verts[p], vq = verts[q];
+        return Math.atan2(dot3(vp, w), dot3(vp, u)) - Math.atan2(dot3(vq, w), dot3(vq, u));
+      });
+      faces.push(on);
+    }
+    return faces;
+  }
+
+  var ICO_VERTS = [
+    [0, 1, PHI], [0, 1, -PHI], [0, -1, PHI], [0, -1, -PHI],
+    [1, PHI, 0], [1, -PHI, 0], [-1, PHI, 0], [-1, -PHI, 0],
+    [PHI, 0, 1], [PHI, 0, -1], [-PHI, 0, 1], [-PHI, 0, -1]
+  ].map(vnorm);
+  var DOD_VERTS = [
+    [0, IP, PHI], [0, IP, -PHI], [0, -IP, PHI], [0, -IP, -PHI],
+    [IP, PHI, 0], [IP, -PHI, 0], [-IP, PHI, 0], [-IP, -PHI, 0],
+    [PHI, 0, IP], [PHI, 0, -IP], [-PHI, 0, IP], [-PHI, 0, -IP],
+    [1, 1, 1], [1, 1, -1], [1, -1, 1], [1, -1, -1],
+    [-1, 1, 1], [-1, 1, -1], [-1, -1, 1], [-1, -1, -1]
+  ].map(vnorm);
+  var TETRA_VERTS = [[1, 1, 1], [1, -1, -1], [-1, 1, -1], [-1, -1, 1]].map(vnorm);
+  var TETRA_FACES = [[0, 1, 2], [0, 3, 1], [0, 2, 3], [1, 3, 2]];
+  var CUBE_VERTS = [[-1, -1, -1], [1, -1, -1], [1, 1, -1], [-1, 1, -1], [-1, -1, 1], [1, -1, 1], [1, 1, 1], [-1, 1, 1]].map(vnorm);
+  var CUBE_FACES = [[4, 5, 6, 7], [0, 1, 2, 3], [1, 2, 6, 5], [0, 4, 7, 3], [3, 2, 6, 7], [0, 1, 5, 4]];
+  var OCTA_VERTS = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]];
+  var OCTA_FACES = [];
+  for (var xi = 0; xi < 2; xi++) for (var yi = 2; yi < 4; yi++) for (var zi = 4; zi < 6; zi++) OCTA_FACES.push([xi, yi, zi]);
+
+  var SOLIDS = {
+    icosa: { verts: ICO_VERTS, faces: convexFaces(ICO_VERTS) },
+    cube: { verts: CUBE_VERTS, faces: CUBE_FACES },
+    tetra: { verts: TETRA_VERTS, faces: TETRA_FACES },
+    octa: { verts: OCTA_VERTS, faces: OCTA_FACES },
+    dodeca: { verts: DOD_VERTS, faces: convexFaces(DOD_VERTS) }
+  };
+  // 与图例类别一一对应的多面体：0 你 / 1 问题 / 2 标签 / 3 错题 / 4 收藏
+  var SHAPE_BY_CAT = { 0: 'icosa', 1: 'cube', 2: 'tetra', 3: 'octa', 4: 'dodeca' };
+  var SHAPE_NAMES = { icosa: '正二十面体', cube: '正方体', tetra: '正四面体', octa: '正八面体', dodeca: '正十二面体' };
+  var LEGEND_PATHS = {
+    0: '<polygon points="6,0.8 10.4,3.3 10.4,8.7 6,11.2 1.6,8.7 1.6,3.3"/><path d="M6,0.8 L6,6.2 M10.4,8.7 L6,6.2 M1.6,8.7 L6,6.2" fill="none"/>',
+    1: '<polygon points="6,1 10.5,3.5 10.5,8.5 6,11 1.5,8.5 1.5,3.5"/><path d="M1.5,3.5 L6,6 L10.5,3.5 M6,6 L6,11" fill="none"/>',
+    2: '<polygon points="6,1 11,10.4 1,10.4"/>',
+    3: '<polygon points="6,1 11,6 6,11 1,6"/><path d="M1,6 H11 M6,1 V11" fill="none"/>',
+    4: '<polygon points="6,1 10.8,4.5 9,10.4 3,10.4 1.2,4.5"/>'
+  };
+  // 图例色块在 3D 模式下改为对应几何体的小图标
+  var style3d = document.createElement('style');
+  style3d.textContent = [
+    '.u206-3d .u206-lg i.u206-poly{display:inline-grid;place-items:center;width:13px;height:13px;border-radius:0;background:none}',
+    '.u206-3d .u206-lg i.u206-poly svg{display:block;width:13px;height:13px;overflow:visible}'
+  ].join('\n');
+  document.head.appendChild(style3d);
+
+  function parseColor(str) {
+    var s = String(str == null ? '' : str).trim(), m;
+    if ((m = /^#([0-9a-f]{3})$/i.exec(s))) {
+      return [parseInt(m[1].charAt(0) + m[1].charAt(0), 16), parseInt(m[1].charAt(1) + m[1].charAt(1), 16), parseInt(m[1].charAt(2) + m[1].charAt(2), 16)];
+    }
+    if ((m = /^#([0-9a-f]{6})$/i.exec(s))) {
+      return [parseInt(m[1].slice(0, 2), 16), parseInt(m[1].slice(2, 4), 16), parseInt(m[1].slice(4, 6), 16)];
+    }
+    if ((m = /^rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)/i.exec(s))) return [+m[1], +m[2], +m[3]];
+    return null;
+  }
+  function shade(c, f) {
+    var r, g, b;
+    if (f >= 1) {
+      var t = Math.min(1, (f - 1) / 0.35);
+      r = c[0] + (255 - c[0]) * t;
+      g = c[1] + (255 - c[1]) * t;
+      b = c[2] + (255 - c[2]) * t;
+    } else {
+      r = c[0] * f; g = c[1] * f; b = c[2] * f;
+    }
+    return 'rgb(' + Math.round(Math.max(0, Math.min(255, r))) + ',' + Math.round(Math.max(0, Math.min(255, g))) + ',' + Math.round(Math.max(0, Math.min(255, b))) + ')';
+  }
+  var LX = -0.42, LY = -0.55, LZ = 0.72;
+  (function () { var l = Math.sqrt(LX * LX + LY * LY + LZ * LZ); LX /= l; LY /= l; LZ /= l; })();
 
   function cssVar(name, fallback) {
     var v = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
@@ -23,7 +141,7 @@
     });
   }
   function buildGraph() {
-    var nodes = [{ type: 0, name: '你', label: '你', r: 26 }];
+    var nodes = [{ type: 0, name: '你', label: '你', r: 27 }];
     var edges = [];
     var tagIndex = {};
     recentProblems.forEach(function (item, i) {
@@ -31,7 +149,7 @@
       var LL = window.LiYangLocal;
       var wrong = !!(LL && LL.isWrong && LL.isWrong(item.id));
       var fav = !!(LL && LL.isFavorite && LL.isFavorite('problem', item.id));
-      nodes.push({ type: 1, id: String(item.id), title: item.title || ('P' + item.id), label: String(item.id), r: 11, pord: i, wrong: wrong, fav: fav });
+      nodes.push({ type: 1, id: String(item.id), title: item.title || ('P' + item.id), label: String(item.id), r: 12.5, pord: i, wrong: wrong, fav: fav });
       edges.push([0, pIdx]);
       var rawTags = allTags[item.id] || [];
       var seen = {};
@@ -47,7 +165,7 @@
           tIdx = nodes.length;
           tagIndex[key] = tIdx;
           var shortLabel = d.label.length > 5 ? d.label.slice(0, 5) + '…' : d.label;
-          nodes.push({ type: 2, label: shortLabel, fullLabel: d.label, catLabel: d.categoryLabel || '未分类', r: 8.5 });
+          nodes.push({ type: 2, label: shortLabel, fullLabel: d.label, catLabel: d.categoryLabel || '未分类', r: 10 });
         }
         edges.push([pIdx, tIdx]);
       });
@@ -71,13 +189,14 @@
     var cv = root.querySelector('.u206-cv'), cx = cv.getContext('2d');
     var lg = root.querySelector('.u206-lg'), info = root.querySelector('.u206-in');
     var rm = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-    var dpr = Math.min(2, window.devicePixelRatio || 1);
+    var dpr = Math.min(2.5, window.devicePixelRatio || 1);
     var S = 420;
 
-    var N = [], E = [], deg = [], sel = -1, catSel = -1;
+    var N = [], E = [], deg = [], sel = -1, catSel = -1, dragI = -1;
     var ink = '#3f3f46', surface = '#fffdfa';
     var meCol = '#f97316', probCol = '#1d4ed8', tagCol = '#2da44e', wrongCol = '#dc2626', favCol = '#eab308';
-    var raf = 0, last = 0, vis = true, destroyed = false;
+    var rgbCache = {};
+    var raf = 0, last = 0, vis = true, destroyed = false, tspin = 0;
     var yaw = -0.55, pitch = 0.3, zoom = 1, dragging = false, down = null;
     var proj = [];
     var D = 460;
@@ -87,6 +206,7 @@
       var rect = root.getBoundingClientRect();
       var size = Math.round(rect.width);
       if (size < 160) size = 420;
+      dpr = Math.min(2.5, window.devicePixelRatio || 1);
       if (size === S && cv.width === Math.round(size * dpr)) return;
       S = size;
       cv.width = Math.round(S * dpr);
@@ -104,12 +224,25 @@
       if (c === 4) return n.type === 1 && !!n.fav;
       return true;
     }
+    // 每个节点的类别（用于对应多面体）：错题本优先于收藏，收藏优先于普通问题
+    function shapeKeyOf(n) {
+      if (n.type === 0) return 'icosa';
+      if (n.type === 2) return 'tetra';
+      if (n.wrong) return 'octa';
+      if (n.fav) return 'dodeca';
+      return 'cube';
+    }
+    function solidOf(n) { return SOLIDS[shapeKeyOf(n)] || SOLIDS.cube; }
     function refreshLegendState() {
       var btns = lg.querySelectorAll('button[data-type]');
       for (var i = 0; i < btns.length; i++) {
         btns[i].setAttribute('aria-pressed', String(+btns[i].getAttribute('data-type') === catSel));
       }
       lg.classList.toggle('is-filter', catSel >= 0);
+    }
+    function legendIcon(cat, color) {
+      var key = SHAPE_BY_CAT[cat];
+      return '<svg viewBox="0 0 12 12" aria-hidden="true"><g fill="' + color + '" stroke="rgba(0,0,0,.35)" stroke-width=".9" stroke-linejoin="round">' + LEGEND_PATHS[cat] + '</g></svg>';
     }
     function refreshColors() {
       meCol = cssVar('--ux-node-me', cssVar('--primary', '#f97316'));
@@ -119,13 +252,14 @@
       favCol = cssVar('--ux-node-fav', '#eab308');
       ink = getComputedStyle(root).color || '#3f3f46';
       surface = cssVar('--ux-surface', '#fffdfa');
+      rgbCache = {};
       lg.innerHTML = [['全部', '', -1]].concat([
         ['你', meCol, 0], ['问题', probCol, 1], ['标签', tagCol, 2], ['错题', wrongCol, 3], ['收藏', favCol, 4]
       ]).map(function (x) {
-        var dot = x[2] < 0
-          ? '<i style="background:linear-gradient(135deg,' + meCol + ' 0 25%,' + probCol + ' 25% 50%,' + tagCol + ' 50% 75%,' + wrongCol + ' 75%)"></i>'
-          : '<i style="background:' + x[1] + '"></i>';
-        return '<button type="button" data-type="' + x[2] + '" aria-pressed="false">' + dot + x[0] + '</button>';
+        if (x[2] < 0) {
+          return '<button type="button" data-type="-1" aria-pressed="false" title="显示全部"><i style="background:linear-gradient(135deg,' + meCol + ' 0 25%,' + probCol + ' 25% 50%,' + tagCol + ' 50% 75%,' + wrongCol + ' 75%)"></i>' + x[0] + '</button>';
+        }
+        return '<button type="button" data-type="' + x[2] + '" aria-pressed="false" title="' + x[0] + ' · ' + SHAPE_NAMES[SHAPE_BY_CAT[x[2]]] + '"><i class="u206-poly">' + legendIcon(x[2], x[1]) + '</i>' + x[0] + '</button>';
       }).join('');
       refreshLegendState();
     }
@@ -135,6 +269,10 @@
       if (n.wrong) return wrongCol;
       if (n.fav) return favCol;
       return probCol;
+    }
+    function rgbOf(c) {
+      if (!rgbCache[c]) rgbCache[c] = parseColor(c) || [128, 128, 128];
+      return rgbCache[c];
     }
 
     function rebuild(keepSelection) {
@@ -194,11 +332,14 @@
         var dx = B.x - A.x, dy = B.y - A.y, dz = B.z - A.z;
         var d = Math.sqrt(dx * dx + dy * dy + dz * dz) || 1;
         var rest = e[0] === 0 ? 76 : 52;
-        var f = (d - rest) * 5.2 / d * dt;
+        // 拖动节点时弹簧更硬一些，拉扯后回弹更跟手
+        var k = dragI >= 0 && (e[0] === dragI || e[1] === dragI) ? 7 : 5.2;
+        var f = (d - rest) * k / d * dt;
         A.vx += dx * f; A.vy += dy * f; A.vz += dz * f;
         B.vx -= dx * f; B.vy -= dy * f; B.vz -= dz * f;
       });
       N.forEach(function (p, i) {
+        if (i === dragI) { p.vx = 0; p.vy = 0; p.vz = 0; return; }
         var k = i === 0 ? 7 : 0.42;
         p.vx -= p.x * k * dt; p.vy -= p.y * k * dt; p.vz -= p.z * k * dt;
         var damp = Math.exp(-3.2 * dt);
@@ -209,34 +350,105 @@
       });
     }
 
-    function project(p) {
-      var cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
-      var x1 = p.x * cy - p.z * sy;
-      var z1 = p.x * sy + p.z * cy;
-      var y1 = p.y * cp - z1 * sp;
-      var z2 = p.y * sp + z1 * cp;
+    // 相机旋转：世界坐标 → 视图坐标（+z 朝向观察者）
+    var CAM = { cy: 1, sy: 0, cp: 1, sp: 0 };
+    function setCam() { CAM.cy = Math.cos(yaw); CAM.sy = Math.sin(yaw); CAM.cp = Math.cos(pitch); CAM.sp = Math.sin(pitch); }
+    function viewOf(p) {
+      var x1 = p.x * CAM.cy - p.z * CAM.sy;
+      var z1 = p.x * CAM.sy + p.z * CAM.cy;
+      var y1 = p.y * CAM.cp - z1 * CAM.sp;
+      var z2 = p.y * CAM.sp + z1 * CAM.cp;
+      return { x: x1, y: y1, z: z2 };
+    }
+    function screenOf(v) {
       var scale = (S / 420) * 1.05 * zoom;
-      var persp = D / Math.max(150, D - z2);
-      return { x: S / 2 + x1 * scale * persp, y: S / 2 + y1 * scale * persp + 2, z: z2, k: scale * persp };
+      var persp = D / Math.max(150, D - v.z);
+      return { x: S / 2 + v.x * scale * persp, y: S / 2 + v.y * scale * persp + 2, z: v.z, k: scale * persp };
+    }
+    function project(p) { return screenOf(viewOf(p)); }
+
+    // 绘制一个多面体节点：背面剔除 + 按面法线做平面着色，呈现棱角分明的实体
+    function drawSolid(p, idx, screen, cRGB) {
+      var solid = solidOf(p);
+      var verts = solid.verts, faces = solid.faces;
+      var centerV = viewOf(p);
+      var ax = rm ? 0.55 : 0.55 + tspin * 0.32 + idx * 0.65;
+      var ay = rm ? 0.7 : 0.7 + tspin * 0.46 + idx * 1.25;
+      var cax = Math.cos(ax), sax = Math.sin(ax), cay = Math.cos(ay), say = Math.sin(ay);
+      var r = p.r, vn = verts.length, i, j;
+      var pv = new Array(vn), sx = new Array(vn), sy = new Array(vn);
+      for (i = 0; i < vn; i++) {
+        var v = verts[i];
+        var x = v[0] * cay + v[2] * say;
+        var z = -v[0] * say + v[2] * cay;
+        var y = v[1] * cax - z * sax;
+        var z2 = v[1] * sax + z * cax;
+        var vv = viewOf({ x: p.x + x * r, y: p.y + y * r, z: p.z + z2 * r });
+        pv[i] = vv;
+        var sp = screenOf(vv);
+        sx[i] = sp.x; sy[i] = sp.y;
+      }
+      var list = [];
+      for (i = 0; i < faces.length; i++) {
+        var f = faces[i];
+        var a = pv[f[0]], b = pv[f[1]], c = pv[f[2]];
+        var nx = (b.y - a.y) * (c.z - a.z) - (b.z - a.z) * (c.y - a.y);
+        var ny = (b.z - a.z) * (c.x - a.x) - (b.x - a.x) * (c.z - a.z);
+        var nz = (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x);
+        var gz = 0;
+        for (j = 0; j < f.length; j++) gz += pv[f[j]].z;
+        gz /= f.length;
+        // 面心相对节点中心的方向（视图坐标），用于把法线校正为朝外
+        var fcx = 0, fcy = 0, fcz = 0;
+        for (j = 0; j < f.length; j++) { fcx += pv[f[j]].x; fcy += pv[f[j]].y; fcz += pv[f[j]].z; }
+        fcx = fcx / f.length - centerV.x; fcy = fcy / f.length - centerV.y; fcz = fcz / f.length - centerV.z;
+        if (nx * fcx + ny * fcy + nz * fcz < 0) { nx = -nx; ny = -ny; nz = -nz; }
+        if (nz <= 0.02) continue;
+        var nl = Math.sqrt(nx * nx + ny * ny + nz * nz) || 1;
+        var lam = Math.max(0, (nx * LX + ny * LY + nz * LZ) / nl);
+        list.push({ f: f, z: gz, b: 0.68 + 0.42 * lam });
+      }
+      list.sort(function (u, w) { return u.z - w.z; });
+      var edge = shade(cRGB, 0.52);
+      for (i = 0; i < list.length; i++) {
+        var fc = list[i], poly = fc.f;
+        cx.beginPath();
+        cx.moveTo(sx[poly[0]], sy[poly[0]]);
+        for (j = 1; j < poly.length; j++) cx.lineTo(sx[poly[j]], sy[poly[j]]);
+        cx.closePath();
+        cx.fillStyle = shade(cRGB, fc.b);
+        cx.fill();
+        cx.strokeStyle = edge;
+        cx.lineWidth = Math.max(0.7, 1.05 * screen.k);
+        cx.lineJoin = 'round';
+        cx.stroke();
+      }
     }
 
     function draw() {
       var n = N.length;
+      setCam();
       proj = new Array(n);
       for (var i = 0; i < n; i++) proj[i] = project(N[i]);
       cx.clearRect(0, 0, S, S);
 
-      // 边：按平均深度淡化
+      // 边：按平均深度淡化；被拖动的节点相连的边加粗高亮，体现拉扯
       E.forEach(function (e) {
         var A = N[e[0]], B = N[e[1]], PA = proj[e[0]], PB = proj[e[1]];
         if (!A || !B || !PA || !PB) return;
         var depth = Math.max(0, Math.min(1, ((PA.z + PB.z) * 0.5 + 150) / 300));
         var fade = 0.45 + 0.55 * depth;
         var lw = (PA.k + PB.k) / 2;
+        var dragged = dragI >= 0 && (e[0] === dragI || e[1] === dragI);
         if (catSel >= 0) {
           cx.strokeStyle = ink;
           cx.globalAlpha = 0.08 * fade;
           cx.lineWidth = 1.3 * lw;
+        } else if (dragged) {
+          var otherD = e[0] === dragI ? B : A;
+          cx.strokeStyle = colorOf(otherD);
+          cx.globalAlpha = 0.9;
+          cx.lineWidth = 2.8 * lw;
         } else {
           var on = sel < 0 || e[0] === sel || e[1] === sel;
           var other = e[0] === sel ? B : A;
@@ -247,7 +459,7 @@
         cx.beginPath(); cx.moveTo(PA.x, PA.y); cx.lineTo(PB.x, PB.y); cx.stroke();
       });
 
-      // 节点：由远到近绘制
+      // 节点：由远到近绘制多面体
       var order = [];
       for (var j = 0; j < n; j++) order.push(j);
       order.sort(function (a, b) { return proj[a].z - proj[b].z; });
@@ -261,7 +473,7 @@
         if (sel >= 0 && !(idx === sel || nb(idx, sel))) alpha = Math.min(alpha, 0.2);
         var r = p.r * pr.k;
         cx.globalAlpha = alpha;
-        if (idx === sel) {
+        if (idx === sel || idx === dragI) {
           cx.fillStyle = colorOf(p); cx.globalAlpha = 0.2;
           cx.beginPath(); cx.arc(pr.x, pr.y, r + 8 * pr.k, 0, Math.PI * 2); cx.fill();
           cx.globalAlpha = alpha;
@@ -270,13 +482,14 @@
           cx.beginPath(); cx.arc(pr.x, pr.y, r + 6 * pr.k, 0, Math.PI * 2); cx.fill();
           cx.globalAlpha = alpha;
         }
-        cx.fillStyle = colorOf(p);
-        cx.beginPath(); cx.arc(pr.x, pr.y, r, 0, Math.PI * 2); cx.fill();
-        cx.fillStyle = 'rgba(255,255,255,.28)';
-        cx.beginPath(); cx.arc(pr.x - r * 0.3, pr.y - r * 0.35, r * 0.34, 0, Math.PI * 2); cx.fill();
+        drawSolid(p, idx, pr, rgbOf(colorOf(p)));
         if (p.type === 0) {
-          cx.fillStyle = cssVar('--white', '#fffdfa');
           cx.font = '800 ' + (15 * pr.k).toFixed(1) + 'px "Microsoft YaHei", system-ui, sans-serif';
+          cx.lineWidth = 3 * pr.k;
+          cx.strokeStyle = 'rgba(0,0,0,.32)';
+          cx.lineJoin = 'round';
+          cx.strokeText('你', pr.x, pr.y + 5.2 * pr.k);
+          cx.fillStyle = cssVar('--white', '#fffdfa');
           cx.fillText('你', pr.x, pr.y + 5.2 * pr.k);
         } else {
           cx.fillStyle = ink;
@@ -331,6 +544,7 @@
       var dt = Math.min(0.033, Math.max(0, (now - last) / 1000));
       last = now;
       step(dt);
+      tspin += dt;
       if (!dragging) yaw += 0.16 * dt;
       draw();
       raf = requestAnimationFrame(frame);
@@ -378,9 +592,32 @@
       }
       return best;
     }
+    // 拖动节点：把屏幕位移换算为当前相机平面内的世界位移（沿相机右/上方向移动节点）
+    function dragNodeToClient(node, dxClient, dyClient) {
+      var rect = cv.getBoundingClientRect();
+      var k = project(node).k;
+      var dx1 = dxClient * (S / (rect.width || S)) / k;
+      var dy1 = dyClient * (S / (rect.height || S)) / k;
+      var cy = CAM.cy, sy = CAM.sy, cp = CAM.cp, sp = CAM.sp;
+      // 相机右方向 (cy,0,-sy)，上方向 (-sy*sp, cp, -cy*sp)
+      node.x += cy * dx1 + (-sy * sp) * dy1;
+      node.y += cp * dy1;
+      node.z += (-sy) * dx1 + (-cy * sp) * dy1;
+      var d = Math.sqrt(node.x * node.x + node.y * node.y + node.z * node.z);
+      if (d > 165) { var s = 165 / d; node.x *= s; node.y *= s; node.z *= s; }
+    }
     cv.addEventListener('pointerdown', function (e) {
-      down = { x: e.clientX, y: e.clientY, moved: false };
+      var p = loc(e);
+      var hit = near(p);
+      down = { x: e.clientX, y: e.clientY, moved: false, node: hit, wasSel: hit >= 0 && hit === sel };
+      if (hit >= 0) {
+        dragI = hit;
+        root.classList.add('is-drag');
+        sel = hit;
+        setInfo();
+      }
       try { cv.setPointerCapture(e.pointerId); } catch (er) {}
+      if (rm) draw(); else { draw(); run(); }
     });
     cv.addEventListener('pointermove', function (e) {
       if (!down) {
@@ -395,30 +632,44 @@
         root.classList.add('is-drag');
       }
       if (down.moved) {
-        yaw += dx * 0.0075;
-        pitch = Math.max(-1.15, Math.min(1.15, pitch + dy * 0.0055));
-        down.x = e.clientX; down.y = e.clientY;
+        if (dragI >= 0) {
+          dragNodeToClient(N[dragI], dx, dy);
+          down.x = e.clientX; down.y = e.clientY;
+        } else {
+          yaw += dx * 0.0075;
+          pitch = Math.max(-1.15, Math.min(1.15, pitch + dy * 0.0055));
+          down.x = e.clientX; down.y = e.clientY;
+        }
         if (rm) draw(); else { draw(); run(); }
       }
     });
     function up(e) {
       if (!down) return;
       var wasClick = !down.moved;
+      var node = down.node;
+      var wasSel = down.wasSel;
       down = null;
+      dragI = -1;
       dragging = false;
       root.classList.remove('is-drag');
-      if (wasClick && e) {
-        var p = loc(e), i = near(p);
-        if (i >= 0) {
-          if (catSel >= 0) { catSel = -1; refreshLegendState(); }
-          sel = i === sel ? -1 : i;
-          setInfo();
-          if (rm) draw(); else { draw(); run(); }
-        }
+      if (wasClick && node >= 0) {
+        if (catSel >= 0) { catSel = -1; refreshLegendState(); }
+        sel = wasSel ? -1 : node;
+        setInfo();
+        if (rm) draw(); else { draw(); run(); }
+      } else if (wasClick) {
+        var i = near(loc(e));
+        if (catSel >= 0) { catSel = -1; refreshLegendState(); }
+        sel = i >= 0 ? (i === sel ? -1 : i) : -1;
+        setInfo();
+        if (rm) draw(); else { draw(); run(); }
+      } else if (rm) {
+        for (var k = 0; k < 120; k++) step(0.033);
+        draw();
       }
     }
     cv.addEventListener('pointerup', up);
-    cv.addEventListener('pointercancel', function () { down = null; dragging = false; root.classList.remove('is-drag'); });
+    cv.addEventListener('pointercancel', function () { down = null; dragI = -1; dragging = false; root.classList.remove('is-drag'); });
     cv.addEventListener('wheel', function (e) {
       e.preventDefault();
       zoom = Math.max(0.55, Math.min(1.9, zoom * Math.exp(-e.deltaY * 0.0012)));

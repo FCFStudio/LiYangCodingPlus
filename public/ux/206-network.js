@@ -96,9 +96,19 @@
     var root = host.querySelector('.u206');
     var cv = root.querySelector('.u206-cv'), cx = cv.getContext('2d'), lg = root.querySelector('.u206-lg'), info = root.querySelector('.u206-in');
     var rm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    var S = 420, W = S, H = S, dpr = Math.min(2, window.devicePixelRatio || 1), CXY = [S / 2, S / 2 + 2];
-    cv.width = W * dpr; cv.height = H * dpr; cx.scale(dpr, dpr);
+    var S = 420, W = S, H = S, dpr = 1, CXY = [S / 2, S / 2 + 2];
     if (cv.parentElement && cv.parentElement.parentElement) cv.style.width = '100%';
+    // 画布位图随实际显示尺寸与设备像素比调整，避免显示尺寸放大后模糊（物理/逻辑坐标仍为 420×420）
+    function resize() {
+      var rect = root.getBoundingClientRect();
+      var css = Math.round(rect.width) || S;
+      dpr = Math.min(2.5, window.devicePixelRatio || 1);
+      var bw = Math.max(1, Math.round(css * dpr));
+      if (cv.width === bw && cv.height === bw) return;
+      cv.width = bw; cv.height = bw;
+      cx.setTransform(bw / S, 0, 0, bw / S, 0, 0);
+      draw();
+    }
 
     var N = [], E = [], deg = [], sel = -1, catSel = -1, dragI = -1, ink = '#3f3f46', surface = '#fffdfa';
     var meCol = '#f97316', probCol = '#1d4ed8', tagCol = '#2da44e', wrongCol = '#dc2626', favCol = '#eab308';
@@ -362,6 +372,11 @@
     // 主题 / 风格 / 主题色切换时重读颜色并重绘
     var mo = new MutationObserver(function () { refreshColors(); if (rm) draw(); else { draw(); } });
     mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-style', 'data-color'] });
+    var ro = null;
+    if ('ResizeObserver' in window) {
+      ro = new ResizeObserver(function () { resize(); });
+      ro.observe(root);
+    }
 
     var tagsLoaded = false, loadingTags = false;
     function loadTags() {
@@ -381,6 +396,7 @@
         .then(function () { loadingTags = false; rebuild(true); });
     }
 
+    resize();
     refreshColors();
     rebuild(false);
     loadTags();
@@ -388,7 +404,7 @@
     return {
       refresh: function () { rebuild(true); if (!tagsLoaded) loadTags(); },
       redraw: function () { refreshColors(); draw(); },
-      destroy: function () { destroyed = true; cancelAnimationFrame(raf); mo.disconnect(); }
+      destroy: function () { destroyed = true; cancelAnimationFrame(raf); mo.disconnect(); if (ro) ro.disconnect(); }
     };
   };
 })();
