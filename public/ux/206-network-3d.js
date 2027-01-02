@@ -108,7 +108,7 @@
     if ((m = /^rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)/i.exec(s))) return [+m[1], +m[2], +m[3]];
     return null;
   }
-  function shade(c, f) {
+  function shadeRGB(c, f) {
     var r, g, b;
     if (f >= 1) {
       var t = Math.min(1, (f - 1) / 0.35);
@@ -118,8 +118,19 @@
     } else {
       r = c[0] * f; g = c[1] * f; b = c[2] * f;
     }
-    return 'rgb(' + Math.round(Math.max(0, Math.min(255, r))) + ',' + Math.round(Math.max(0, Math.min(255, g))) + ',' + Math.round(Math.max(0, Math.min(255, b))) + ')';
+    return [Math.max(0, Math.min(255, r)), Math.max(0, Math.min(255, g)), Math.max(0, Math.min(255, b))];
   }
+  function rgbCss(c) {
+    return 'rgb(' + Math.round(c[0]) + ',' + Math.round(c[1]) + ',' + Math.round(c[2]) + ')';
+  }
+  function rgbaCss(c, a) {
+    return 'rgba(' + Math.round(c[0]) + ',' + Math.round(c[1]) + ',' + Math.round(c[2]) + ',' + a + ')';
+  }
+  function mixRGB(a, b, t) {
+    t = Math.max(0, Math.min(1, t));
+    return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+  }
+  function shade(c, f) { return rgbCss(shadeRGB(c, f)); }
   var LX = -0.42, LY = -0.55, LZ = 0.72;
   (function () { var l = Math.sqrt(LX * LX + LY * LY + LZ * LZ); LX /= l; LY /= l; LZ /= l; })();
 
@@ -409,7 +420,8 @@
         list.push({ f: f, z: gz, b: 0.68 + 0.42 * lam });
       }
       list.sort(function (u, w) { return u.z - w.z; });
-      var edge = shade(cRGB, 0.52);
+      // 棱线颜色减淡：同色系略深一点点 + 低透明度，避免黑色硬边；面片保持不透明实心填充
+      var edge = rgbaCss(shadeRGB(cRGB, 0.88), 0.5);
       for (i = 0; i < list.length; i++) {
         var fc = list[i], poly = fc.f;
         cx.beginPath();
@@ -419,7 +431,7 @@
         cx.fillStyle = shade(cRGB, fc.b);
         cx.fill();
         cx.strokeStyle = edge;
-        cx.lineWidth = Math.max(0.7, 1.05 * screen.k);
+        cx.lineWidth = Math.max(0.6, 0.85 * screen.k);
         cx.lineJoin = 'round';
         cx.stroke();
       }
@@ -460,6 +472,7 @@
       });
 
       // 节点：由远到近绘制多面体
+      var surfRGB = parseColor(surface) || [255, 255, 255];
       var order = [];
       for (var j = 0; j < n; j++) order.push(j);
       order.sort(function (a, b) { return proj[a].z - proj[b].z; });
@@ -476,13 +489,15 @@
         if (idx === sel || idx === dragI) {
           cx.fillStyle = colorOf(p); cx.globalAlpha = 0.2;
           cx.beginPath(); cx.arc(pr.x, pr.y, r + 8 * pr.k, 0, Math.PI * 2); cx.fill();
-          cx.globalAlpha = alpha;
         } else if (catSel >= 0 && matchCat(p, catSel)) {
           cx.fillStyle = colorOf(p); cx.globalAlpha = 0.16;
           cx.beginPath(); cx.arc(pr.x, pr.y, r + 6 * pr.k, 0, Math.PI * 2); cx.fill();
-          cx.globalAlpha = alpha;
         }
-        drawSolid(p, idx, pr, rgbOf(colorOf(p)));
+        // 几何体始终不透明：被淡化/弱化的节点改为向底色混合，而不是降低整体透明度
+        var tone = mixRGB(rgbOf(colorOf(p)), surfRGB, Math.max(0, 1 - alpha));
+        cx.globalAlpha = 1;
+        drawSolid(p, idx, pr, tone);
+        cx.globalAlpha = alpha;
         if (p.type === 0) {
           cx.font = '800 ' + (15 * pr.k).toFixed(1) + 'px "Microsoft YaHei", system-ui, sans-serif';
           cx.lineWidth = 3 * pr.k;
