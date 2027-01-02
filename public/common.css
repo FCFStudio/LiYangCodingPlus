@@ -4109,7 +4109,7 @@
     color: var(--primary-dark) !important;
   }
 
-  /* ---------- 新粗野2.0（参考 neubrutal.html / theme-neubrutal）：奶油底 + 珊瑚红页头 + 阳光黄按钮 + 3px 纯黑边 + 硬阴影 ---------- */
+  /* ---------- 新粗野2.0（参考 neubrutal.html / theme-neubrutal）：奶油底 + 珊瑚红页头 + 阳光黄按钮 + 3px 纯黑边 + 硬阴影（紫色主题改为深紫页头 + 浅紫按钮） ---------- */
   :root[data-style="brutalism2"] {
     --nb-page: var(--bg);
     --nb-card: var(--bg-soft);
@@ -4122,7 +4122,13 @@
     --nb-button-text: #000000;
   }
   :root[data-style="brutalism2"][data-color="purple"] {
-    --nb-header-bg: #c084fc;
+    /* 紫色主题：整页改为紫色系（深紫页头 + 浅紫按钮），避免淡紫页头搭配黄色按钮的割裂感 */
+    --nb-card: var(--bg-soft);
+    --nb-header-bg: #7c3aed;
+    --nb-header-text: #ffffff;
+    --nb-button-bg: #c084fc;
+    --nb-button-hover: #a855f7;
+    --nb-button-text: #000000;
   }
   :root[data-style="brutalism2"][data-theme="dark"] {
     --nb-card: #1c1c1d;
@@ -4135,7 +4141,12 @@
     --nb-button-text: #000000;
   }
   :root[data-style="brutalism2"][data-theme="dark"][data-color="purple"] {
-    --nb-header-bg: #7e22ce;
+    --nb-card: var(--bg-soft);
+    --nb-header-bg: #7c3aed;
+    --nb-header-text: #f5f3ff;
+    --nb-button-bg: #c4b5fd;
+    --nb-button-hover: #ddd6fe;
+    --nb-button-text: #000000;
   }
   :root[data-style="brutalism2"][data-theme="deep"] {
     --nb-card: #232332;
@@ -4148,7 +4159,12 @@
     --nb-button-text: #000000;
   }
   :root[data-style="brutalism2"][data-theme="deep"][data-color="purple"] {
-    --nb-header-bg: #7e22ce;
+    --nb-card: var(--bg-soft);
+    --nb-header-bg: #7c3aed;
+    --nb-header-text: #f5f3ff;
+    --nb-button-bg: #c4b5fd;
+    --nb-button-hover: #ddd6fe;
+    --nb-button-text: #000000;
   }
   :root[data-style="brutalism2"] body {
     font-family: "Inter", "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif;
@@ -4225,6 +4241,9 @@
     color: var(--nb-header-text) !important;
     border-color: var(--nb-border-color) !important;
   }
+  /* 新粗野2.0：已选项以页头色打底时，图标与色块跟随页头文字色/加描边，避免深色图标或紫色色块融进紫色底 */
+  :root[data-style="brutalism2"] :is(.theme-option, .style-option, .color-option).active i { color: var(--nb-header-text) !important; }
+  :root[data-style="brutalism2"] :is(.theme-option, .style-option, .color-option).active :is(.style-dot, .color-dot) { box-shadow: 0 0 0 2px var(--nb-header-text); }
   :root[data-style="brutalism2"] :is(
     h1, h2, h3, .navbar .logo, .notice-card h2, .about-card h2, .problem-card h2, .lesson-card h2
   ) {
