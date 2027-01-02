@@ -3213,6 +3213,17 @@
     animation: ai-pop 0.28s cubic-bezier(0.22, 0.68, 0, 1.2);
   }
   :root[data-style="ai"] .ripple-host .ripple { background: color-mix(in srgb, var(--primary) 18%, transparent); }
+  /* AI风：卡片轻量入场淡入（独立关键帧名称，保证切换风格时动画会重新播放） */
+  @keyframes ai-fade-in {
+    from { opacity: 0; transform: translateY(5px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  :root[data-style="ai"] .main > .notice-card,
+  :root[data-style="ai"] .main > .about-card,
+  :root[data-style="ai"] .main > .lesson-card,
+  :root[data-style="ai"] .main > .problem-card {
+    animation: ai-fade-in 0.26s ease-out both;
+  }
 
   /* ---------- 方角风格公共底座：新粗野主义 / 瑞士风格 / 无障碍伦理 / 扁平设计 ---------- */
   /* 四者均为直角、纯色背景、去掉背景图与模糊层；主色随 data-color 主题色切换 */
@@ -3271,6 +3282,17 @@
     background-image: none !important;
   }
   :root[data-style="brutalism"] .navbar { box-shadow: 0 3px 0 var(--brutal-hard) !important; }
+  /* 新粗野主义：卡片轻量入场淡入（独立关键帧名称，保证切换风格时动画会重新播放） */
+  @keyframes brutalism-fade-in {
+    from { opacity: 0; transform: translateY(5px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  :root[data-style="brutalism"] .main > .notice-card,
+  :root[data-style="brutalism"] .main > .about-card,
+  :root[data-style="brutalism"] .main > .lesson-card,
+  :root[data-style="brutalism"] .main > .problem-card {
+    animation: brutalism-fade-in 0.26s ease-out both;
+  }
   /* 按钮：粗边 + 小硬阴影 + 重字重；主色随 data-color 主题色切换 */
   :root[data-style="brutalism"] :is(
     button, .quick-links a, .err-actions a, .fav-btn, .admin-btn,
