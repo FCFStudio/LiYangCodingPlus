@@ -479,10 +479,9 @@
       cx.globalAlpha = 1; cx.textAlign = 'center';
       order.forEach(function (idx) {
         var p = N[idx], pr = proj[idx];
-        var depth = Math.max(0, Math.min(1, (pr.z + 150) / 300));
-        var depthAlpha = 0.62 + 0.38 * depth;
-        var alpha = depthAlpha;
-        if (catSel >= 0 && !matchCat(p, catSel)) alpha = Math.min(alpha, 0.14);
+        // 几何体始终保持不透明与原本的饱满颜色；仅在选中/筛选需要弱化其他节点时才向底色混合
+        var alpha = 1;
+        if (catSel >= 0 && !matchCat(p, catSel)) alpha = 0.14;
         if (sel >= 0 && !(idx === sel || nb(idx, sel))) alpha = Math.min(alpha, 0.2);
         var r = p.r * pr.k;
         cx.globalAlpha = alpha;
@@ -493,8 +492,7 @@
           cx.fillStyle = colorOf(p); cx.globalAlpha = 0.16;
           cx.beginPath(); cx.arc(pr.x, pr.y, r + 6 * pr.k, 0, Math.PI * 2); cx.fill();
         }
-        // 几何体始终不透明：被淡化/弱化的节点改为向底色混合，而不是降低整体透明度
-        var tone = mixRGB(rgbOf(colorOf(p)), surfRGB, Math.max(0, 1 - alpha));
+        var tone = alpha >= 1 ? rgbOf(colorOf(p)) : mixRGB(rgbOf(colorOf(p)), surfRGB, 1 - alpha);
         cx.globalAlpha = 1;
         drawSolid(p, idx, pr, tone);
         cx.globalAlpha = alpha;
