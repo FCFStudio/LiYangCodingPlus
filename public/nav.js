@@ -390,11 +390,7 @@
   var html = [
     '<nav class="navbar">',
     '  <a class="logo" href="/">',
-    '    <span class="logo-mark">',
-    '      <img class="logo-img logo-img-orange" src="/logo.png" alt="励洋辅助站" width="2000" height="1152">',
-    '      <img class="logo-img logo-img-purple" src="/logo-purple.png" alt="" aria-hidden="true" width="2000" height="1152">',
-    '      <img class="logo-img logo-img-gradient" src="/logo-gradient.png" alt="" aria-hidden="true" width="2000" height="1152">',
-    '    </span>',
+    '    <img class="logo-img" src="' + (colorPreference === "purple" ? "/logo-purple.png" : "/logo.png") + '" alt="励洋辅助站" width="468" height="132">',
     '  </a>',
     '',
     '  <div class="nav-menus">',
@@ -661,16 +657,33 @@
     setTimeout(function () { document.documentElement.classList.remove("theme-transition"); }, 300);
   }
 
-  var logoAnimTimer = null;
-  function replayLogoColorTransition(targetColor) {
-    var root = document.documentElement;
-    root.classList.remove("logo-color-anim", "logo-to-purple", "logo-to-orange");
-    void root.offsetWidth;
-    root.classList.add("logo-color-anim", targetColor === "purple" ? "logo-to-purple" : "logo-to-orange");
-    clearTimeout(logoAnimTimer);
-    logoAnimTimer = setTimeout(function () {
-      root.classList.remove("logo-color-anim", "logo-to-purple", "logo-to-orange");
-    }, 720);
+  var logoTimers = [];
+  var LOGO_SRC = { orange: "/logo.png", purple: "/logo-purple.png", gradient: "/logo-gradient.png" };
+  // 预加载紫色版与过渡版，避免切换主题色时首次加载闪烁
+  ["/logo-purple.png", "/logo-gradient.png"].forEach(function (src) {
+    var pre = new Image();
+    pre.src = src;
+  });
+
+  function playLogoColorTransition(targetColor) {
+    var img = document.querySelector(".navbar .logo .logo-img");
+    if (!img) return;
+    logoTimers.forEach(clearTimeout);
+    logoTimers = [];
+    img.classList.remove("logo-anim");
+    void img.offsetWidth;
+    // 先显示橙紫过渡版，再切换到目标主题色版本
+    img.src = LOGO_SRC.gradient;
+    img.classList.add("logo-anim");
+    logoTimers.push(setTimeout(function () {
+      img.src = LOGO_SRC[targetColor] || LOGO_SRC.orange;
+      img.classList.remove("logo-anim");
+      void img.offsetWidth;
+      img.classList.add("logo-anim");
+    }, 300));
+    logoTimers.push(setTimeout(function () {
+      img.classList.remove("logo-anim");
+    }, 620));
   }
 
   function applyColor(pref, persist) {
@@ -679,7 +692,7 @@
     colorPreference = pref;
     document.documentElement.classList.add("theme-transition");
     document.documentElement.setAttribute("data-color", pref);
-    if (changed) replayLogoColorTransition(pref);
+    if (changed) playLogoColorTransition(pref);
     updatePrefsButton();
     if (persist) {
       try { localStorage.setItem(COLOR_KEY, pref); } catch (e) {}

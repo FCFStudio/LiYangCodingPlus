@@ -2668,76 +2668,21 @@
     text-decoration: none;
   }
 
-  .navbar .logo img {
-    height: 46px;
+  .navbar .logo img,
+  .navbar .logo .logo-img {
+    height: 28px;
     width: auto;
-    display: block;
-    border-radius: 3px;
-  }
-  /* Logo 多版本叠放：橙色（默认）/ 紫色（data-color="purple"）/ 紫橙过渡版（切换主题色时播放动画）
-     图片自带透明留白，这里用裁切窗口只显示文字本体（约 96×26） */
-  .navbar .logo .logo-mark {
-    position: relative;
-    display: inline-block;
-    flex: 0 0 auto;
-    width: 104px;
-    height: 36px;
-    overflow: hidden;
-  }
-  .navbar .logo .logo-mark .logo-img {
-    position: absolute;
-    left: -12px;
-    top: -13px;
-    width: 118px;
-    height: auto;
     max-width: none;
     display: block;
     border-radius: 3px;
-    opacity: 0;
-    pointer-events: none;
   }
-  .navbar .logo .logo-mark .logo-img-orange { opacity: 1; }
-  html[data-color="purple"] .navbar .logo .logo-mark .logo-img-orange { opacity: 0; }
-  html[data-color="purple"] .navbar .logo .logo-mark .logo-img-purple { opacity: 1; }
-  @keyframes logo-grad-sweep {
-    0% { opacity: 0; }
-    18% { opacity: 1; }
-    55% { opacity: 1; }
-    100% { opacity: 0; }
+  /* Logo 单图显示（图片已裁掉透明留白）；切换主题色时由 nav.js 短暂换成紫橙过渡版 */
+  @keyframes logo-swap-in {
+    0% { opacity: 0.35; transform: scale(0.96); }
+    100% { opacity: 1; transform: scale(1); }
   }
-  @keyframes logo-orange-out {
-    0% { opacity: 1; }
-    25% { opacity: 1; }
-    45% { opacity: 0; }
-    100% { opacity: 0; }
-  }
-  @keyframes logo-purple-in {
-    0% { opacity: 0; }
-    40% { opacity: 0; }
-    62% { opacity: 1; }
-    100% { opacity: 1; }
-  }
-  html.logo-color-anim.logo-to-purple .navbar .logo .logo-mark .logo-img-gradient {
-    animation: logo-grad-sweep 0.7s ease both;
-  }
-  html.logo-color-anim.logo-to-purple .navbar .logo .logo-mark .logo-img-orange {
-    opacity: 1;
-    animation: logo-orange-out 0.7s ease both;
-  }
-  html.logo-color-anim.logo-to-purple .navbar .logo .logo-mark .logo-img-purple {
-    opacity: 0;
-    animation: logo-purple-in 0.7s ease both;
-  }
-  html.logo-color-anim.logo-to-orange .navbar .logo .logo-mark .logo-img-gradient {
-    animation: logo-grad-sweep 0.7s ease both;
-  }
-  html.logo-color-anim.logo-to-orange .navbar .logo .logo-mark .logo-img-purple {
-    opacity: 1;
-    animation: logo-orange-out 0.7s ease both;
-  }
-  html.logo-color-anim.logo-to-orange .navbar .logo .logo-mark .logo-img-orange {
-    opacity: 0;
-    animation: logo-purple-in 0.7s ease both;
+  .navbar .logo .logo-img.logo-anim {
+    animation: logo-swap-in 0.3s ease;
   }
 
   /* 下拉框组：紧凑靠右（navbar 的 space-between 使 Logo 在左、菜单在右） */
@@ -3502,12 +3447,8 @@
     /* 导航栏：缩小 Logo 与留白，四个下拉合并为一个「菜单」 */
     .navbar { padding: 0 12px; }
     .navbar .logo { gap: 6px; }
-    .navbar .logo img { height: 46px; }
-    .navbar .logo .logo-mark {
-      transform: scale(0.82);
-      transform-origin: left center;
-      margin-right: -19px;
-    }
+    .navbar .logo img,
+    .navbar .logo .logo-img { height: 24px; }
     .navbar .logo span:not(.logo-mark) { font-size: 15px; }
     .nav-menus { gap: 2px; }
     .nav-menus > .dropdown:not(.prefs-dropdown):not(.mobile-all-dropdown) { display: none; }
@@ -4249,7 +4190,7 @@
     text-decoration: none;
   }
   /* 新粗野2.0：珊瑚红导航上给 Logo 一个白底黑框贴纸，保证可读 */
-  :root[data-style="brutalism2"] .navbar .logo .logo-mark {
+  :root[data-style="brutalism2"] .navbar .logo .logo-img {
     background: #ffffff;
     box-shadow: 0 0 0 3px #ffffff, 0 0 0 6px var(--nb-border-color), 3px 3px 0 6px var(--nb-shadow-color);
   }
